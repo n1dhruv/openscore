@@ -113,3 +113,54 @@ export function prReference(url: string) {
   const [, owner, repo, , number] = new URL(url).pathname.split("/");
   return `${owner}/${repo} #${number}`;
 }
+
+export type DemoSubmission =
+  | { status: "scored"; url: string; pr: CreditedPR }
+  | { status: "pending" | "ineligible"; url: string; reason: string };
+
+export const demoPrUrls = {
+  scored: "https://github.com/sindresorhus/ky/pull/877",
+  pending: "https://github.com/sindresorhus/ky/pull/874",
+  ineligible: "https://github.com/sindresorhus/ky/pull/880",
+} as const;
+
+export function parsePullRequestUrl(input: string) {
+  try {
+    const url = new URL(input.trim());
+    const path = /^\/([a-z\d-]+)\/([a-z\d._-]+)\/pull\/([1-9]\d*)\/?$/i.exec(url.pathname);
+    if (url.origin !== "https://github.com" || url.username || url.password || !path) return null;
+    const [, owner, repo, number] = path;
+    if (repo === "." || repo === "..") return null;
+    return `https://github.com/${owner.toLowerCase()}/${repo.toLowerCase()}/pull/${number}`;
+  } catch {
+    return null;
+  }
+}
+
+export function evaluateDemoSubmission(url: string, retry = false): DemoSubmission {
+  if (demoContributors.some(({ pullRequests }) => pullRequests.some((pr) => pr.url === url))) {
+    return { status: "ineligible", url, reason: "This PR already appears in the demo scoreboard." };
+  }
+
+  if (url === demoPrUrls.ineligible) {
+    return { status: "ineligible", url, reason: "This demo simulates a PR merged by its author." };
+  }
+
+  if (url === demoPrUrls.scored || (retry && url === demoPrUrls.pending)) {
+    const pr: CreditedPR = {
+      url,
+      title: retry ? "Improve Retry-After handling" : "Allow parseJson to handle empty bodies",
+      mergedAt: retry ? "2026-07-06" : "2026-08-25",
+      evidence: { merge: 40, repository: 12, scope: 7, issue: 15, tests: 10, approval: 0 },
+    };
+    return { status: "scored", url, pr };
+  }
+
+  return {
+    status: "pending",
+    url,
+    reason: url === demoPrUrls.pending
+      ? "This demo simulates missing repository data. Retry to complete the review."
+      : "Live GitHub checks are unavailable in this preview. Use a demo URL to try a complete evaluation.",
+  };
+}

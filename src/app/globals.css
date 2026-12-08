@@ -263,3 +263,13 @@ button:disabled { cursor: wait; opacity: .7; }
 @media (max-width: 730px) {
   .method-layout, .workspace-grid { grid-template-columns: 1fr; }
 }
+
+.submit-form { display: grid; gap: 1rem; }
+.field [role="alert"] { color: var(--ink); font-size: .9rem; }
+.demo-samples { border-top: 1px solid var(--line); padding-top: .9rem; }
+.demo-samples > div { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.demo-samples .button { font-size: .85rem; }
+.evaluation { max-width: 38rem; }
+.evaluation section { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; }
+.evaluation h2 { font-size: 1.55rem; font-weight: 650; margin-bottom: .45rem; }
+.evaluation p { color: var(--muted); }

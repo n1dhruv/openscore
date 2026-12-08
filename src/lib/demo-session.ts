@@ -1,11 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { Contributor, CreditedPR } from "@/lib/demo-data";
-
-export type DemoSubmission =
-  | { status: "scored"; url: string; pr: CreditedPR }
-  | { status: "pending" | "ineligible"; url: string; reason: string };
+import { evaluateDemoSubmission, type Contributor, type DemoSubmission } from "@/lib/demo-data";
 
 export type DemoSession = {
   signedIn: boolean;
@@ -85,4 +81,14 @@ export function demoContributor(session: DemoSession): Contributor {
     bio: session.bio,
     pullRequests: session.submissions.flatMap((submission) => submission.status === "scored" ? [submission.pr] : []),
   };
+}
+
+export function retryDemoSubmission(url: string) {
+  const session = getDemoSession();
+  const previous = session?.submissions.find((submission) => submission.url === url);
+  if (!session?.signedIn || previous?.status !== "pending") return previous ?? null;
+
+  const updated = evaluateDemoSubmission(url, true);
+  saveDemoSession({ ...session, submissions: session.submissions.map((submission) => submission.url === url ? updated : submission) });
+  return updated;
 }

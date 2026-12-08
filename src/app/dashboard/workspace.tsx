@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { CreditedPullRequest } from "@/components/credited-pr";
 import { prReference } from "@/lib/demo-data";
-import { demoHandle, getDemoSession, saveDemoSession, useDemoSession, type DemoSession } from "@/lib/demo-session";
+import { demoHandle, getDemoSession, retryDemoSubmission, saveDemoSession, useDemoSession, type DemoSession } from "@/lib/demo-session";
 
 function ProfileForm({ session }: { session: DemoSession }) {
   const [saved, setSaved] = useState(false);
@@ -70,6 +70,7 @@ export function DemoWorkspace() {
                 : <div className="submission-entry" key={submission.url}>
                     <strong>{prReference(submission.url)}</strong>
                     <p>{submission.status === "pending" ? "Pending" : "Ineligible"} · {submission.reason}</p>
+                    {submission.status === "pending" && <button type="button" className="text-link" onClick={() => retryDemoSubmission(submission.url)}>Retry verification</button>}
                   </div>
               )}
             </section>

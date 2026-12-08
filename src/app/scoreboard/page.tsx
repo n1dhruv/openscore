@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ScoreTable } from "@/components/score-table";
-import { demoContributors } from "@/lib/demo-data";
+import { DemoScoreboard } from "@/components/demo-scoreboard";
 
 export const metadata: Metadata = { title: "Scoreboard" };
 
@@ -16,7 +15,7 @@ export default function ScoreboardPage() {
         <Link className="button button-primary" href="/submit">Submit a PR</Link>
       </header>
       <p className="demo-note table-note">Demo scoreboard. Contributor names and scores are fictional.</p>
-      <ScoreTable contributors={demoContributors} />
+      <DemoScoreboard />
     </div>
   );
 }
