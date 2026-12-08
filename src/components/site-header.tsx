@@ -5,9 +5,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CloseIcon, MenuIcon, MergeForkIcon, PullRequestIcon } from "@/components/icons";
 
 const navItems = [
+  { href: "#how-it-works", label: "Workflow" },
   { href: "#scoring", label: "Scoring" },
-  { href: "#verify", label: "Verify PR" },
-  { href: "#leaders", label: "Leaderboard" },
+  { href: "#integrity", label: "Integrity" },
 ] as const;
 
 export function SiteHeader() {
@@ -58,9 +58,9 @@ export function SiteHeader() {
         </nav>
 
         <div className="header-actions">
-          <a href="#verify" className="btn btn-primary header-desktop-cta">
+          <a href="#simulator" className="btn btn-primary header-desktop-cta">
             <PullRequestIcon />
-            <span>Verify a PR</span>
+            <span>Score simulator</span>
           </a>
           <button
             ref={toggleRef}
@@ -120,12 +120,12 @@ export function SiteHeader() {
 
             <div style={{ marginTop: "auto", display: "grid" }}>
               <a
-                href="#verify"
+                href="#simulator"
                 className="btn btn-primary btn-lg"
                 onClick={() => setDrawerOpen(false)}
               >
                 <PullRequestIcon />
-                <span>Verify a PR</span>
+                <span>Score simulator</span>
               </a>
             </div>
           </div>

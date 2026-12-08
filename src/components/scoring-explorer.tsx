@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { FactorMeter } from "@/components/factor-meter";
 import { CheckShieldIcon, IneligibleSlashIcon, PendingClockIcon } from "@/components/icons";
-import { formatPoints, scoreFactors } from "@/lib/demo-data";
+import { formatPoints, scoreFactors } from "@/lib/scoring-spec";
 
 export function ScoringExplorer() {
   const [activeKey, setActiveKey] = useState<(typeof scoreFactors)[number]["key"]>("merge");
@@ -19,7 +19,7 @@ export function ScoringExplorer() {
               How every <span className="text-green">point</span> is earned
             </h2>
             <p className="section-sub">
-              Each eligible pull request is evaluated deterministically up to 10.0 points across six verifiable GitHub signals.
+              Each eligible pull request is scored deterministically up to 10.0 points across six verifiable GitHub signals.
             </p>
           </div>
           <span className="demo-note tabular-nums">Proposed MVP weights · Max 10.0 PTS</span>
@@ -90,10 +90,10 @@ export function ScoringExplorer() {
             <div style={{ display: "grid", gap: "1rem" }}>
               <div>
                 <h3 id="guardrails-heading" style={{ margin: 0, fontSize: "1.35rem", fontWeight: 640, letterSpacing: "-0.025em", color: "var(--ink)" }}>
-                  Eligibility guardrails
+                  Verification boundaries
                 </h3>
                 <p className="demo-note" style={{ margin: "0.35rem 0 0" }}>
-                  Every submission passes server verification before points count.
+                  Server checks run against GitHub before any score counts.
                 </p>
               </div>
 
@@ -104,7 +104,7 @@ export function ScoringExplorer() {
                     <span>Independent merger required</span>
                   </h3>
                   <p>
-                    You must author the PR, and a different person must merge it. Independent approval never rescues a self-merge.
+                    You must author the PR, and a different person must merge it. Independent review never makes a self-merge eligible.
                   </p>
                 </div>
 
@@ -114,24 +114,24 @@ export function ScoringExplorer() {
                     <span>Public repo outside your control</span>
                   </h3>
                   <p>
-                    Repositories you control do not qualify. Each merged GitHub PR can be credited once globally.
+                    Repositories you control are excluded. Each merged PR counts once worldwide, regardless of merge date.
                   </p>
                 </div>
 
                 <div className="guardrail-item">
                   <h3>
                     <PendingClockIcon style={{ color: "var(--green)" }} />
-                    <span>Transparent pending retries</span>
+                    <span>Partial evidence without penalty</span>
                   </h3>
                   <p>
-                    If GitHub temporarily omits required data, the submission stays pending for retry without losing context.
+                    When a PR verifies cleanly but lacks evidence for an optional bonus, verified base points finalize and omitted bonuses are explained.
                   </p>
                 </div>
               </div>
             </div>
 
-            <a className="btn btn-primary" href="#verify" style={{ justifySelf: "start" }}>
-              Try the evaluator
+            <a className="btn btn-primary" href="#simulator" style={{ justifySelf: "start" }}>
+              Simulate in console
             </a>
           </aside>
         </div>
