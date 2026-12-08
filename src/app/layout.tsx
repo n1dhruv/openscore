@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import Link from "next/link";
+import { AccountLink } from "@/components/account-link";
 import "./globals.css";
 
 const sans = localFont({
@@ -48,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <nav aria-label="Main navigation">
             <Link href="/scoreboard">Scoreboard</Link>
             <Link href="/scoring">How scoring works</Link>
-            <Link className="button button-outline nav-action" href="/sign-in">Sign in with GitHub</Link>
+            <AccountLink />
           </nav>
         </header>
         <main id="main-content" tabIndex={-1}>{children}</main>

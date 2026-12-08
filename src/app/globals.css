@@ -231,3 +231,35 @@ button:disabled { cursor: wait; opacity: .7; }
   .contributor-link .avatar { width: 1.9rem; font-size: .65rem; }
   .contributor-link small { font-size: .7rem; }
 }
+
+.method-layout, .workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(1.75rem, 5.5vw, 5rem);
+}
+.method-layout h2, .workspace-grid h2 { margin-bottom: .7rem; font-size: 1.55rem; font-weight: 640; letter-spacing: -.03em; }
+.method-layout .demo-note { margin-bottom: .75rem; }
+.eligibility { border-top: 1px solid var(--line); padding-top: .9rem; }
+.eligibility ul { list-style: disc; padding-left: 1.25rem; }
+.eligibility li, .eligibility p { color: var(--muted); margin-bottom: .75rem; }
+
+.form-surface { max-width: 38rem; display: grid; gap: 1.05rem; padding: clamp(1rem, 3vw, 2rem); background: var(--surface); border: 1px solid var(--line); }
+.form-surface .button, .form-surface .text-link { justify-self: start; }
+.form-surface h2 { margin: 0; }
+.form-surface [role="status"]:empty { display: none; }
+.field { display: grid; gap: .4rem; }
+.field label { font-weight: 600; }
+.field :is(input, textarea) { width: 100%; min-height: 2.9rem; background: var(--onyx); border: 1px solid var(--line); color: var(--ink); padding: .55rem .7rem; caret-color: var(--green); }
+.field :is(input, textarea)::placeholder { color: var(--muted); }
+.field textarea { resize: vertical; }
+.field [aria-invalid="true"] { border-color: var(--ink); }
+.workspace-submissions { min-width: 0; }
+.workspace-submissions p { color: var(--muted); }
+.submission-entry { padding-block: .75rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.submission-entry p { margin-top: .3rem; }
+.workspace-actions { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.5rem; }
+
+@media (max-width: 730px) {
+  .method-layout, .workspace-grid { grid-template-columns: 1fr; }
+}
