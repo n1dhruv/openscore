@@ -15,3 +15,17 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## MergeLeague
+
+- Read [docs/mvp.md](docs/mvp.md) before planning or implementing a feature. Start with the existing Next.js App Router and TypeScript app in `src/app/`.
+- Keep route handlers focused on request validation, authentication, and responses. Put GitHub verification and scoring in separate modules as those features land.
+- Keep credentials server-side and out of Git. Add dependencies and environment variables with the feature that needs them and document their setup.
+
+## Feature workflow
+
+1. Check the working tree and branch before editing. Preserve any existing user changes.
+2. Start each feature on its own `feat/<short-name>` branch from `main`. If the feature depends on unmerged work, identify that dependency before choosing the base.
+3. Commit related changes together as reviewable units. Use multiple commits when a feature has distinct steps such as a verified scoring rule and its application wiring.
+4. Run the relevant checks listed in [README.md](README.md). For scoring and verification changes, cover the affected edge cases, including duplicate submissions, incomplete evidence, or ranking ties as applicable.
+5. Report the branch, commits, and verification in the handoff. Push or open a PR when requested.
