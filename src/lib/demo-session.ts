@@ -23,7 +23,7 @@ export const initialDemoSession: DemoSession = {
   submissions: [],
 };
 
-function readSnapshot() {
+function readSnapshot(): string | null {
   try {
     return window.localStorage.getItem(storageKey);
   } catch {
@@ -31,8 +31,8 @@ function readSnapshot() {
   }
 }
 
-function serverSnapshot() {
-  return null;
+function serverSnapshot(): string | undefined {
+  return undefined;
 }
 
 function subscribe(listener: () => void) {
@@ -48,8 +48,17 @@ export function getDemoSession(): DemoSession | null {
   return parseSnapshot(readSnapshot());
 }
 
+export function useDemoSessionStatus(): { hydrated: boolean; session: DemoSession | null } {
+  const raw = useSyncExternalStore(subscribe, readSnapshot, serverSnapshot);
+  if (raw === undefined) {
+    return { hydrated: false, session: null };
+  }
+  return { hydrated: true, session: parseSnapshot(raw) };
+}
+
 export function useDemoSession(): DemoSession | null {
-  return parseSnapshot(useSyncExternalStore(subscribe, readSnapshot, serverSnapshot));
+  const { session } = useDemoSessionStatus();
+  return session;
 }
 
 function parseSnapshot(snapshot: string | null): DemoSession | null {

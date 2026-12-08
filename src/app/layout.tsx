@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import Link from "next/link";
-import { AccountLink } from "@/components/account-link";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const sans = localFont({
@@ -13,7 +13,6 @@ const mono = localFont({
   src: "./fonts/GeistMono-Variable.woff2",
   variable: "--font-geist-mono",
   weight: "100 900",
-  preload: false,
 });
 const pixel = localFont({
   src: "./fonts/GeistPixel-Square.woff2",
@@ -31,7 +30,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#10110f" };
+export const viewport: Viewport = { themeColor: "#0b0e0b" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -42,21 +41,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <a className="skip-link" href="#main-content">Skip to content</a>
-        <header className="site-header wrap">
-          <Link className="site-mark" href="/" aria-label="MergeLeague home">
-            <span className="merge-mark" aria-hidden="true" />
-          </Link>
-          <nav aria-label="Main navigation">
-            <Link href="/scoreboard">Scoreboard</Link>
-            <Link href="/scoring">How scoring works</Link>
-            <AccountLink />
-          </nav>
-        </header>
+        <SiteHeader />
         <main id="main-content" tabIndex={-1}>{children}</main>
-        <footer className="site-footer wrap">
-          <Link href="/" className="footer-brand">MergeLeague</Link>
-          <Link href="/scoring">Scoring rules</Link>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );

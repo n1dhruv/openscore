@@ -7,7 +7,7 @@ export const scoreFactors = [
   { key: "approval", label: "Maintainer approval", maximum: 10, description: "An eligible reviewer approved the PR before its merge." },
 ] as const;
 
-type Evidence = Record<(typeof scoreFactors)[number]["key"], number>;
+export type Evidence = Record<(typeof scoreFactors)[number]["key"], number>;
 
 export type CreditedPR = {
   url: string;
@@ -87,12 +87,48 @@ export const demoContributors: readonly Contributor[] = [
   },
 ];
 
+export function prPoints(pr: CreditedPR) {
+  return Object.values(pr.evidence).reduce((sum, points) => sum + points, 0);
+}
+
 export function totalPoints(pullRequests: readonly CreditedPR[]) {
-  return pullRequests.reduce((total, pr) => total + Object.values(pr.evidence).reduce((sum, points) => sum + points, 0), 0);
+  return pullRequests.reduce((total, pr) => total + prPoints(pr), 0);
 }
 
 export function formatPoints(points: number) {
   return (points / 10).toFixed(1);
+}
+
+export function formatRankLabel(rank: number, isTie = false) {
+  const padded = String(rank).padStart(2, "0");
+  return isTie ? `T-${padded}` : `#${padded}`;
+}
+
+export function buildActivityGrid(seedInput: string, pullRequests: readonly CreditedPR[], cols = 22, rows = 4) {
+  const totalCells = cols * rows;
+  const totalScore = totalPoints(pullRequests);
+  let seed = 0;
+  for (let i = 0; i < seedInput.length; i += 1) {
+    seed = (seed * 31 + seedInput.charCodeAt(i)) >>> 0;
+  }
+
+  const levels: number[] = [];
+  for (let i = 0; i < totalCells; i += 1) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    if (!pullRequests.length || totalScore === 0) {
+      levels.push(0);
+      continue;
+    }
+    const threshold = (seed % 100) / 100;
+    const density = Math.min(0.68, 0.18 + pullRequests.length * 0.14);
+    if (threshold > density) {
+      levels.push(0);
+    } else {
+      const intensity = ((seed >>> 8) % 4) + 1;
+      levels.push(intensity);
+    }
+  }
+  return levels;
 }
 
 export function rankContributors(contributors: readonly Contributor[]) {
@@ -103,10 +139,20 @@ export function rankContributors(contributors: readonly Contributor[]) {
     .sort((a, b) => b.points - a.points || a.handle.localeCompare(b.handle));
 
   let rank = 0;
-  return ordered.map((contributor, index) => {
+  const withRanks = ordered.map((contributor, index) => {
     if (contributor.points !== ordered[index - 1]?.points) rank = index + 1;
     return { ...contributor, rank };
   });
+
+  const rankCounts = new Map<number, number>();
+  for (const item of withRanks) {
+    rankCounts.set(item.rank, (rankCounts.get(item.rank) ?? 0) + 1);
+  }
+
+  return withRanks.map((item) => ({
+    ...item,
+    isTie: (rankCounts.get(item.rank) ?? 0) > 1,
+  }));
 }
 
 export function prReference(url: string) {

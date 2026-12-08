@@ -1,60 +1,95 @@
 import Link from "next/link";
-
-const mergeTiles = [
-  [2, 2], [3, 2], [3, 3], [4, 3], [4, 4], [5, 4], [5, 5], [6, 5],
-  [6, 6], [7, 6], [7, 7], [8, 7], [8, 8], [9, 8], [9, 9], [10, 9],
-  [10, 10], [11, 10], [11, 11], [12, 11], [12, 12], [13, 12], [13, 13],
-  [3, 21], [4, 21], [4, 20], [5, 20], [5, 19], [6, 19], [6, 18], [7, 18],
-  [7, 17], [8, 17], [8, 16], [9, 16], [9, 15], [10, 15], [10, 14],
-  [11, 14], [11, 13], [12, 13],
-  [14, 13], [15, 13], [16, 13], [17, 13], [18, 13], [19, 13], [20, 13],
-  [21, 13], [22, 13], [23, 13], [24, 13], [25, 13], [26, 13], [27, 13], [28, 13], [29, 13], [30, 13], [31, 13], [32, 13], [33, 13],
-];
-
-const traceTiles = [[2, 3], [4, 5], [6, 7], [8, 9], [9, 10], [10, 11], [4, 22], [6, 20], [8, 18], [10, 16], [11, 15]];
+import { HeroConsole } from "@/components/hero-console";
+import { PixelMatrix } from "@/components/pixel-matrix";
+import { ScoringExplorer } from "@/components/scoring-explorer";
+import { demoContributors, formatPoints, formatRankLabel, rankContributors } from "@/lib/demo-data";
 
 export default function Home() {
+  const topThree = rankContributors(demoContributors).slice(0, 3);
+
   return (
     <>
-      <section className="hero wrap" aria-labelledby="landing-title" data-enter>
-        <h1 id="landing-title" className="hero-wordmark">MergeLeague</h1>
-        <div className="hero-lower">
-          <div className="hero-copy">
-            <p className="hero-heading">Global rankings for <span className="no-break">open-source</span> contributors.</p>
-            <p>Submit a merged GitHub PR and see where you rank.</p>
-            <Link className="button button-primary" href="/submit">Submit a PR <span aria-hidden="true">→</span></Link>
+      <section className="hero-section" aria-labelledby="landing-title">
+        <div className="wrap hero-grid">
+          <div className="hero-copy-col">
+            <h1 id="landing-title" className="hero-wordmark">MergeLeague</h1>
+            <p className="hero-headline">
+              Global rankings for <span className="no-break">open-source</span> contributors.
+            </p>
+            <p className="hero-lead">
+              Submit any merged GitHub pull request URL. Earn up to 10.0 verified points per contribution and climb the all-time scoreboard.
+            </p>
+            <div className="hero-actions">
+              <Link className="btn btn-primary btn-lg" href="/submit">Submit a PR</Link>
+              <Link className="btn btn-secondary btn-lg" href="/scoreboard">View scoreboard</Link>
+            </div>
+            <dl className="hero-specs">
+              <div className="hero-spec-cell">
+                <dt>Max per PR</dt>
+                <dd className="tabular-nums">10.0 PTS</dd>
+              </div>
+              <div className="hero-spec-cell">
+                <dt>Evidence signals</dt>
+                <dd className="tabular-nums">6 factors</dd>
+              </div>
+              <div className="hero-spec-cell">
+                <dt>Ranking scope</dt>
+                <dd>All-time</dd>
+              </div>
+            </dl>
           </div>
-          <div className="merge-canvas" aria-hidden="true" data-visual>
-            {traceTiles.map(([x, y]) => (
-              <span key={`trace-${x}-${y}`} className="merge-tile trace-tile" style={{ left: `${(x - 1) * 100 / 34}%`, top: `${(y - 1) * 100 / 23}%` }} />
-            ))}
-            {mergeTiles.map(([x, y], index) => (
-              <span key={`${x}-${y}`} className={`merge-tile ${x === 13 && y === 13 ? "merge-node" : ""}`} style={{
-                left: `${(x - 1) * 100 / 34}%`,
-                top: `${(y - 1) * 100 / 23}%`,
-                backgroundColor: x === 13 && y === 13 ? undefined : ["#168238", "#249e45", "#39d353", "#26a641"][index % 4],
-              }} />
+
+          <HeroConsole />
+        </div>
+      </section>
+
+      <ScoringExplorer />
+
+      <section className="band-section" aria-labelledby="leaders-heading">
+        <div className="wrap">
+          <div className="section-header">
+            <div>
+              <h2 id="leaders-heading" className="section-title">All-time scoreboard leaders</h2>
+              <p className="section-sub">
+                Contributors with equal totals share a rank. Every total links directly to its verified PR evidence.
+              </p>
+            </div>
+            <Link className="btn btn-secondary" href="/scoreboard">Open full scoreboard</Link>
+          </div>
+
+          <div className="podium-grid">
+            {topThree.map(({ handle, name, points, rank, isTie, pullRequests }) => (
+              <Link
+                key={handle}
+                href={`/contributors/${handle}`}
+                className="podium-card"
+                data-leader={rank === 1}
+              >
+                <div className="podium-top">
+                  <span className="rank-badge" data-leader={rank === 1}>
+                    {formatRankLabel(rank, isTie)}
+                  </span>
+                  <span className="podium-prs tabular-nums">{pullRequests.length} credited PRs</span>
+                </div>
+
+                <div className="podium-identity">
+                  <span className="avatar" aria-hidden="true">{name.slice(0, 2).toUpperCase()}</span>
+                  <div style={{ minWidth: 0 }}>
+                    <strong style={{ display: "block", fontSize: "1.05rem", color: "var(--ink)" }}>{name}</strong>
+                    <span className="handle">@{handle}</span>
+                  </div>
+                </div>
+
+                <div className="podium-score-row">
+                  <span className="podium-points tabular-nums">{formatPoints(points)} PTS</span>
+                  <span className="demo-note">View profile</span>
+                </div>
+
+                <PixelMatrix seed={handle} pullRequests={pullRequests} cols={20} rows={2} />
+              </Link>
             ))}
           </div>
         </div>
-      </section>
-      <section className="landing-process wrap" aria-labelledby="process-heading">
-        <h2 id="process-heading">PR scoring and rankings</h2>
-        <ol>
-          <li>
-            <h3>PR submission</h3>
-            <p>Paste the GitHub URL for a contribution you authored.</p>
-          </li>
-          <li>
-            <h3>Score breakdown</h3>
-            <p>Eligible PRs earn up to 10 points, with a breakdown of the evidence behind the score.</p>
-          </li>
-          <li>
-            <h3>Global rank</h3>
-            <p>Your credited PR scores add up on the all-time global scoreboard.</p>
-          </li>
-        </ol>
-        <Link className="button button-outline" href="/scoreboard">View the scoreboard <span aria-hidden="true">→</span></Link>
       </section>
     </>
   );
