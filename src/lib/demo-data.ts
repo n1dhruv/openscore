@@ -146,11 +146,12 @@ export function evaluateDemoSubmission(url: string, retry = false): DemoSubmissi
     return { status: "ineligible", url, reason: "This demo simulates a PR merged by its author." };
   }
 
-  if (url === demoPrUrls.scored || (retry && url === demoPrUrls.pending)) {
+  const isPendingSample = url === demoPrUrls.pending;
+  if (url === demoPrUrls.scored || (retry && isPendingSample)) {
     const pr: CreditedPR = {
       url,
-      title: retry ? "Improve Retry-After handling" : "Allow parseJson to handle empty bodies",
-      mergedAt: retry ? "2026-07-06" : "2026-08-25",
+      title: isPendingSample ? "Improve Retry-After handling" : "Allow parseJson to handle empty bodies",
+      mergedAt: isPendingSample ? "2026-07-06" : "2026-08-25",
       evidence: { merge: 40, repository: 12, scope: 7, issue: 15, tests: 10, approval: 0 },
     };
     return { status: "scored", url, pr };

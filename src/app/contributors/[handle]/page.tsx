@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ContributorProfile } from "@/components/contributor-profile";
 import { demoContributors, rankContributors } from "@/lib/demo-data";
 
@@ -13,7 +14,15 @@ export async function generateMetadata({ params }: PageProps<"/contributors/[han
   return { title: contributor?.name ?? "Contributor" };
 }
 
-export default async function ContributorPage({ params }: PageProps<"/contributors/[handle]">) {
+export default function ContributorPage({ params }: PageProps<"/contributors/[handle]">) {
+  return (
+    <Suspense fallback={<div className="page wrap"><p role="status">Loading contributor…</p></div>}>
+      <ContributorDetails params={params} />
+    </Suspense>
+  );
+}
+
+async function ContributorDetails({ params }: Pick<PageProps<"/contributors/[handle]">, "params">) {
   const { handle } = await params;
   const contributor = rankContributors(demoContributors).find((person) => person.handle === handle);
   if (!contributor) notFound();

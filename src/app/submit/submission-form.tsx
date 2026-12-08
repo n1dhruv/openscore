@@ -32,6 +32,7 @@ export function SubmissionForm() {
     const url = parsePullRequestUrl(input);
     if (!url) {
       setError("Enter a GitHub PR URL such as https://github.com/owner/repo/pull/123.");
+      event.currentTarget.querySelector("input")?.focus();
       return;
     }
 

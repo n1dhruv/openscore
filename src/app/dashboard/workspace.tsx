@@ -32,7 +32,7 @@ function ProfileForm({ session }: { session: DemoSession }) {
       <h2>Public profile</h2>
       <div className="field">
         <label htmlFor="profile-name">Display name</label>
-        <input id="profile-name" name="name" required maxLength={48} defaultValue={session.name}
+        <input id="profile-name" name="name" autoComplete="nickname" required maxLength={48} defaultValue={session.name}
           onInput={(event) => event.currentTarget.setCustomValidity("")} />
       </div>
       <div className="field">
