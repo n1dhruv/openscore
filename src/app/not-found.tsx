@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="page wrap">
+    <div className="wrap" style={{ paddingBlock: "clamp(4rem, 10vw, 7rem)" }}>
       <div className="bezel-frame" style={{ maxWidth: "40rem" }}>
         <div className="bezel-frame-inner" style={{ padding: "2rem", display: "grid", gap: "1rem", justifyItems: "start" }}>
           <span
@@ -19,12 +19,9 @@ export default function NotFound() {
             Page not found
           </h1>
           <p style={{ margin: 0, color: "var(--ink-soft)" }}>
-            The route may have moved, or this contributor does not have any credited pull requests on the scoreboard yet.
+            This preview contains the MergeLeague landing experience. Head back to explore the verification console and scoreboard preview.
           </p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", marginTop: "0.5rem" }}>
-            <Link className="btn btn-primary" href="/scoreboard">Back to scoreboard</Link>
-            <Link className="btn btn-secondary" href="/">Go home</Link>
-          </div>
+          <Link className="btn btn-primary" href="/">Return to landing page</Link>
         </div>
       </div>
     </div>

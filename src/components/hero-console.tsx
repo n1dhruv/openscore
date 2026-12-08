@@ -79,7 +79,7 @@ export function HeroConsole() {
           <PixelMatrix seed={current.pr.url} pullRequests={[current.pr]} cols={24} rows={3} />
           <div className="console-footer-meta">
             <span>Evidence lattice</span>
-            <span>Reproducible 10.0-point formula</span>
+            <span>Reproducible 10.0-point engine</span>
           </div>
         </div>
       </div>
