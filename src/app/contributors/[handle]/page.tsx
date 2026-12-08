@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/contributors/[han
 
 export default function ContributorPage({ params }: PageProps<"/contributors/[handle]">) {
   return (
-    <Suspense fallback={<div className="page wrap"><p role="status">Loading contributor…</p></div>}>
+    <Suspense fallback={<div className="page wrap"><p role="status" className="demo-note">Loading contributor…</p></div>}>
       <ContributorDetails params={params} />
     </Suspense>
   );
@@ -27,5 +27,5 @@ async function ContributorDetails({ params }: Pick<PageProps<"/contributors/[han
   const contributor = rankContributors(demoContributors).find((person) => person.handle === handle);
   if (!contributor) notFound();
 
-  return <ContributorProfile contributor={contributor} rank={contributor.rank} />;
+  return <ContributorProfile contributor={contributor} rank={contributor.rank} isTie={contributor.isTie} />;
 }

@@ -6,11 +6,14 @@ import ts from "typescript";
 const source = readFileSync(new URL("../src/lib/demo-data.ts", import.meta.url), "utf8");
 const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext } });
 const {
+  buildActivityGrid,
   demoContributors,
   demoPrUrls,
   evaluateDemoSubmission,
   formatPoints,
+  formatRankLabel,
   parsePullRequestUrl,
+  prPoints,
   rankContributors,
   scoreFactors,
   totalPoints,
@@ -33,7 +36,26 @@ test("canonicalizes PR URLs and rejects other hosts, schemes, and paths", () => 
 
 test("shares ranks on a tie and omits uncredited contributors", () => {
   const ranked = rankContributors([...demoContributors, { handle: "new", name: "New", bio: "", pullRequests: [] }]);
-  assert.deepEqual(ranked.map(({ rank, points }) => [rank, points]), [[1, 258], [2, 178], [2, 178], [4, 71]]);
+  assert.deepEqual(ranked.map(({ rank, isTie, points }) => [rank, isTie, points]), [
+    [1, false, 258],
+    [2, true, 178],
+    [2, true, 178],
+    [4, false, 71],
+  ]);
+  assert.equal(formatRankLabel(1, false), "#01");
+  assert.equal(formatRankLabel(2, true), "T-02");
+});
+
+test("builds deterministic green activity lattices for credited and empty profiles", () => {
+  assert.equal(prPoints(demoContributors[0].pullRequests[0]), 94);
+  const empty = buildActivityGrid("empty", [], 10, 2);
+  assert.equal(empty.length, 20);
+  assert.ok(empty.every((cell) => cell === 0));
+
+  const populated = buildActivityGrid("mira-dev", demoContributors[0].pullRequests, 10, 2);
+  assert.equal(populated.length, 20);
+  assert.deepEqual(populated, buildActivityGrid("mira-dev", demoContributors[0].pullRequests, 10, 2));
+  assert.ok(populated.some((cell) => cell > 0));
 });
 
 test("models success, duplicate, ineligible and retryable verification", () => {

@@ -8,7 +8,9 @@ export default function SubmitPage() {
     <div className="page wrap">
       <header className="page-heading">
         <h1>Submit a PR</h1>
-        <p>Paste the GitHub URL for a pull request you authored and someone else merged into an open-source project.</p>
+        <p>
+          Paste the GitHub URL for a pull request you authored and someone else merged into a qualifying public open-source project.
+        </p>
       </header>
       <SubmissionForm />
     </div>

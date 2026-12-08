@@ -9,12 +9,14 @@ export default function ScoreboardPage() {
     <div className="page wrap">
       <header className="page-heading heading-with-action">
         <div>
-          <h1>Scoreboard</h1>
-          <p>All-time rankings by total points from credited pull requests.</p>
+          <h1>Global scoreboard</h1>
+          <p>All-time rankings ordered by total points from verified, credited pull requests.</p>
         </div>
-        <Link className="button button-primary" href="/submit">Submit a PR</Link>
+        <Link className="btn btn-primary" href="/submit">Submit a PR</Link>
       </header>
-      <p className="demo-note table-note">Demo scoreboard. Contributor names and scores are fictional.</p>
+      <p className="demo-note" style={{ marginBottom: "1.5rem" }}>
+        All-time global scoreboard · Demo contributor names and fixture scores are illustrative.
+      </p>
       <DemoScoreboard />
     </div>
   );
