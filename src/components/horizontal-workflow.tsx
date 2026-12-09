@@ -147,9 +147,6 @@ export function HorizontalWorkflow() {
                 </button>
               ))}
             </div>
-            <span className="hscroll-counter tabular-nums">
-              {workflowSteps[activeIndex]?.step} / 0{workflowSteps.length}
-            </span>
           </div>
         </div>
 
@@ -188,7 +185,7 @@ export function HorizontalWorkflow() {
           </div>
           <Link className="text-link" href="/how-it-works">
             <PullRequestIcon />
-            <span>Open scoring breakdown &amp; simulator</span>
+            <span>See how verification works</span>
           </Link>
         </div>
       </div>
