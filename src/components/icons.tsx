@@ -73,3 +73,12 @@ export function PullRequestIcon({ className, ...props }: IconProps) {
     </svg>
   );
 }
+
+export function MouseScrollIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 36" width="24" height="36" fill="none" aria-hidden="true" className={className} {...props}>
+      <rect x="2" y="2" width="20" height="32" rx="10" stroke="currentColor" strokeWidth="1.6" />
+      <rect className="mouse-wheel-dot" x="10.5" y="8" width="3" height="6" rx="1.5" fill="var(--green)" />
+    </svg>
+  );
+}

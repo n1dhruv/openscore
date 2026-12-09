@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { BrandWordmark } from "@/components/brand-wordmark";
+import { HeroIntroInteractive } from "@/components/hero-intro-interactive";
 import { HorizontalWorkflowLazy } from "@/components/horizontal-workflow-lazy";
-import { CheckShieldIcon, PullRequestIcon } from "@/components/icons";
+import { CheckShieldIcon, MouseScrollIcon, PullRequestIcon } from "@/components/icons";
 import { ScrollRevealLazy } from "@/components/scroll-reveal-lazy";
 import { integrityRules } from "@/lib/scoring-spec";
 
 export default function Home() {
   return (
     <>
-      <section id="top" className="hero-section hero-intro" aria-labelledby="landing-title">
+      <HeroIntroInteractive>
         <div className="wrap hero-center">
           <h1 id="landing-title" className="hero-wordmark hero-enter" style={{ animationDelay: "0ms" }}>
             <BrandWordmark />
@@ -34,12 +35,16 @@ export default function Home() {
             </a>
           </div>
 
-          <a className="hero-scroll-cue hero-enter" style={{ animationDelay: "300ms" }} href="#workflow">
-            <span className="scroll-pulse-dot" aria-hidden="true" />
-            <span>Scroll to explore</span>
+          <a
+            className="hero-scroll-mouse hero-enter"
+            style={{ animationDelay: "300ms" }}
+            href="#workflow"
+            aria-label="Scroll to workflow"
+          >
+            <MouseScrollIcon />
           </a>
         </div>
-      </section>
+      </HeroIntroInteractive>
 
       <HorizontalWorkflowLazy />
 
