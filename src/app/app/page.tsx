@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { SessionAccountCta } from "@/components/auth-buttons";
 import { BrandLockup } from "@/components/brand-wordmark";
 import { FactorMeter } from "@/components/factor-meter";
 import { CheckShieldIcon, GitHubIcon, PullRequestIcon } from "@/components/icons";
@@ -35,9 +37,11 @@ export default function WorkspacePage() {
             Scoring rules
           </Link>
         </nav>
-        <Link className={styles.backLink} href="/">
-          Back to website
-        </Link>
+        <div className={styles.account}>
+          <Suspense fallback={null}>
+            <SessionAccountCta className="btn btn-secondary" />
+          </Suspense>
+        </div>
       </aside>
 
       <div>

@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { GitHubIcon } from "@/components/icons";
+import { authConfigured } from "@/lib/auth/config";
+import { getSession } from "@/lib/auth/session";
 
-export function validGitHubUserId(id: string | null | undefined) {
+function validGitHubUserId(id: string | null | undefined) {
   return id && /^\d+$/.test(id) ? id : null;
 }
 
@@ -51,6 +53,17 @@ export function AccountCta({
     );
   }
   return <GitHubSignInButton disabled={!configured} className={className} />;
+}
+
+export async function SessionAccountCta({ className }: { className?: string }) {
+  const session = await getSession().catch(() => null);
+  return (
+    <AccountCta
+      githubUserId={session?.github_user_id ?? null}
+      configured={authConfigured()}
+      className={className}
+    />
+  );
 }
 
 export function SignOutButton() {

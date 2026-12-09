@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { AccountCta, validGitHubUserId } from "@/components/auth-buttons";
+import { AccountCta, SessionAccountCta } from "@/components/auth-buttons";
 import { BrandLockup } from "@/components/brand-wordmark";
 import { GitHubIcon } from "@/components/icons";
-import { authConfigured } from "@/lib/auth/config";
-import { getSession } from "@/lib/auth/session";
 
 const repository = "n1dhruv/oss_competitor";
 
@@ -26,7 +24,7 @@ export function SiteHeader() {
             Workspace
           </Link>
           <Suspense fallback={<AccountCta githubUserId={null} configured className="btn btn-primary header-signin-cta" />}>
-            <AccountNavigation />
+            <SessionAccountCta className="btn btn-primary header-signin-cta" />
           </Suspense>
         </div>
       </div>
@@ -58,11 +56,4 @@ function RepositoryLink({ stars }: { stars?: number }) {
       <span>{count ? `⭐ ${count}` : "GitHub"}</span>
     </a>
   );
-}
-
-async function AccountNavigation() {
-  const session = await getSession().catch(() => null);
-  const configured = authConfigured();
-  const githubUserId = validGitHubUserId(session?.github_user_id);
-  return <AccountCta githubUserId={githubUserId} configured={configured} className="btn btn-primary header-signin-cta" />;
 }

@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { AccountCta, GitHubSignInButton, SignOutButton, validGitHubUserId } from "@/components/auth-buttons";
+import { AccountCta, GitHubSignInButton, SessionAccountCta, SignOutButton } from "@/components/auth-buttons";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { HeroIntroInteractive } from "@/components/hero-intro-interactive";
 import { HorizontalWorkflowLazy } from "@/components/horizontal-workflow-lazy";
 import { CheckShieldIcon, MouseScrollIcon, PullRequestIcon } from "@/components/icons";
 import { ScrollRevealLazy } from "@/components/scroll-reveal-lazy";
 import { authConfigured } from "@/lib/auth/config";
-import { getSession } from "@/lib/auth/session";
 import { integrityRules } from "@/lib/scoring-spec";
 
 const authErrors = {
@@ -102,7 +101,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </p>
           <div className="hero-actions pop-item">
             <Suspense fallback={<AccountCta githubUserId={null} configured />}>
-              <HomeAccountAction />
+              <SessionAccountCta />
             </Suspense>
           </div>
         </ScrollRevealLazy>
@@ -135,10 +134,4 @@ async function AuthErrorBanner({ searchParams }: Pick<PageProps<"/">, "searchPar
       </div>
     </div>
   );
-}
-
-async function HomeAccountAction() {
-  const session = await getSession().catch(() => null);
-  const githubUserId = validGitHubUserId(session?.github_user_id);
-  return <AccountCta githubUserId={githubUserId} configured={authConfigured()} />;
 }
