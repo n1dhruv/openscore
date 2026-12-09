@@ -92,7 +92,6 @@ export default function Home() {
               <GitHubIcon />
               <span>Sign in with GitHub</span>
             </Link>
-            <a className="btn btn-secondary btn-lg" href="#top">Back to top</a>
           </div>
         </ScrollRevealLazy>
       </section>
