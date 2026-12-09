@@ -164,10 +164,12 @@
 
 .site-header-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 0.375rem 1.5rem;
   min-height: var(--nav-height);
+  padding-block: 0.5rem;
 }
 
 .site-brand {
@@ -195,9 +197,9 @@
 
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  flex-shrink: 0;
 }
 
 .header-actions form {
@@ -214,11 +216,25 @@
   background: var(--bg-elevated);
 }
 
-@media (max-width: 480px) {
-  .site-header-inner {
-    gap: 0.65rem;
+@media (max-width: 700px) {
+  .header-actions {
+    gap: 0.5rem;
   }
 
+  .header-actions .btn {
+    padding: 0.45rem 0.78rem;
+    font-size: 0.81rem;
+    gap: 0.4rem;
+  }
+}
+
+@media (max-width: 580px) {
+  :root {
+    --nav-height: 7rem;
+  }
+}
+
+@media (max-width: 480px) {
   .site-brand {
     gap: 0.5rem;
     font-size: 0.96rem;
@@ -227,13 +243,6 @@
   .site-brand-mark {
     width: 2rem;
     height: 2rem;
-  }
-
-  .header-signin-cta {
-    min-height: 2.45rem;
-    padding: 0.45rem 0.78rem;
-    font-size: 0.81rem;
-    gap: 0.4rem;
   }
 
   .header-avatar {
@@ -247,10 +256,6 @@
     --gutter: 0.65rem;
   }
 
-  .site-header-inner {
-    gap: 0.35rem;
-  }
-
   .site-brand {
     gap: 0.35rem;
     font-size: 0.82rem;
@@ -261,7 +266,7 @@
     height: 1.55rem;
   }
 
-  .header-signin-cta {
+  .header-actions .btn {
     padding: 0.35rem 0.48rem;
     font-size: 0.69rem;
     gap: 0.28rem;

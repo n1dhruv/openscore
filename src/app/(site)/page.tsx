@@ -46,9 +46,6 @@ export default function Home({ searchParams }: PageProps<"/">) {
               <PullRequestIcon />
               <span>Score my PR</span>
             </Link>
-            <Link className="btn btn-secondary btn-lg" href="/how-it-works">
-              How it works
-            </Link>
           </div>
 
           <a
