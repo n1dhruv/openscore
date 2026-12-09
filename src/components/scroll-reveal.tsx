@@ -6,8 +6,9 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
+if (typeof document !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, useGSAP);
+}
 type ScrollRevealGroupProps = {
   children: ReactNode;
   className?: string;

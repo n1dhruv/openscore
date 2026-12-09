@@ -8,7 +8,9 @@ import { useGSAP } from "@gsap/react";
 import { PullRequestIcon } from "@/components/icons";
 import { workflowSteps } from "@/lib/scoring-spec";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+if (typeof document !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger, useGSAP);
+}
 
 /** Pinned GSAP ScrollTrigger section that translates vertical scrolling into smooth horizontal panels. */
 export function HorizontalWorkflow() {
