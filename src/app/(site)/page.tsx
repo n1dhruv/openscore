@@ -42,13 +42,13 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </p>
 
           <div className="hero-actions hero-enter" style={{ animationDelay: "210ms" }}>
-            <Link className="btn btn-primary btn-lg" href="/how-it-works">
+            <Link className="btn btn-primary btn-lg" href="/app">
               <PullRequestIcon />
-              <span>How it works</span>
+              <span>Score my PR</span>
             </Link>
-            <Suspense fallback={<AccountCta githubUserId={null} configured className="btn btn-secondary btn-lg" />}>
-              <HomeAccountAction className="btn btn-secondary btn-lg" scorePr />
-            </Suspense>
+            <Link className="btn btn-secondary btn-lg" href="/how-it-works">
+              How it works
+            </Link>
           </div>
 
           <a
@@ -140,15 +140,8 @@ async function AuthErrorBanner({ searchParams }: Pick<PageProps<"/">, "searchPar
   );
 }
 
-async function HomeAccountAction({ className, scorePr }: { className?: string; scorePr?: boolean }) {
+async function HomeAccountAction() {
   const session = await getSession().catch(() => null);
   const githubUserId = validGitHubUserId(session?.github_user_id);
-  if (githubUserId && scorePr) {
-    return (
-      <Link href="/how-it-works#simulator" className={className}>
-        Score My PR <span aria-hidden="true">→</span>
-      </Link>
-    );
-  }
-  return <AccountCta githubUserId={githubUserId} configured={authConfigured()} className={className} />;
+  return <AccountCta githubUserId={githubUserId} configured={authConfigured()} />;
 }
