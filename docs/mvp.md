@@ -18,9 +18,9 @@ OpenScore is a global competition based on verified open-source contributions. T
 
 ## PR scoring
 
-The engine will combine capped repository and change metrics with evidence-based bonuses, with a maximum of **10 points per PR**. The component weights below are the proposed starting values from the interview. Final thresholds and evidence rules belong in the scoring feature.
+The engine combines capped repository and change metrics with evidence-based bonuses, with a maximum of **10 points per PR**. [Scoring version 1](scoring.md) defines the thresholds and evidence rules.
 
-| Component | Proposed maximum | Evidence |
+| Component | Maximum | Evidence |
 | --- | ---: | --- |
 | Verified merged PR | 4.0 | The PR passes the eligibility checks |
 | Repository context | 1.5 | Up to 0.5 each for stars, contributors, and recent activity, with diminishing returns |

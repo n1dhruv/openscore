@@ -55,4 +55,4 @@ Onboarding answers stay in Neon. The profile page reads GitHub data using the to
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md) for the branch and commit workflow. The [MVP specification](docs/mvp.md) records the product rules and the proposed scoring weights.
+Read [AGENTS.md](AGENTS.md) for the branch and commit workflow. The [MVP specification](docs/mvp.md) records the product rules, and the [scoring specification](docs/scoring.md) defines version 1's thresholds and evidence contract.
