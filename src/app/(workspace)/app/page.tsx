@@ -19,13 +19,9 @@ const exampleScore = calculateSimulatedScore({
 export default function WorkspacePage() {
   return (
     <>
-      <header className={styles.bar}>
-        <div className={styles.barLeft}>
-          <WorkspaceSidebarTrigger />
-          <span>Workspace</span>
-        </div>
-        <span className={styles.preview}>Preview</span>
-      </header>
+      <div className={styles.triggerStrip}>
+        <WorkspaceSidebarTrigger showMobileBrand />
+      </div>
 
       <main className={styles.content} id="workspace-content" tabIndex={-1}>
         <div className={styles.intro}>
