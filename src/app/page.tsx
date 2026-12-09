@@ -1,7 +1,6 @@
+import Link from "next/link";
 import { BrandWordmark } from "@/components/brand-wordmark";
-import { HeroSimulator } from "@/components/hero-simulator";
 import { CheckShieldIcon, PullRequestIcon } from "@/components/icons";
-import { ScoringExplorer } from "@/components/scoring-explorer";
 import { integrityRules, workflowSteps } from "@/lib/scoring-spec";
 
 export default function Home() {
@@ -25,10 +24,10 @@ export default function Home() {
             </p>
 
             <div className="hero-actions">
-              <a className="btn btn-primary btn-lg" href="#scoring">
+              <Link className="btn btn-primary btn-lg" href="/how-it-works">
                 <PullRequestIcon />
-                <span>Explore scoring</span>
-              </a>
+                <span>How it works</span>
+              </Link>
               <a className="btn btn-secondary btn-lg" href="#integrity">
                 Eligibility rules
               </a>
@@ -49,12 +48,10 @@ export default function Home() {
               </div>
             </dl>
           </div>
-
-          <HeroSimulator />
         </div>
       </section>
 
-      <section id="how-it-works" className="band-section" aria-labelledby="workflow-heading">
+      <section id="workflow" className="band-section" aria-labelledby="workflow-heading">
         <div className="wrap">
           <div className="section-header">
             <div>
@@ -82,8 +79,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <ScoringExplorer />
 
       <section id="integrity" className="band-section" aria-labelledby="integrity-heading">
         <div className="wrap">
@@ -123,7 +118,7 @@ export default function Home() {
             One global all-time scoreboard grounded in independent, reproducible open-source pull request evidence.
           </p>
           <div className="hero-actions">
-            <a className="btn btn-primary btn-lg" href="#simulator">Open score simulator</a>
+            <Link className="btn btn-primary btn-lg" href="/how-it-works#simulator">Open score simulator</Link>
             <a className="btn btn-secondary btn-lg" href="#top">Back to top</a>
           </div>
         </div>
