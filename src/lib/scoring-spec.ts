@@ -106,6 +106,30 @@ export const integrityRules = [
   },
 ] as const;
 
+export const integrityLayers = [
+  {
+    id: "identity",
+    step: "01",
+    name: "Identity & merger gate",
+    summary: "Author verified via stable GitHub ID; merger must be a different person.",
+    metrics: ["Author = Signed-in user", "Merger != Author", "Public OSS repo"],
+  },
+  {
+    id: "evidence",
+    step: "02",
+    name: "Server-side evidence",
+    summary: "GitHub API payload parsed into capped repository, scope, issue, test, and review signals.",
+    metrics: ["Deduplicated worldwide", "Any merge date valid", "Graceful API retry"],
+  },
+  {
+    id: "audit",
+    step: "03",
+    name: "Versioned audit record",
+    summary: "Every credited submission stores the engine version, verified inputs, and breakdown.",
+    metrics: ["Reproducible 0-10.0 pts", "Breakdown stays public", "Rejected stays private"],
+  },
+] as const;
+
 export function formatPoints(tenths: number): string {
   return (tenths / 10).toFixed(1);
 }

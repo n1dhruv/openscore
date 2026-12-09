@@ -2,35 +2,12 @@
 
 import { useState } from "react";
 import { CheckShieldIcon } from "@/components/icons";
-
-const verificationLayers = [
-  {
-    id: "identity",
-    step: "01",
-    name: "Identity & merger gate",
-    summary: "Author verified via stable GitHub ID; merger must be a different person.",
-    metrics: ["Author = Signed-in user", "Merger ≠ Author", "Public OSS repo"],
-  },
-  {
-    id: "evidence",
-    step: "02",
-    name: "Server-side evidence",
-    summary: "GitHub API payload parsed into capped repository, scope, issue, test, and review signals.",
-    metrics: ["Deduplicated worldwide", "Any merge date valid", "Graceful API retry"],
-  },
-  {
-    id: "audit",
-    step: "03",
-    name: "Versioned audit record",
-    summary: "Every credited submission stores the engine version, verified inputs, and breakdown.",
-    metrics: ["Reproducible 0–10.0 pts", "Breakdown stays public", "Rejected stays private"],
-  },
-] as const;
+import { integrityLayers } from "@/lib/scoring-spec";
 
 /** Interactive 3D isometric layered verification stack illustrating OpenScore's three server gates. */
 export function Integrity3DStack() {
   const [activeIndex, setActiveIndex] = useState(1);
-  const activeLayer = verificationLayers[activeIndex];
+  const activeLayer = integrityLayers[activeIndex];
 
   return (
     <div className="iso-stack-shell">
@@ -41,11 +18,10 @@ export function Integrity3DStack() {
             transform: `rotateX(52deg) rotateZ(${-32 + (activeIndex - 1) * 5}deg)`,
           }}
         >
-          {verificationLayers.map((layer, index) => {
+          {integrityLayers.map((layer, index) => {
             const isSelected = index === activeIndex;
             const spreadOffset = (index - activeIndex) * 14;
-            const baseZ = index * 52;
-            const zPos = baseZ + (isSelected ? 22 : spreadOffset);
+            const zPos = index * 52 + (isSelected ? 22 : spreadOffset);
 
             return (
               <button
@@ -83,7 +59,7 @@ export function Integrity3DStack() {
             <span style={{ fontWeight: 620, color: "var(--ink)" }}>{activeLayer.name}</span>
           </div>
           <div className="iso-layer-tabs" role="tablist" aria-label="Select verification layer">
-            {verificationLayers.map((layer, index) => (
+            {integrityLayers.map((layer, index) => (
               <button
                 key={layer.id}
                 type="button"

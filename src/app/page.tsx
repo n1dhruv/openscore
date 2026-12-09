@@ -96,8 +96,8 @@ export default function Home() {
                 <Lazy3DReveal key={id} delayMs={index * 60}>
                   <TiltCard3D className="integrity-card-3d" intensity={7}>
                     <article className="integrity-card-inner">
-                      <div className="tilt-z-badge" style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
-                        <CheckShieldIcon style={{ color: "var(--green)", flexShrink: 0 }} />
+                      <div className="tilt-z-badge" style={{ display: "flex", alignItems: "flex-start", gap: "0.65rem" }}>
+                        <CheckShieldIcon style={{ color: "var(--green)", flexShrink: 0, marginTop: "0.2rem" }} />
                         <h3 className="tilt-z-title">{title}</h3>
                       </div>
                       <p className="tilt-z-copy">{detail}</p>

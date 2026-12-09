@@ -64,8 +64,8 @@ export function Hero3DStage({ onUnsupported }: Hero3DStageProps) {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
-    camera.position.set(0, 0.35, 7.6);
-    camera.lookAt(0, 0, 0);
+    camera.position.set(0, 0.25, 8.35);
+    camera.lookAt(0, -0.08, 0);
 
     // Three-point emerald and crisp white studio lighting on black onyx.
     const ambientLight = new THREE.AmbientLight(0xd9f5df, 0.55);

@@ -17,10 +17,6 @@ export default function HowItWorksPage() {
       <section className="hero-section" aria-labelledby="how-it-works-title">
         <div className="wrap hero-grid">
           <div className="hero-copy-col">
-            <span className="status-chip status-chip-scored">
-              How it works · Scoring engine
-            </span>
-
             <h1 id="how-it-works-title" className="hero-headline" style={{ maxWidth: "16ch" }}>
               See how every <span className="text-green">PR score</span> is earned.
             </h1>

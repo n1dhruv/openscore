@@ -1220,20 +1220,6 @@
   color: var(--green-bright);
 }
 
-.iso-skeleton-block {
-  width: 11rem;
-  height: 7.5rem;
-  border-radius: 14px;
-  border: 1px solid rgba(57, 211, 83, 0.2);
-  background: rgba(11, 46, 22, 0.22);
-}
-
-.iso-skeleton-line {
-  height: 0.9rem;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.06);
-}
-
 /* Landing Bands (Borderless Section Rhythm) */
 .band-section {
   padding-block: clamp(3.5rem, 7vw, 5.5rem);
