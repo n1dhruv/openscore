@@ -63,7 +63,7 @@ export const workflowSteps = [
     step: "01",
     title: "Sign in with GitHub",
     description:
-      "Connect your GitHub identity once. MergeLeague tracks your stable GitHub account ID so username changes never split your record.",
+      "Connect your GitHub identity once. OpenScore tracks your stable GitHub account ID so username changes never split your record.",
   },
   {
     step: "02",

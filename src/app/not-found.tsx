@@ -19,7 +19,7 @@ export default function NotFound() {
             Page not found
           </h1>
           <p style={{ margin: 0, color: "var(--ink-soft)" }}>
-            This preview contains the MergeLeague landing experience. Head back to explore the verification console and scoreboard preview.
+            This preview contains the OpenScore landing experience. Head back to explore the verification console and scoreboard preview.
           </p>
           <Link className="btn btn-primary" href="/">Return to landing page</Link>
         </div>

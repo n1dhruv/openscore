@@ -21,10 +21,10 @@ const pixel = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "MergeLeague — Open-source scoreboard", template: "%s | MergeLeague" },
+  title: { default: "OpenScore — Open-source scoreboard", template: "%s | OpenScore" },
   description: "Submit your merged GitHub pull requests and see where you rank among open-source contributors.",
   openGraph: {
-    title: "MergeLeague",
+    title: "OpenScore",
     description: "The global scoreboard for open-source contributors.",
     type: "website",
   },
