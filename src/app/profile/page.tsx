@@ -6,6 +6,7 @@ import { SignOutButton } from "@/components/auth-buttons";
 import { getGitHubContributions, getGitHubUser, GitHubRequestError } from "@/lib/auth/github";
 import { getSession, sessionGitHubToken } from "@/lib/auth/session";
 import { ContributionCalendar } from "./contribution-calendar";
+import { ProfileSkeleton } from "./profile-skeleton";
 
 export const metadata: Metadata = { title: "My GitHub profile", robots: { index: false, follow: false } };
 
@@ -16,7 +17,7 @@ export default function ProfilePage() {
     <section className="band-section account-section" aria-label="My GitHub profile">
       <div className="wrap">
         <div className="account-profile">
-          <Suspense fallback={<p role="status">Loading your GitHub profile…</p>}>
+          <Suspense fallback={<ProfileSkeleton />}>
             <ProfileContent />
           </Suspense>
         </div>
@@ -71,6 +72,7 @@ async function ProfileContent() {
             alt=""
             width={80}
             height={80}
+            loading="eager"
           />
           <div>
             <h1 className="section-title">{user.name || user.login}</h1>

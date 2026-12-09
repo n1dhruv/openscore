@@ -1333,6 +1333,191 @@
   break-inside: avoid;
 }
 
+/* Profile Loading Skeleton */
+.profile-skeleton {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+}
+
+.surface-card.profile-skeleton-card:hover {
+  border-color: var(--line-subtle);
+  background: var(--bg-surface);
+}
+
+.skeleton-block {
+  display: block;
+  border-radius: 6px;
+  background: #1f1f1f;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+.skeleton-avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border-color: var(--line-strong);
+}
+
+.skeleton-identity {
+  display: grid;
+  min-width: 0;
+  justify-items: start;
+}
+
+.skeleton-title-slot {
+  display: flex;
+  align-items: center;
+  min-height: calc(clamp(1.8rem, 3.8vw, 2.95rem) * 1.06);
+  max-width: 100%;
+}
+
+.skeleton-title {
+  width: clamp(8rem, 25vw, 18.5rem);
+  max-width: 100%;
+  height: clamp(1.35rem, 2.8vw, 2.2rem);
+  border-radius: 8px;
+}
+
+.skeleton-section-title {
+  width: clamp(11.5rem, 34vw, 23.5rem);
+  max-width: 100%;
+  height: clamp(1.35rem, 2.8vw, 2.2rem);
+  border-radius: 8px;
+}
+
+.skeleton-handle {
+  width: clamp(6.5rem, 16vw, 10.5rem);
+  height: 0.95rem;
+}
+
+.profile-heading-action {
+  margin-inline-start: auto;
+}
+
+.skeleton-btn {
+  width: 6.25rem;
+  height: 2.75rem;
+  border-radius: 10px;
+  border-color: var(--line-strong);
+}
+
+.skeleton-line-slot {
+  display: flex;
+  align-items: center;
+  min-height: 1.4725rem;
+}
+
+.skeleton-bio {
+  width: min(32rem, 88%);
+  height: 0.95rem;
+}
+
+.skeleton-sub {
+  width: min(17rem, 72%);
+  height: 0.95rem;
+}
+
+.skeleton-meta-slot {
+  display: flex;
+  align-items: center;
+  min-height: 1.55rem;
+}
+
+.skeleton-meta-bar {
+  height: 0.875rem;
+}
+
+.skeleton-stat {
+  display: grid;
+}
+
+.skeleton-stat-label-slot {
+  display: flex;
+  align-items: center;
+  min-height: 1.356rem;
+}
+
+.skeleton-stat-label {
+  height: 0.8rem;
+}
+
+.skeleton-stat-value-slot {
+  display: flex;
+  align-items: center;
+  min-height: 1.7825rem;
+}
+
+.skeleton-stat-value {
+  height: 1.1rem;
+}
+
+.skeleton-calendar-week {
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
+}
+
+.skeleton-calendar-week .calendar-month {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: visible;
+}
+
+.skeleton-calendar-month {
+  flex: none;
+  width: 1.45rem;
+  height: 0.55rem;
+  border-radius: 3px;
+  background: #1f1f1f;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.calendar-day.skeleton-calendar-day {
+  border-radius: 2px;
+  background: #1d1d1d;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.profile-skeleton .calendar-legend {
+  min-height: 1rem;
+}
+
+.skeleton-legend-label {
+  width: 1.75rem;
+  height: 0.65rem;
+  border-radius: 3px;
+}
+
+.skeleton-details-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.65rem;
+  min-height: 2.875rem;
+}
+
+.skeleton-details-caret {
+  width: 0.55rem;
+  height: 0.6rem;
+  border-radius: 2px;
+}
+
+.skeleton-details-label {
+  width: min(10.75rem, 60%);
+  height: 0.9rem;
+}
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 /* Scoring Bento Matrix */
 .scoring-bento {
   display: grid;
@@ -1591,6 +1776,12 @@
 
   .hscroll-track {
     padding-inline: var(--gutter);
+  }
+
+  .skeleton-block,
+  .skeleton-calendar-week {
+    animation: none;
+    opacity: 0.78;
   }
 
   *,
