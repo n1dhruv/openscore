@@ -46,13 +46,16 @@ async function RepositoryNavigation() {
 }
 
 function RepositoryLink({ stars }: { stars?: number }) {
-  const count = stars === undefined ? null : `${stars.toLocaleString("en-US")} ${stars === 1 ? "star" : "stars"}`;
+  const count = stars?.toLocaleString("en-US");
 
   return (
-    <a className="btn btn-secondary" href={`https://github.com/${repository}`}>
+    <a
+      className="btn btn-secondary"
+      href={`https://github.com/${repository}`}
+      aria-label={count ? `GitHub, ${count} ${stars === 1 ? "star" : "stars"}` : undefined}
+    >
       <GitHubIcon />
-      <span className={count ? "sr-only" : undefined}>GitHub</span>
-      {count && <span>{count}</span>}
+      <span>{count ? `⭐ ${count}` : "GitHub"}</span>
     </a>
   );
 }
