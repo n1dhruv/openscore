@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { GitHubIcon } from "@/components/icons";
+import { authConfigured } from "@/lib/auth/config";
+import { getSession } from "@/lib/auth/session";
 
-export function validGitHubUserId(id: string | null | undefined) {
+function validGitHubUserId(id: string | null | undefined) {
   return id && /^\d+$/.test(id) ? id : null;
 }
 
@@ -15,7 +17,13 @@ export function GitHubSignInButton({
 }) {
   return (
     <form action="/api/auth/github" method="post">
-      <button type="submit" className={className} disabled={disabled}>
+      <button
+        type="submit"
+        className={className}
+        disabled={disabled}
+        aria-label="Sign in with GitHub"
+        title="Sign in with GitHub"
+      >
         <GitHubIcon />
         <span>Sign in with GitHub</span>
       </button>
@@ -51,6 +59,17 @@ export function AccountCta({
     );
   }
   return <GitHubSignInButton disabled={!configured} className={className} />;
+}
+
+export async function SessionAccountCta({ className }: { className?: string }) {
+  const session = await getSession().catch(() => null);
+  return (
+    <AccountCta
+      githubUserId={session?.github_user_id ?? null}
+      configured={authConfigured()}
+      className={className}
+    />
+  );
 }
 
 export function SignOutButton() {

@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { AccountCta, GitHubSignInButton, SignOutButton, validGitHubUserId } from "@/components/auth-buttons";
+import { AccountCta, GitHubSignInButton, SessionAccountCta, SignOutButton } from "@/components/auth-buttons";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { HeroIntroInteractive } from "@/components/hero-intro-interactive";
 import { HorizontalWorkflowLazy } from "@/components/horizontal-workflow-lazy";
 import { CheckShieldIcon, MouseScrollIcon, PullRequestIcon } from "@/components/icons";
 import { ScrollRevealLazy } from "@/components/scroll-reveal-lazy";
 import { authConfigured } from "@/lib/auth/config";
-import { getSession } from "@/lib/auth/session";
 import { integrityRules } from "@/lib/scoring-spec";
 
 const authErrors = {
@@ -42,13 +41,10 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </p>
 
           <div className="hero-actions hero-enter" style={{ animationDelay: "210ms" }}>
-            <Link className="btn btn-primary btn-lg" href="/how-it-works">
+            <Link className="btn btn-primary btn-lg" href="/app">
               <PullRequestIcon />
-              <span>How it works</span>
+              <span>Score my PR</span>
             </Link>
-            <a className="btn btn-secondary btn-lg" href="#workflow">
-              Explore workflow
-            </a>
           </div>
 
           <a
@@ -105,7 +101,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </p>
           <div className="hero-actions pop-item">
             <Suspense fallback={<AccountCta githubUserId={null} configured />}>
-              <ClosingAccountAction />
+              <SessionAccountCta />
             </Suspense>
           </div>
         </ScrollRevealLazy>
@@ -138,10 +134,4 @@ async function AuthErrorBanner({ searchParams }: Pick<PageProps<"/">, "searchPar
       </div>
     </div>
   );
-}
-
-async function ClosingAccountAction() {
-  const session = await getSession().catch(() => null);
-  const configured = authConfigured();
-  return <AccountCta githubUserId={validGitHubUserId(session?.github_user_id)} configured={configured} />;
 }
