@@ -375,6 +375,91 @@ export function ProfileView({
           </dl>
         </section>
 
+        <section className={styles.section} aria-labelledby="activity-heading">
+          <div className={styles.sectionHeader}>
+            <div className={styles.sectionHeadingGroup}>
+              <h2 className={styles.sectionTitle} id="activity-heading">
+                Contribution activity
+              </h2>
+              {activitySummary && (
+                <span className={styles.sectionMeta}>
+                  {activitySummary.total.toLocaleString("en-US")}{" "}
+                  {activitySummary.total === 1 ? "contribution" : "contributions"} in the past year
+                </span>
+              )}
+            </div>
+
+            {contributions && (
+              <div className={styles.activityTabs} role="group" aria-label="Activity view">
+                {(
+                  [
+                    ["daily", "Daily"],
+                    ["weekly", "Weekly"],
+                    ["3d", "3D Skyline"],
+                  ] as const
+                ).map(([mode, label]) => (
+                  <button
+                    key={mode}
+                    type="button"
+                    className={styles.activityTab}
+                    aria-pressed={activityMode === mode}
+                    onClick={() => setActivityMode(mode)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {contributions && activitySummary ? (
+            <div className={styles.activityBody}>
+              {activityMode === "weekly" ? (
+                <WeeklyActivityBars weekly={activitySummary.weekly} />
+              ) : (
+                <ContributionSkyline
+                  data={calendarDays}
+                  endDate={lastDate}
+                  view={activityMode === "3d" ? "3d" : "2d"}
+                  defaultView="2d"
+                  palette="github"
+                  embedded
+                  borderless
+                  cellShape="dot"
+                  monthPosition="bottom"
+                  showWeekdays={false}
+                  showToggle={false}
+                  showStats={false}
+                  title={null}
+                />
+              )}
+
+              {breakdownMetrics && (
+                <dl className={styles.activitySummaryRow} aria-label="Contribution breakdown">
+                  {breakdownMetrics.map(([label, count]) => (
+                    <div key={label}>
+                      <dt>{label}</dt>
+                      <dd>{count.toLocaleString("en-US")}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </div>
+          ) : (
+            <div className={styles.activityNotice} role="alert">
+              <span>GitHub contribution data is temporarily unavailable.</span>
+              <a
+                className={styles.sectionLink}
+                href={`${githubUrl}#year-list-container`}
+                rel="noreferrer"
+              >
+                <span>View contributions on GitHub</span>
+                <ExternalLinkIcon />
+              </a>
+            </div>
+          )}
+        </section>
+
         <section className={styles.section} aria-labelledby="showcase-heading">
           <div className={styles.sectionHeader}>
             <div className={styles.sectionHeadingGroup}>
@@ -467,91 +552,6 @@ export function ProfileView({
               </div>
             )}
           </div>
-        </section>
-
-        <section className={styles.section} aria-labelledby="activity-heading">
-          <div className={styles.sectionHeader}>
-            <div className={styles.sectionHeadingGroup}>
-              <h2 className={styles.sectionTitle} id="activity-heading">
-                Contribution activity
-              </h2>
-              {activitySummary && (
-                <span className={styles.sectionMeta}>
-                  {activitySummary.total.toLocaleString("en-US")}{" "}
-                  {activitySummary.total === 1 ? "contribution" : "contributions"} in the past year
-                </span>
-              )}
-            </div>
-
-            {contributions && (
-              <div className={styles.activityTabs} role="group" aria-label="Activity view">
-                {(
-                  [
-                    ["daily", "Daily"],
-                    ["weekly", "Weekly"],
-                    ["3d", "3D Skyline"],
-                  ] as const
-                ).map(([mode, label]) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    className={styles.activityTab}
-                    aria-pressed={activityMode === mode}
-                    onClick={() => setActivityMode(mode)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {contributions && activitySummary ? (
-            <div className={styles.activityBody}>
-              {activityMode === "weekly" ? (
-                <WeeklyActivityBars weekly={activitySummary.weekly} />
-              ) : (
-                <ContributionSkyline
-                  data={calendarDays}
-                  endDate={lastDate}
-                  view={activityMode === "3d" ? "3d" : "2d"}
-                  defaultView="2d"
-                  palette="github"
-                  embedded
-                  borderless
-                  cellShape="dot"
-                  monthPosition="bottom"
-                  showWeekdays={false}
-                  showToggle={false}
-                  showStats={false}
-                  title={null}
-                />
-              )}
-
-              {breakdownMetrics && (
-                <dl className={styles.activitySummaryRow} aria-label="Contribution breakdown">
-                  {breakdownMetrics.map(([label, count]) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>{count.toLocaleString("en-US")}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-          ) : (
-            <div className={styles.activityNotice} role="alert">
-              <span>GitHub contribution data is temporarily unavailable.</span>
-              <a
-                className={styles.sectionLink}
-                href={`${githubUrl}#year-list-container`}
-                rel="noreferrer"
-              >
-                <span>View contributions on GitHub</span>
-                <ExternalLinkIcon />
-              </a>
-            </div>
-          )}
         </section>
       </main>
     </div>

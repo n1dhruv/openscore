@@ -11,9 +11,9 @@ export function ProfileSkeleton() {
         <span className={`${styles.skeletonBlock} ${styles.skeletonHandle}`} />
         <span className={`${styles.skeletonBlock} ${styles.skeletonStatPill}`} />
         <span className={`${styles.skeletonBlock} ${styles.skeletonSectionHeader}`} />
-        <span className={`${styles.skeletonBlock} ${styles.skeletonShowcase}`} />
-        <span className={`${styles.skeletonBlock} ${styles.skeletonSectionHeader}`} />
         <span className={`${styles.skeletonBlock} ${styles.skeletonActivityGrid}`} />
+        <span className={`${styles.skeletonBlock} ${styles.skeletonSectionHeader}`} />
+        <span className={`${styles.skeletonBlock} ${styles.skeletonShowcase}`} />
       </div>
     </div>
   );
