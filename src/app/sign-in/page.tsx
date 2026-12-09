@@ -31,7 +31,7 @@ export default function SignInPage() {
           <div className="hero-actions" style={{ marginTop: "0.5rem" }}>
             <button type="button" className="btn btn-primary btn-lg" disabled>
               <GitHubIcon />
-              <span>GitHub OAuth coming next</span>
+              <span>OAuth pending setup</span>
             </button>
             <Link className="btn btn-secondary btn-lg" href="/">
               Back to home

@@ -224,24 +224,28 @@
 }
 
 @media (max-width: 375px) {
+  :root {
+    --gutter: 0.65rem;
+  }
+
   .site-header-inner {
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
 
   .site-brand {
     gap: 0.35rem;
-    font-size: 0.86rem;
+    font-size: 0.82rem;
   }
 
   .site-brand-mark {
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.55rem;
+    height: 1.55rem;
   }
 
   .header-signin-cta {
-    padding: 0.4rem 0.6rem;
-    font-size: 0.74rem;
-    gap: 0.32rem;
+    padding: 0.35rem 0.48rem;
+    font-size: 0.69rem;
+    gap: 0.28rem;
   }
 }
 
