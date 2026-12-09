@@ -997,12 +997,6 @@
   color: var(--green-bright);
 }
 
-.hscroll-counter {
-  font-family: var(--mono);
-  font-size: 0.82rem;
-  color: var(--muted);
-}
-
 .hscroll-viewport {
   width: 100%;
   overflow: hidden;
