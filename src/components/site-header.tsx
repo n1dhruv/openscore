@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
-import { CloseIcon, MenuIcon, MergeForkIcon, PullRequestIcon } from "@/components/icons";
+import { BrandLockup } from "@/components/brand-wordmark";
+import { CloseIcon, MenuIcon, PullRequestIcon } from "@/components/icons";
 
 const navItems = [
   { href: "#how-it-works", label: "Workflow" },
@@ -40,13 +41,7 @@ export function SiteHeader() {
     <header className="site-header">
       <div className="wrap site-header-inner">
         <Link className="site-brand" href="/#top">
-          <span className="site-brand-mark" aria-hidden="true">
-            <MergeForkIcon />
-          </span>
-          <span>
-            <span className="text-white">Merge</span>
-            <span className="text-green">League</span>
-          </span>
+          <BrandLockup />
         </Link>
 
         <nav className="site-nav" aria-label="Main navigation">
@@ -86,13 +81,7 @@ export function SiteHeader() {
           <div id={drawerId} className="mobile-drawer" role="dialog" aria-modal="true" aria-label="Site navigation">
             <div className="mobile-drawer-top">
               <span className="site-brand">
-                <span className="site-brand-mark" aria-hidden="true">
-                  <MergeForkIcon />
-                </span>
-                <span>
-                  <span className="text-white">Merge</span>
-                  <span className="text-green">League</span>
-                </span>
+                <BrandLockup />
               </span>
               <button
                 ref={closeRef}

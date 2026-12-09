@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MergeForkIcon } from "@/components/icons";
+import { BrandLockup } from "@/components/brand-wordmark";
 
 export function SiteFooter() {
   return (
@@ -8,13 +8,7 @@ export function SiteFooter() {
         <div className="footer-grid">
           <div style={{ display: "grid", gap: "0.75rem", alignContent: "start" }}>
             <Link href="/#top" className="site-brand" style={{ justifySelf: "start" }}>
-              <span className="site-brand-mark" aria-hidden="true">
-                <MergeForkIcon />
-              </span>
-              <span>
-                <span className="text-white">Merge</span>
-                <span className="text-green">League</span>
-              </span>
+              <BrandLockup />
             </Link>
             <p className="demo-note" style={{ maxWidth: "40ch", margin: 0 }}>
               Global competition for verified open-source contributions. Built on reproducible GitHub pull request evidence.
@@ -42,7 +36,7 @@ export function SiteFooter() {
         </div>
 
         <div className="footer-bottom">
-          <span>MergeLeague · Verified Open-Source Competition</span>
+          <span>OpenScore · Verified Open-Source Competition</span>
           <span>Zero mock profiles · Pure MVP specification</span>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { BrandWordmark } from "@/components/brand-wordmark";
 import { HeroSimulator } from "@/components/hero-simulator";
 import { CheckShieldIcon, PullRequestIcon } from "@/components/icons";
 import { ScoringExplorer } from "@/components/scoring-explorer";
@@ -10,8 +11,7 @@ export default function Home() {
         <div className="wrap hero-grid">
           <div className="hero-copy-col">
             <h1 id="landing-title" className="hero-wordmark">
-              <span className="text-white">Merge</span>
-              <span className="text-green">League</span>
+              <BrandWordmark />
             </h1>
 
             <p className="hero-headline">
