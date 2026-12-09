@@ -16,7 +16,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## MergeLeague
+## OpenScore
 
 - Read [docs/mvp.md](docs/mvp.md) before planning or implementing a feature. Start with the existing Next.js App Router and TypeScript app in `src/app/`.
 - Keep route handlers focused on request validation, authentication, and responses. Put GitHub verification and scoring in separate modules as those features land.
