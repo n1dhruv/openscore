@@ -46,9 +46,9 @@ export default function Home({ searchParams }: PageProps<"/">) {
               <PullRequestIcon />
               <span>How it works</span>
             </Link>
-            <a className="btn btn-secondary btn-lg" href="#workflow">
-              Explore workflow
-            </a>
+            <Suspense fallback={<AccountCta githubUserId={null} configured className="btn btn-secondary btn-lg" />}>
+              <HomeAccountAction className="btn btn-secondary btn-lg" />
+            </Suspense>
           </div>
 
           <a
@@ -105,7 +105,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </p>
           <div className="hero-actions pop-item">
             <Suspense fallback={<AccountCta githubUserId={null} configured />}>
-              <ClosingAccountAction />
+              <HomeAccountAction />
             </Suspense>
           </div>
         </ScrollRevealLazy>
@@ -140,8 +140,8 @@ async function AuthErrorBanner({ searchParams }: Pick<PageProps<"/">, "searchPar
   );
 }
 
-async function ClosingAccountAction() {
+async function HomeAccountAction({ className }: { className?: string }) {
   const session = await getSession().catch(() => null);
   const configured = authConfigured();
-  return <AccountCta githubUserId={validGitHubUserId(session?.github_user_id)} configured={configured} />;
+  return <AccountCta githubUserId={validGitHubUserId(session?.github_user_id)} configured={configured} className={className} />;
 }
