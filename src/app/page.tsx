@@ -1,14 +1,30 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { AccountCta, GitHubSignInButton, SignOutButton, validGitHubUserId } from "@/components/auth-buttons";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { HeroIntroInteractive } from "@/components/hero-intro-interactive";
 import { HorizontalWorkflowLazy } from "@/components/horizontal-workflow-lazy";
-import { CheckShieldIcon, GitHubIcon, MouseScrollIcon, PullRequestIcon } from "@/components/icons";
+import { CheckShieldIcon, MouseScrollIcon, PullRequestIcon } from "@/components/icons";
 import { ScrollRevealLazy } from "@/components/scroll-reveal-lazy";
+import { authConfigured } from "@/lib/auth/config";
+import { getSession } from "@/lib/auth/session";
 import { integrityRules } from "@/lib/scoring-spec";
 
-export default function Home() {
+const authErrors = {
+  state: "This sign-in attempt expired or was opened in another browser. Start again to continue.",
+  cancelled: "GitHub sign-in was cancelled. You can start again when you’re ready.",
+  github: "OpenScore couldn’t complete GitHub sign-in. Try again in a moment.",
+  expired: "Your GitHub connection expired. Sign in again to see your profile.",
+  logout: "OpenScore couldn’t sign you out. Please try signing out again.",
+} as const;
+
+export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
+      <Suspense fallback={null}>
+        <AuthErrorBanner searchParams={searchParams} />
+      </Suspense>
+
       <HeroIntroInteractive>
         <div className="wrap hero-center">
           <h1 id="landing-title" className="hero-wordmark hero-enter" style={{ animationDelay: "0ms" }}>
@@ -88,13 +104,44 @@ export default function Home() {
             One global all-time scoreboard grounded in independent, reproducible open-source pull request evidence.
           </p>
           <div className="hero-actions pop-item">
-            <Link className="btn btn-primary btn-lg" href="/sign-in">
-              <GitHubIcon />
-              <span>Sign in with GitHub</span>
-            </Link>
+            <Suspense fallback={<AccountCta githubUserId={null} configured />}>
+              <ClosingAccountAction />
+            </Suspense>
           </div>
         </ScrollRevealLazy>
       </section>
     </>
   );
+}
+
+async function AuthErrorBanner({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
+  const { error } = await searchParams;
+  const message =
+    typeof error === "string" && Object.hasOwn(authErrors, error)
+      ? authErrors[error as keyof typeof authErrors]
+      : null;
+  if (!message) return null;
+
+  const configured = authConfigured();
+  return (
+    <div className="wrap auth-notice-wrap">
+      <div className="auth-notice-bar" role="alert">
+        <p className="auth-notice-text">{message}</p>
+        <div className="auth-notice-actions">
+          {error === "logout" ? (
+            <SignOutButton />
+          ) : (
+            <GitHubSignInButton className="btn btn-primary" disabled={!configured} />
+          )}
+          <Link href="/" className="btn btn-ghost">Dismiss</Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function ClosingAccountAction() {
+  const session = await getSession().catch(() => null);
+  const configured = authConfigured();
+  return <AccountCta githubUserId={validGitHubUserId(session?.github_user_id)} configured={configured} />;
 }
