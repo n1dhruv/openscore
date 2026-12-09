@@ -9,10 +9,10 @@ export async function POST(request: NextRequest) {
     await deleteSession(request.cookies.get(sessionCookie.name)?.value);
   } catch {
     console.error("OpenScore could not revoke the session.");
-    return authRedirect("/sign-in?error=logout");
+    return authRedirect("/?error=logout");
   }
 
-  const response = authRedirect("/sign-in");
+  const response = authRedirect("/");
   response.cookies.set({ ...sessionCookie, value: "", maxAge: 0 });
   response.cookies.set({ ...authCookie("oauth"), value: "", maxAge: 0 });
   return response;

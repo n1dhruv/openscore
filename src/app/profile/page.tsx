@@ -28,20 +28,20 @@ export default function ProfilePage() {
 
 async function ProfileContent() {
   const session = await getSession();
-  if (!session) redirect("/sign-in");
+  if (!session) redirect("/");
   if (!session.onboarded) redirect("/onboarding");
 
   let token: string;
   try {
     token = sessionGitHubToken(session);
   } catch {
-    redirect("/sign-in?error=expired");
+    redirect("/?error=expired");
   }
 
   const [profile, activity] = await Promise.allSettled([getGitHubUser(token), getGitHubContributions(token)]);
   if (profile.status === "rejected") {
     if (profile.reason instanceof GitHubRequestError && profile.reason.status === 401) {
-      redirect("/sign-in?error=expired");
+      redirect("/?error=expired");
     }
     return (
       <div className="surface-card account-card">
@@ -58,7 +58,7 @@ async function ProfileContent() {
   }
 
   const user = profile.value;
-  if (String(user.id) !== session.github_user_id) redirect("/sign-in?error=expired");
+  if (String(user.id) !== session.github_user_id) redirect("/?error=expired");
   const githubUrl = `https://github.com/${user.login}`;
   const website = user.blog && URL.canParse(user.blog) ? new URL(user.blog) : null;
 

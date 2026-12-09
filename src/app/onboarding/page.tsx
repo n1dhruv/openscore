@@ -25,7 +25,7 @@ export default function OnboardingPage({ searchParams }: PageProps<"/onboarding"
 
 async function OnboardingForm({ searchParams }: Pick<PageProps<"/onboarding">, "searchParams">) {
   const [session, { error }] = await Promise.all([getSession(), searchParams]);
-  if (!session) redirect("/sign-in");
+  if (!session) redirect("/");
   if (session.onboarded) redirect("/profile");
 
   return (

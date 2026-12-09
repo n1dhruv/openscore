@@ -9,12 +9,12 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const oauthCookie = authCookie("oauth");
   const verifier = readOAuthVerifier(request.cookies.get(oauthCookie.name)?.value, params.get("state"));
-  if (!verifier || params.getAll("state").length !== 1) return authRedirect("/sign-in?error=state");
+  if (!verifier || params.getAll("state").length !== 1) return authRedirect("/?error=state");
 
   const code = params.get("code");
   let response;
   if (params.has("error") || !code || code.length > 512 || params.getAll("code").length !== 1) {
-    response = authRedirect("/sign-in?error=cancelled");
+    response = authRedirect("/?error=cancelled");
   } else {
     const sessionCookie = authCookie("session");
     let stage = "GitHub verification";
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
       response.cookies.set({ ...sessionCookie, value: secret, expires: expiresAt });
     } catch {
       console.error(`OpenScore sign-in failed during ${stage}.`);
-      response = authRedirect("/sign-in?error=github");
+      response = authRedirect("/?error=github");
     }
   }
   response.cookies.set({ ...oauthCookie, value: "", maxAge: 0 });

@@ -9,7 +9,7 @@ import { getSession, saveOnboarding } from "@/lib/auth/session";
 export async function finishOnboarding(form: FormData) {
   if ((await headers()).get("origin") !== appOrigin()) throw new Error("Invalid request origin.");
   const session = await getSession();
-  if (!session) redirect("/sign-in");
+  if (!session) redirect("/");
   if (session.onboarded) redirect("/profile");
 
   const answers = readOnboarding(form);
