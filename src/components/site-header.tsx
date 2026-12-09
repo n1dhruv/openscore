@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { BrandLockup } from "@/components/brand-wordmark";
@@ -13,7 +14,7 @@ export function SiteHeader() {
         </Link>
 
         <div className="header-actions">
-          <Suspense fallback={<AccountLink signedIn={false} />}>
+          <Suspense fallback={<AccountLink githubUserId={null} />}>
             <AccountNavigation />
           </Suspense>
         </div>
@@ -24,13 +25,26 @@ export function SiteHeader() {
 
 async function AccountNavigation() {
   const session = await getSession().catch(() => null);
-  return <AccountLink signedIn={Boolean(session)} />;
+  const githubUserId = session && /^\d+$/.test(session.github_user_id) ? session.github_user_id : null;
+  return <AccountLink githubUserId={githubUserId} />;
 }
 
-function AccountLink({ signedIn }: { signedIn: boolean }) {
+function AccountLink({ githubUserId }: { githubUserId: string | null }) {
+  const signedIn = githubUserId !== null;
   return (
     <Link href={signedIn ? "/profile" : "/sign-in"} prefetch={false} className="btn btn-primary header-signin-cta">
-      <GitHubIcon />
+      {signedIn ? (
+        <Image
+          className="header-avatar"
+          src={`https://avatars.githubusercontent.com/u/${githubUserId}?s=160`}
+          alt=""
+          width={22}
+          height={22}
+          loading="eager"
+        />
+      ) : (
+        <GitHubIcon />
+      )}
       <span>{signedIn ? "My profile" : "Sign in with GitHub"}</span>
     </Link>
   );
