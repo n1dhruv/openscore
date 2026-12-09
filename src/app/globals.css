@@ -1326,58 +1326,6 @@
   text-transform: uppercase;
 }
 
-/* Footer */
-.site-footer {
-  background: var(--bg-void);
-  padding-block: clamp(2.5rem, 5vw, 3.5rem);
-}
-
-.footer-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 0.75fr));
-  gap: 2rem;
-}
-
-.footer-col-title {
-  margin: 0 0 0.75rem;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--muted);
-}
-
-.footer-links {
-  display: grid;
-  gap: 0.25rem;
-}
-
-.footer-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.35rem;
-  color: var(--ink-soft);
-  font-size: 0.92rem;
-  transition: color 140ms var(--ease-out);
-}
-
-.footer-link:hover {
-  color: var(--green);
-}
-
-.footer-bottom {
-  margin-top: 2rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--line-subtle);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.75rem;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
 /* Fine Pointer Hover Polish */
 @media (hover: hover) and (pointer: fine) {
   .btn:hover:not(:disabled) {
@@ -1402,10 +1350,6 @@
 
   .integrity-lead {
     position: static;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr 1fr;
   }
 }
 
@@ -1479,10 +1423,6 @@
   .console-factor-row .factor-meter {
     grid-column: 1 / -1;
     order: 3;
-  }
-
-  .footer-grid {
-    grid-template-columns: 1fr;
   }
 }
 
