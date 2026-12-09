@@ -22,7 +22,7 @@ export function ContributionCalendar({ contributions }: { contributions: GitHubC
       <ContributionSkyline
         data={days}
         endDate={lastDate}
-        defaultView="3d"
+        defaultView="2d"
         palette="github"
         embedded
         title={

@@ -1431,114 +1431,96 @@
 .skeleton-skyline-frame {
   border: 1px solid var(--line-subtle);
   border-radius: 12px;
-  background: var(--bg-void);
+  background: var(--bg-surface);
 }
 
-.skeleton-skyline-stage-wrap {
+.skeleton-heatmap-wrap {
   padding: 0.75rem 0.75rem 0;
 }
 
 @media (min-width: 640px) {
-  .skeleton-skyline-stage-wrap {
+  .skeleton-heatmap-wrap {
     padding: 1rem 1rem 0;
   }
 }
 
-.skeleton-skyline-stage {
-  position: relative;
+.skeleton-heatmap-row {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  height: clamp(202px, 46.2vw, 591px);
-  overflow: hidden;
-  border-radius: 6px;
+  align-items: flex-start;
+  gap: 0.35rem;
 }
 
-.skeleton-skyline-bars {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  gap: clamp(3px, 0.75vw, 8px);
-  width: min(62%, 29rem);
-  height: min(54%, 15rem);
-  transform: skewY(-18deg);
-}
-
-.skeleton-skyline-bar {
-  flex: 1 1 0;
-  min-width: 4px;
-  border-radius: 2px;
-  background: #1a1a1a;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.skeleton-corners-top-right,
-.skeleton-corners-bottom-left {
+.skeleton-weekdays {
   display: none;
 }
 
 @media (min-width: 640px) {
-  .skeleton-corners-top-right {
-    position: absolute;
-    top: 0.25rem;
-    right: 0.25rem;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 1.25rem;
-  }
-
-  .skeleton-corners-bottom-left {
-    position: absolute;
-    bottom: 0.25rem;
-    left: 0.25rem;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.25rem;
+  .skeleton-weekdays {
+    display: grid;
+    grid-template-rows: 1.25rem repeat(7, 1fr);
+    gap: 3px;
+    width: 1.75rem;
+    flex: none;
+    align-self: stretch;
   }
 }
 
-.skeleton-corner-stat {
+.skeleton-weekday-spacer {
+  height: 1.25rem;
+}
+
+.skeleton-weekday-cell {
   display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
+  align-items: center;
+  justify-content: flex-end;
 }
 
-.skeleton-corner-label {
-  width: 5.5rem;
-  height: 0.75rem;
+.skeleton-weekday-label {
+  width: 1.35rem;
+  height: 0.5rem;
+  border-radius: 3px;
 }
 
-.skeleton-corner-metric {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.45rem;
-}
-
-.skeleton-corner-number {
-  width: 4.5rem;
-  height: clamp(1.9rem, 3.2vw, 2.9rem);
-  border-radius: 8px;
-}
-
-.skeleton-corner-unit {
+.skeleton-heatmap-grid {
+  flex: 1 1 0;
+  min-width: 0;
   display: grid;
-  gap: 0.25rem;
-  padding-bottom: 0.15rem;
+  grid-template-columns: repeat(53, minmax(0, 1fr));
+  gap: clamp(1.5px, 0.32vw, 3px);
 }
 
-.skeleton-corner-unit-line {
-  width: 4.25rem;
-  height: 0.85rem;
+.skeleton-heatmap-week {
+  display: grid;
+  grid-template-rows: 1.25rem repeat(7, auto);
+  gap: clamp(1.5px, 0.32vw, 3px);
+  animation: skeleton-pulse 1.8s ease-in-out infinite;
 }
 
-.skeleton-corner-sub {
-  width: 6.25rem;
-  height: 0.72rem;
+.skeleton-heatmap-month-cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: visible;
 }
 
-.skeleton-mobile-stats {
+.skeleton-heatmap-month {
+  flex: none;
+  width: 1.2rem;
+  height: 0.5rem;
+  border-radius: 3px;
+  background: #1f1f1f;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.skeleton-heatmap-day {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: #1d1d1d;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.skeleton-summary-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
@@ -1546,28 +1528,34 @@
 }
 
 @media (min-width: 640px) {
-  .skeleton-mobile-stats {
-    display: none;
+  .skeleton-summary-stats {
+    padding: 1rem 1rem 0.25rem;
   }
 }
 
-.skeleton-mobile-stat {
-  display: grid;
-  gap: 0.3rem;
+@media (min-width: 768px) {
+  .skeleton-summary-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
-.skeleton-mobile-stat-label {
+.skeleton-summary-stat {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.skeleton-summary-label {
   width: 4.75rem;
   height: 0.75rem;
 }
 
-.skeleton-mobile-stat-value {
-  width: 4.5rem;
-  height: 1.5rem;
+.skeleton-summary-value {
+  width: min(7.5rem, 85%);
+  height: 1.55rem;
 }
 
-.skeleton-mobile-stat-sub {
-  width: 5.5rem;
+.skeleton-summary-sub {
+  width: min(6.25rem, 75%);
   height: 0.7rem;
 }
 
@@ -1898,7 +1886,8 @@
     padding-inline: var(--gutter);
   }
 
-  .skeleton-block {
+  .skeleton-block,
+  .skeleton-heatmap-week {
     animation: none;
     opacity: 0.78;
   }

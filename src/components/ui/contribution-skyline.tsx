@@ -1245,7 +1245,7 @@ export default function ContributionSkyline({
               role="group"
               aria-label="Chart view"
               className="relative ml-auto inline-flex rounded-lg border p-0.5"
-              style={{ borderColor: "var(--line-strong, #2e2e2e)", background: "var(--bg-void, #000000)" }}
+              style={{ borderColor: "var(--line-strong, #2e2e2e)", background: "var(--bg-surface, #090909)" }}
             >
               <span
                 aria-hidden="true"
@@ -1280,13 +1280,13 @@ export default function ContributionSkyline({
 
       <div
         className="relative rounded-xl border"
-        style={{ borderColor: "var(--line-subtle, #1e1e1e)", background: "var(--bg-void, #000000)" }}
+        style={{ borderColor: "var(--line-subtle, #1e1e1e)", background: "var(--bg-surface, #090909)" }}
       >
         <div className="relative px-3 pt-3 sm:px-4 sm:pt-4">
           <div
             ref={stageRef}
             className="relative w-full overflow-hidden rounded-md outline-offset-4 has-[:focus-visible]:outline-2"
-            style={{ height: 240, outlineColor: "var(--green, #39d353)" }}
+            style={{ height: 134, outlineColor: "var(--green, #39d353)" }}
           >
             <canvas
               ref={canvasRef}

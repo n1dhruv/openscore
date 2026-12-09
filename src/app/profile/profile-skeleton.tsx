@@ -15,11 +15,9 @@ const CONTRIBUTION_STAT_SPECS: readonly StatSpec[] = [
   { label: "3rem", value: "1.75rem" },
 ];
 
-const SKYLINE_BAR_HEIGHTS = [
-  24, 38, 18, 52, 34, 46, 20, 64, 42, 30, 56, 72,
-  36, 48, 26, 60, 44, 28, 68, 50, 34, 42, 58, 32,
-] as const;
-
+const CALENDAR_WEEKS = Array.from({ length: 53 }, (_, index) => index);
+const CALENDAR_DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
+const MONTH_WEEK_INDEXES = new Set([2, 6, 11, 15, 19, 24, 28, 33, 37, 41, 46, 50]);
 const LEGEND_SQUARES = [0, 1, 2, 3, 4] as const;
 
 function SkeletonStatRow({ specs }: { specs: readonly StatSpec[] }) {
@@ -39,22 +37,7 @@ function SkeletonStatRow({ specs }: { specs: readonly StatSpec[] }) {
   );
 }
 
-function CornerStatSkeleton({ align }: { align: "start" | "end" }) {
-  return (
-    <div className={`skeleton-corner-stat ${align === "end" ? "items-end text-right" : "items-start"}`}>
-      <span className="skeleton-block skeleton-corner-label" />
-      <div className="skeleton-corner-metric">
-        <span className="skeleton-block skeleton-corner-number" />
-        <div className="skeleton-corner-unit">
-          <span className="skeleton-block skeleton-corner-unit-line" />
-          <span className="skeleton-block skeleton-corner-sub" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Skeleton placeholder matching the GitHub profile and 3D contribution skyline layout while server data loads. */
+/** Skeleton placeholder matching the GitHub profile and 2D contribution calendar layout while server data loads. */
 export function ProfileSkeleton() {
   return (
     <div className="profile-skeleton" role="status" aria-busy="true">
@@ -105,39 +88,45 @@ export function ProfileSkeleton() {
         </div>
 
         <div className="skeleton-skyline-frame">
-          <div className="skeleton-skyline-stage-wrap">
-            <div className="skeleton-skyline-stage">
-              <div className="skeleton-skyline-bars">
-                {SKYLINE_BAR_HEIGHTS.map((height, index) => (
-                  <span
-                    key={index}
-                    className="skeleton-block skeleton-skyline-bar"
-                    style={{
-                      height: `${height}%`,
-                      animationDelay: `${index * 45 - 1800}ms`,
-                    }}
-                  />
+          <div className="skeleton-heatmap-wrap">
+            <div className="skeleton-heatmap-row">
+              <div className="skeleton-weekdays">
+                <span className="skeleton-weekday-spacer" />
+                {CALENDAR_DAYS.map((day) => (
+                  <span key={day} className="skeleton-weekday-cell">
+                    {(day === 1 || day === 3 || day === 5) && (
+                      <span className="skeleton-block skeleton-weekday-label" />
+                    )}
+                  </span>
                 ))}
               </div>
-
-              <div className="skeleton-corners-top-right">
-                <CornerStatSkeleton align="end" />
-                <CornerStatSkeleton align="end" />
-              </div>
-
-              <div className="skeleton-corners-bottom-left">
-                <CornerStatSkeleton align="start" />
-                <CornerStatSkeleton align="start" />
+              <div className="skeleton-heatmap-grid">
+                {CALENDAR_WEEKS.map((weekIndex) => (
+                  <div
+                    key={weekIndex}
+                    className="skeleton-heatmap-week"
+                    style={{ animationDelay: `${weekIndex * 25 - 1800}ms` }}
+                  >
+                    <span className="skeleton-heatmap-month-cell">
+                      {MONTH_WEEK_INDEXES.has(weekIndex) && (
+                        <span className="skeleton-heatmap-month" />
+                      )}
+                    </span>
+                    {CALENDAR_DAYS.map((weekday) => (
+                      <span key={weekday} className="skeleton-heatmap-day" />
+                    ))}
+                  </div>
+                ))}
               </div>
             </div>
           </div>
 
-          <div className="skeleton-mobile-stats">
+          <div className="skeleton-summary-stats">
             {Array.from({ length: 4 }, (_, index) => (
-              <div key={index} className="skeleton-mobile-stat">
-                <span className="skeleton-block skeleton-mobile-stat-label" />
-                <span className="skeleton-block skeleton-mobile-stat-value" />
-                <span className="skeleton-block skeleton-mobile-stat-sub" />
+              <div key={index} className="skeleton-summary-stat">
+                <span className="skeleton-block skeleton-summary-label" />
+                <span className="skeleton-block skeleton-summary-value" />
+                <span className="skeleton-block skeleton-summary-sub" />
               </div>
             ))}
           </div>
