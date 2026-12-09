@@ -61,21 +61,39 @@ export type ScoreSimulationResult = {
 export const workflowSteps = [
   {
     step: "01",
+    tag: "Identity",
     title: "Sign in with GitHub",
     description:
       "Connect your GitHub identity once. OpenScore tracks your stable GitHub account ID so username changes never split your record.",
+    previewLabel: "GitHub OAuth · Stable ID",
+    previewValue: "account_id #849201 · Bound across handle renames",
   },
   {
     step: "02",
+    tag: "Submission",
     title: "Submit a merged PR URL",
     description:
       "Paste any merged GitHub pull request link. The engine validates the URL and fetches merge, diff, issue, test, and review evidence directly from GitHub.",
+    previewLabel: "Server Verification",
+    previewValue: "github.com/org/repo/pull/482 · Merger != Author",
   },
   {
     step: "03",
-    title: "Climb the global rank",
+    tag: "Scoring Engine",
+    title: "Earn deterministic points",
     description:
-      "Each verified PR scores up to 10.0 reproducible points. Scores sum on one all-time global scoreboard where equal totals share a rank.",
+      "Each verified PR scores up to 10.0 reproducible points across merge validity, repo context, effective diff scope, linked issue, regression tests, and review.",
+    previewLabel: "6 Signals · Max 10.0 PTS",
+    previewValue: "4.0 base + 1.5 repo + 1.0 scope + 1.5 issue + 1.0 tests + 1.0 review",
+  },
+  {
+    step: "04",
+    tag: "Global Rank",
+    title: "Climb the tied scoreboard",
+    description:
+      "Credited PR scores sum on one all-time global scoreboard where equal totals share the exact same rank and every score breakdown remains inspectable.",
+    previewLabel: "All-Time Standings",
+    previewValue: "#01 48.6 pts  ·  #01 48.6 pts  ·  #03 41.2 pts",
   },
 ] as const;
 
