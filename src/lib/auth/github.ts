@@ -28,7 +28,8 @@ async function githubJson<T>(url: string, options: RequestInit): Promise<T> {
   const response = await fetch(url, {
     ...options,
     cache: "no-store",
-    redirect: "error",
+    // Older Workers compatibility dates require manual redirect handling.
+    redirect: "manual",
     signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) throw new GitHubRequestError(response.status);
@@ -65,6 +66,7 @@ function githubHeaders(token: string) {
   return {
     Accept: "application/vnd.github+json",
     Authorization: `Bearer ${token}`,
+    "User-Agent": "OpenScore",
     "X-GitHub-Api-Version": "2022-11-28",
   };
 }
