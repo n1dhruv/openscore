@@ -17,6 +17,8 @@ type Session = {
   github_user_id: string;
   encrypted_github_token: string;
   onboarded: boolean;
+  contributor_role: string | null;
+  skill_level: string | null;
 };
 
 export const getSession = cache(async (): Promise<Session | null> => {
@@ -29,7 +31,8 @@ export const getSession = cache(async (): Promise<Session | null> => {
   const sql = database();
   const [session] = await sql`
     select s.token_hash, s.github_user_id::text, s.encrypted_github_token,
-           u.contributor_role is not null as onboarded
+           u.contributor_role is not null as onboarded,
+           u.contributor_role, u.skill_level
     from openscore_sessions s
     join openscore_users u using (github_user_id)
     where s.token_hash = ${tokenHash} and s.expires_at > now()

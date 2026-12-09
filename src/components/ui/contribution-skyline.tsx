@@ -288,6 +288,14 @@ export interface ContributionSkylineProps {
   showToggle?: boolean
   /** Omit outer card border and padding when nested inside an existing surface card. */
   embedded?: boolean
+  /** Omit inner frame border and background when placed directly on a black canvas. */
+  borderless?: boolean
+  /** Cell geometry in 2D view: classic rounded squares or circular dots. */
+  cellShape?: "square" | "dot"
+  /** Place 2D month labels above or below the grid. */
+  monthPosition?: "top" | "bottom"
+  /** Show Mon/Wed/Fri row labels on wider viewports in 2D view. */
+  showWeekdays?: boolean
   /** Replaces the hint under the chart. `null` renders none. */
   footer?: React.ReactNode
   locale?: string
@@ -457,6 +465,10 @@ export default function ContributionSkyline({
   showLegend = true,
   showToggle = true,
   embedded = false,
+  borderless = false,
+  cellShape = "square",
+  monthPosition = "top",
+  showWeekdays = true,
   footer,
   locale = "en-US",
   seed = 7,
@@ -518,6 +530,9 @@ export default function ContributionSkyline({
     heightScale,
     orbit,
     palette,
+    cellShape,
+    monthPosition,
+    showWeekdays,
     legendLevel,
     onCellClick,
     target: view === "3d" ? 1 : 0,
@@ -534,6 +549,9 @@ export default function ContributionSkyline({
       heightScale,
       orbit,
       palette,
+      cellShape,
+      monthPosition,
+      showWeekdays,
       legendLevel,
       onCellClick,
       target: view === "3d" ? 1 : 0,
@@ -543,7 +561,7 @@ export default function ContributionSkyline({
       setAnnounce,
       describe,
     }
-  }, [model, duration, heightScale, orbit, palette, legendLevel, onCellClick, view, describe])
+  }, [model, duration, heightScale, orbit, palette, cellShape, monthPosition, showWeekdays, legendLevel, onCellClick, view, describe])
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -667,7 +685,7 @@ export default function ContributionSkyline({
 
     // Projected extent of the scene for camera e, with each bar at zOf(i).
     const extent = (cam: Cam, e: number, full: boolean) => {
-      const w = lerp(0.78, 0.9, e)
+      const w = lerp(cfg.current.cellShape === "dot" ? 0.68 : 0.78, 0.9, e)
       const off = (1 - w) / 2
       let minx = Infinity
       let maxx = -Infinity
@@ -702,7 +720,7 @@ export default function ContributionSkyline({
       if (!w || !n) return
       W = w
       // Narrow cards give the weekday names' column to the grid instead; rows get too tight to label.
-      gutter = W < 520 ? 0 : labelW
+      gutter = !cfg.current.showWeekdays || W < 520 ? 0 : labelW
       dpr = Math.min(2, window.devicePixelRatio || 1)
       const b2 = extent(camera(0), 0, true)
       H2 = 20 + 4 + ((b2.maxy - b2.miny) / (b2.maxx - b2.minx)) * (W - gutter - 4)
@@ -731,10 +749,12 @@ export default function ContributionSkyline({
       for (let i = 0; i < n; i++) zs[i] = riseAt(t, wk[i], weeks, dy[i]) * hgt[i]
       const b = extent(cam, e, false)
       const pad = lerp(2, 20, e)
+      const bottomLabels = cfg.current.monthPosition === "bottom"
       const left = pad + gutter * (1 - e)
-      const top = pad + 20 * (1 - e)
+      const top = pad + (bottomLabels ? 0 : 20 * (1 - e))
+      const bottom = pad + (bottomLabels ? 20 * (1 - e) : 0)
       const aw = W - left - pad
-      const ah = Hc - top - pad
+      const ah = Hc - top - bottom
       const bw = Math.max(1e-6, b.maxx - b.minx)
       const bh = Math.max(1e-6, b.maxy - b.miny)
       const s = Math.min(aw / bw, ah / bh)
@@ -749,10 +769,11 @@ export default function ContributionSkyline({
 
       order.sort((a, c) => (wk[a] + 0.5) * sn + (dy[a] + 0.5) * cs - ((wk[c] + 0.5) * sn + (dy[c] + 0.5) * cs))
 
-      const w = lerp(0.78, 0.9, e)
+      const isDot = cfg.current.cellShape === "dot"
+      const w = lerp(isDot ? 0.68 : 0.78, 0.9, e)
       const off = (1 - w) / 2
-      const radius = lerp(0.17, 0.03, e) * s
-      const outline = (1 - e) * 0.07
+      const radius = lerp(isDot ? 0.5 * w : 0.17, 0.03, e) * s
+      const outline = isDot && e < 0.02 ? 0 : (1 - e) * 0.07
       const lift = 0.7 * e
       const ex = col[0]
       const ey = col[1]
@@ -818,7 +839,11 @@ export default function ContributionSkyline({
           ctx.fill()
         }
         ctx.beginPath()
-        quadPath(ctx, polys, o, radius)
+        if (isDot && e < 0.01) {
+          ctx.arc((polys[o] + polys[o + 4]) / 2, (polys[o + 1] + polys[o + 5]) / 2, (w * s) / 2, 0, Math.PI * 2)
+        } else {
+          quadPath(ctx, polys, o, radius)
+        }
         ctx.fillStyle = rgbString(r, g, bl)
         ctx.fill()
         if (outline > 0.004) {
@@ -833,7 +858,7 @@ export default function ContributionSkyline({
         }
       }
 
-      // Labels: along the top and left in 2D, along the front edge in 3D. They fade, never pop.
+      // Labels: along the top/bottom and left in 2D, along the front edge in 3D. They fade, never pop.
       const muted = mixRGB(bg, fg, 0.55)
       ctx.font = font
       const a2 = 1 - smoothstep(0, 0.4, e)
@@ -841,13 +866,14 @@ export default function ContributionSkyline({
       if (a2 > 0.004) {
         ctx.fillStyle = "rgba(" + Math.round(muted[0]) + "," + Math.round(muted[1]) + "," + Math.round(muted[2]) + "," + a2.toFixed(3) + ")"
         ctx.textAlign = "left"
-        ctx.textBaseline = "bottom"
+        ctx.textBaseline = bottomLabels ? "top" : "bottom"
         let edge = -Infinity
         for (const m of months) {
-          const x = px(m.week + off, -0.3)
+          const x = px(m.week + off, bottomLabels ? 7.15 : -0.3)
           const tw = ctx.measureText(m.label).width
           if (x < edge || x + tw > W) continue
-          ctx.fillText(m.label, x, py(m.week + off, -0.3, 0) - 3)
+          const y = bottomLabels ? py(m.week + off, 7.15, 0) + 5 : py(m.week + off, -0.3, 0) - 3
+          ctx.fillText(m.label, x, y)
           edge = x + tw + 6
         }
         ctx.textAlign = "right"
@@ -1177,7 +1203,7 @@ export default function ContributionSkyline({
 
   React.useEffect(() => {
     engine.current?.load()
-  }, [model, heightScale])
+  }, [model, heightScale, cellShape, monthPosition, showWeekdays])
 
   React.useEffect(() => {
     engine.current?.retheme()
@@ -1279,10 +1305,14 @@ export default function ContributionSkyline({
       )}
 
       <div
-        className="relative rounded-xl border"
-        style={{ borderColor: "var(--line-subtle, #1e1e1e)", background: "var(--bg-surface, #090909)" }}
+        className={borderless && embedded ? "relative" : "relative rounded-xl border"}
+        style={
+          borderless && embedded
+            ? { background: "transparent" }
+            : { borderColor: "var(--line-subtle, #1e1e1e)", background: "var(--bg-surface, #090909)" }
+        }
       >
-        <div className="relative px-3 pt-3 sm:px-4 sm:pt-4">
+        <div className={borderless && embedded ? "relative" : "relative px-3 pt-3 sm:px-4 sm:pt-4"}>
           <div
             ref={stageRef}
             className="relative w-full overflow-hidden rounded-md outline-offset-4 has-[:focus-visible]:outline-2"
@@ -1390,7 +1420,14 @@ export default function ContributionSkyline({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 pt-3 pb-3 text-[12px] sm:px-4" style={{ color: MUTED }}>
+        <div
+          className={
+            borderless && embedded
+              ? "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-2.5 text-[12px]"
+              : "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-3 pt-3 pb-3 text-[12px] sm:px-4"
+          }
+          style={{ color: MUTED }}
+        >
           {footer === undefined ? (
             <span className="relative grid flex-1">
               {hints.map((h) => (

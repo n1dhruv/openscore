@@ -90,3 +90,97 @@ export function GitHubIcon({ className, ...props }: IconProps) {
     </svg>
   );
 }
+
+export function SidebarToggleIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+      <path d="M9 4v16" />
+    </svg>
+  );
+}
+
+export function SearchIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <circle cx="11" cy="11" r="6.75" />
+      <path d="m16 16 4.25 4.25" />
+    </svg>
+  );
+}
+
+export function LockIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <rect x="4.5" y="10.5" width="15" height="9.5" rx="2.25" />
+      <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" />
+    </svg>
+  );
+}
+
+export function ShareIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <path d="M12 3.75v10.5" />
+      <path d="m8 7.75 4-4 4 4" />
+      <path d="M5 13.75v4.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4.5" />
+    </svg>
+  );
+}
+
+export function CheckIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <path d="m5 12.5 4.5 4.5 9.5-9.5" />
+    </svg>
+  );
+}
+
+export function ExternalLinkIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <path d="M7 17 17 7" />
+      <path d="M9 7h8v8" />
+    </svg>
+  );
+}
+
+export function StarIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <path d="m12 3.25 2.7 5.47 6.05.88-4.38 4.26 1.03 6.02L12 17.04l-5.4 2.84 1.03-6.02-4.38-4.26 6.05-.88L12 3.25Z" />
+    </svg>
+  );
+}
+
+export function LogOutIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <path d="M9 4.5H5.75A1.75 1.75 0 0 0 4 6.25v11.5A1.75 1.75 0 0 0 5.75 19.5H9" />
+      <path d="M15.5 16.5 20 12l-4.5-4.5" />
+      <path d="M9.5 12H20" />
+    </svg>
+  );
+}
+
+export function UserIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <circle cx="12" cy="8.25" r="3.75" />
+      <path d="M5 19.75a7 7 0 0 1 14 0" />
+    </svg>
+  );
+}
+
+export function ShowcaseCardsIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 96 56" width="96" height="56" fill="none" aria-hidden="true" className={className} {...props}>
+      <rect x="8" y="13" width="28" height="34" rx="6" transform="rotate(-8 8 13)" fill="#181818" stroke="#2c2c2c" strokeWidth="1.5" />
+      <rect x="60" y="9" width="28" height="34" rx="6" transform="rotate(8 60 9)" fill="#181818" stroke="#2c2c2c" strokeWidth="1.5" />
+      <rect x="27" y="7" width="42" height="42" rx="8" fill="#1e1e1e" stroke="#343434" strokeWidth="1.5" />
+      <circle cx="48" cy="24" r="7" fill="none" stroke="#39d353" strokeWidth="1.6" />
+      <path d="M41.5 24h13M48 17c2 2 2 12 0 14M48 17c-2 2-2 12 0 14" stroke="#39d353" strokeWidth="1.4" />
+      <path d="M38 39h20" stroke="#737373" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}

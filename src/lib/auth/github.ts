@@ -69,7 +69,7 @@ function githubHeaders(token: string) {
   };
 }
 
-type GitHubUser = {
+export type GitHubUser = {
   id: number;
   login: string;
   name: string | null;
@@ -112,7 +112,7 @@ export type GitHubContributions = {
   totalPullRequestReviewContributions: number;
 };
 
-type GitHubRepository = {
+export type GitHubRepository = {
   name: string;
   description: string | null;
   primaryLanguage: { name: string } | null;
