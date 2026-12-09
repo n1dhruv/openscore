@@ -20,8 +20,8 @@ export function Integrity3DStack() {
         >
           {integrityLayers.map((layer, index) => {
             const isSelected = index === activeIndex;
-            const spreadOffset = (index - activeIndex) * 14;
-            const zPos = index * 52 + (isSelected ? 22 : spreadOffset);
+            const spreadOffset = (index - activeIndex) * 10;
+            const zPos = (index - 1) * 46 + (isSelected ? 16 : spreadOffset);
 
             return (
               <button

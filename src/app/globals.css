@@ -556,14 +556,14 @@
 .hero-3d-stage {
   position: relative;
   width: 100%;
-  min-height: clamp(21rem, 36vw, 31rem);
   display: grid;
-  place-items: center;
+  justify-items: center;
+  gap: 0.5rem;
 }
 
 .hero-3d-aura {
   position: absolute;
-  inset: 8%;
+  inset: 6% 8% 12%;
   pointer-events: none;
   border-radius: 50%;
   background: radial-gradient(
@@ -578,7 +578,7 @@
 .hero-3d-canvas-host {
   position: relative;
   width: 100%;
-  height: clamp(21rem, 36vw, 31rem);
+  height: clamp(20rem, 34vw, 29.5rem);
   cursor: grab;
   touch-action: none;
   border-radius: 20px;
@@ -589,14 +589,10 @@
 }
 
 .hero-3d-hint {
-  position: absolute;
-  bottom: 0.35rem;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 0.28rem 0.7rem;
+  padding: 0.28rem 0.75rem;
   border-radius: 999px;
-  border: 1px solid rgba(57, 211, 83, 0.2);
-  background: rgba(5, 10, 7, 0.72);
+  border: 1px solid rgba(57, 211, 83, 0.22);
+  background: rgba(5, 10, 7, 0.78);
   font-family: var(--mono);
   font-size: 0.72rem;
   color: var(--ink-soft);
@@ -1090,7 +1086,8 @@
   display: grid;
   place-items: center;
   perspective: 1100px;
-  min-height: 14rem;
+  min-height: 15.5rem;
+  padding-block: 1rem;
 }
 
 .iso-plane-group {

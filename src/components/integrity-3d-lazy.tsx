@@ -23,7 +23,7 @@ function Integrity3DFallback() {
         <div className="iso-plane-group" style={{ transform: "rotateX(52deg) rotateZ(-32deg)" }}>
           {integrityLayers.map((layer, index) => {
             const isSelected = index === 1;
-            const zPos = index * 52 + (isSelected ? 22 : (index - 1) * 14);
+            const zPos = (index - 1) * 46 + (isSelected ? 16 : (index - 1) * 10);
             return (
               <div
                 key={layer.id}
