@@ -37,7 +37,7 @@ function SkeletonStatRow({ specs }: { specs: readonly StatSpec[] }) {
   );
 }
 
-/** Skeleton placeholder matching the GitHub profile and 2D contribution calendar layout while server data loads. */
+/** Skeleton placeholder for the GitHub profile while server data loads. */
 export function ProfileSkeleton() {
   return (
     <div className="profile-skeleton" role="status" aria-busy="true">
@@ -144,11 +144,26 @@ export function ProfileSkeleton() {
         </div>
 
         <SkeletonStatRow specs={CONTRIBUTION_STAT_SPECS} />
+      </div>
 
-        <div className="skeleton-details-row">
-          <span className="skeleton-block skeleton-details-caret" />
-          <span className="skeleton-block skeleton-details-label" />
+      <div className="surface-card account-card profile-skeleton-card" aria-hidden="true">
+        <div className="profile-repositories-heading">
+          <div className="skeleton-title-slot">
+            <span className="skeleton-block skeleton-section-title" />
+          </div>
+          <span className="skeleton-block skeleton-repository-link" />
         </div>
+        <ul className="profile-repositories">
+          {[0, 1, 2, 3].map((index) => (
+            <li key={index}>
+              <div className="profile-repository">
+                <span className="skeleton-block skeleton-repository-name" />
+                <span className="skeleton-block skeleton-repository-description" />
+                <span className="skeleton-block skeleton-repository-meta" />
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

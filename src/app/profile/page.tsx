@@ -3,7 +3,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth-buttons";
-import { getGitHubContributions, getGitHubUser, GitHubRequestError } from "@/lib/auth/github";
+import { getGitHubActivity, getGitHubUser, GitHubRequestError } from "@/lib/auth/github";
 import { getSession, sessionGitHubToken } from "@/lib/auth/session";
 import { ContributionCalendar } from "./contribution-calendar";
 import { ProfileSkeleton } from "./profile-skeleton";
@@ -38,7 +38,7 @@ async function ProfileContent() {
     redirect("/?error=expired");
   }
 
-  const [profile, activity] = await Promise.allSettled([getGitHubUser(token), getGitHubContributions(token)]);
+  const [profile, activity] = await Promise.allSettled([getGitHubUser(token), getGitHubActivity(token)]);
   if (profile.status === "rejected") {
     if (profile.reason instanceof GitHubRequestError && profile.reason.status === 401) {
       redirect("/?error=expired");
@@ -61,6 +61,8 @@ async function ProfileContent() {
   if (String(user.id) !== session.github_user_id) redirect("/?error=expired");
   const githubUrl = `https://github.com/${user.login}`;
   const website = user.blog && URL.canParse(user.blog) ? new URL(user.blog) : null;
+  const githubActivity = activity.status === "fulfilled" ? activity.value : null;
+  const repositories = githubActivity?.repositories;
 
   return (
     <>
@@ -95,8 +97,8 @@ async function ProfileContent() {
           <div><dt>Following</dt><dd>{user.following.toLocaleString("en")}</dd></div>
         </dl>
       </div>
-      {activity.status === "fulfilled" ? (
-        <ContributionCalendar contributions={activity.value} />
+      {githubActivity?.contributions ? (
+        <ContributionCalendar contributions={githubActivity.contributions} />
       ) : (
         <div className="surface-card account-card">
           <h2 className="section-title">GitHub contributions</h2>
@@ -104,6 +106,32 @@ async function ProfileContent() {
           <a className="text-link" href={`${githubUrl}#year-list-container`}>View contributions on GitHub</a>
         </div>
       )}
+      <section className="surface-card account-card" aria-labelledby="repositories-heading">
+        <div className="profile-repositories-heading">
+          <h2 className="section-title" id="repositories-heading">Public repositories</h2>
+          <a className="text-link" href={`${githubUrl}?tab=repositories`}>View all on GitHub</a>
+        </div>
+        {repositories?.length ? (
+          <ul className="profile-repositories">
+            {repositories.map(({ name, description, primaryLanguage, stargazerCount }) => (
+              <li key={name}>
+                <a className="profile-repository" href={`${githubUrl}/${encodeURIComponent(name)}`}>
+                  <strong>{name}</strong>
+                  {description && <span className="profile-repository-description">{description}</span>}
+                  <span className="profile-repository-meta">
+                    {primaryLanguage && <span>{primaryLanguage.name}</span>}
+                    <span>{stargazerCount.toLocaleString("en")} {stargazerCount === 1 ? "star" : "stars"}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="section-sub">
+            {repositories ? "No public repositories yet." : "GitHub repository data is temporarily unavailable."}
+          </p>
+        )}
+      </section>
     </>
   );
 }

@@ -1333,20 +1333,65 @@
   font-size: 1.15rem;
 }
 
-.calendar-dates summary {
-  padding-block: 0.65rem;
-  cursor: pointer;
+.profile-repositories-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
 }
 
-.calendar-dates ul {
-  columns: 12rem;
-  margin-top: 0.5rem;
+.profile-repositories {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .profile-repositories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.profile-repository {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+  height: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line-subtle);
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  overflow-wrap: anywhere;
+}
+
+.profile-repository strong {
+  color: var(--green);
+}
+
+a.profile-repository:hover {
+  border-color: var(--line-strong);
+}
+
+a.profile-repository:hover strong {
+  text-decoration: underline;
+}
+
+.profile-repository-description {
   color: var(--ink-soft);
   font-size: 0.875rem;
 }
 
-.calendar-dates li {
-  break-inside: avoid;
+.profile-repository-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.85rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 
 /* Profile Loading Skeleton */
@@ -1654,23 +1699,24 @@
   border-radius: 3px;
 }
 
-.skeleton-details-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding-block: 0.65rem;
-  min-height: 2.875rem;
-}
-
-.skeleton-details-caret {
-  width: 0.55rem;
-  height: 0.6rem;
-  border-radius: 2px;
-}
-
-.skeleton-details-label {
-  width: min(10.75rem, 60%);
+.skeleton-repository-link {
+  width: 7.5rem;
   height: 0.9rem;
+}
+
+.skeleton-repository-name {
+  width: min(70%, 10rem);
+  height: 1.55rem;
+}
+
+.skeleton-repository-description {
+  width: min(90%, 17rem);
+  height: 1.356rem;
+}
+
+.skeleton-repository-meta {
+  width: min(60%, 7rem);
+  height: 1.24rem;
 }
 
 @keyframes skeleton-pulse {

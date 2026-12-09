@@ -112,15 +112,26 @@ export type GitHubContributions = {
   totalPullRequestReviewContributions: number;
 };
 
-export async function getGitHubContributions(token: string) {
+type GitHubRepository = {
+  name: string;
+  description: string | null;
+  primaryLanguage: { name: string } | null;
+  stargazerCount: number;
+};
+
+export async function getGitHubActivity(token: string) {
   const result = await githubJson<{
-    data?: { viewer?: { contributionsCollection?: GitHubContributions } };
-    errors?: unknown[];
+    data?: {
+      viewer?: {
+        contributionsCollection?: GitHubContributions;
+        repositories?: { nodes?: (GitHubRepository | null)[] };
+      };
+    };
   }>("https://api.github.com/graphql", {
     method: "POST",
     headers: { ...githubHeaders(token), "Content-Type": "application/json" },
     body: JSON.stringify({
-      query: `query OpenScoreContributions {
+      query: `query OpenScoreActivity {
         viewer {
           contributionsCollection {
             totalCommitContributions
@@ -135,13 +146,17 @@ export async function getGitHubContributions(token: string) {
               }
             }
           }
+          repositories(first: 4, ownerAffiliations: [OWNER], privacy: PUBLIC, orderBy: {field: PUSHED_AT, direction: DESC}) {
+            nodes { name description primaryLanguage { name } stargazerCount }
+          }
         }
       }`,
     }),
   });
-  const contributions = result.data?.viewer?.contributionsCollection;
-  if (result.errors?.length || !contributions?.contributionCalendar) {
-    throw new Error("GitHub did not return a contribution calendar.");
-  }
-  return contributions;
+  const viewer = result.data?.viewer;
+  const contributions = viewer?.contributionsCollection;
+  return {
+    contributions: contributions?.contributionCalendar ? contributions : null,
+    repositories: viewer?.repositories?.nodes?.filter((repository) => repository !== null) ?? null,
+  };
 }
