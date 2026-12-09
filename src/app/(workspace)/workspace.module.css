@@ -275,39 +275,316 @@
   display: inline-grid;
 }
 
-/* PR Scoring Workspace Page (/app) */
-.triggerStrip {
-  display: none;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.75rem clamp(1rem, 3vw, 2rem) 0;
-}
-
-.workspace[data-collapsed="true"] .triggerStrip {
+/* PR Scoring Composer (/app) */
+.composerShell {
   display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--bg-void);
 }
 
-.content {
-  width: 100%;
-  max-width: 78rem;
-  margin-inline: auto;
-  padding: 3.25rem clamp(1.25rem, 4vw, 4rem) 4rem;
+.composerTopRow {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.5rem;
+  padding: 0.75rem clamp(1rem, 3vw, 1.75rem) 0;
 }
 
-.intro {
-  margin-block-end: 2rem;
+.composerTriggerSlot {
+  display: flex;
+  align-items: center;
+  justify-self: start;
 }
 
-.intro h1 {
-  font-size: 2.625rem;
-  font-weight: 650;
-  letter-spacing: -0.04em;
-  line-height: 1.12;
+.composerTopSpacer {
+  justify-self: end;
 }
 
-.intro p {
-  margin-block-start: 0.65rem;
+.modeSwitch {
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  width: fit-content;
+  padding: 0.2rem;
+  border: 1px solid #1e1e1e;
+  border-radius: 9999px;
+  background: #101010;
+}
+
+.modeSwitchBtn {
+  min-height: 2rem;
+  padding: 0.25rem 0.95rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+.modeSwitchBtn:hover {
   color: var(--ink-soft);
+}
+
+.modeSwitchBtn[aria-pressed="true"] {
+  background: #232323;
+  color: var(--ink);
+}
+
+.composerMain {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+.composerCenter {
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 41.5rem;
+  padding-bottom: 4rem;
+}
+
+.composerTitle {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 1.875rem);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink);
+}
+
+.promptPill {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  min-height: 3.375rem;
+  margin-top: 1.65rem;
+  padding: 0.375rem 0.45rem 0.375rem 0.55rem;
+  border: 1px solid #262626;
+  border-radius: 9999px;
+  background: #171717;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  transition:
+    border-color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out);
+}
+
+.promptPill:focus-within {
+  border-color: #3a3a3a;
+  background: #1b1b1b;
+}
+
+.promptIconBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--ink-soft);
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+.promptIconBtn:hover {
+  background: #262626;
+  color: var(--ink);
+}
+
+.promptInput {
+  flex: 1 1 0;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.promptInput::placeholder {
+  color: var(--muted);
+}
+
+.promptInput:focus {
+  outline: none;
+}
+
+.promptModeChip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.25rem 0.7rem;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+.promptModeChip:hover {
+  background: #262626;
+  color: var(--ink);
+}
+
+.promptSubmitBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--green);
+  color: var(--bg-void);
+  transition:
+    background-color 150ms var(--ease-out),
+    transform 120ms var(--ease-out);
+}
+
+.promptSubmitBtn:hover {
+  background: var(--green-hover);
+}
+
+.promptSubmitBtn:active {
+  transform: scale(0.95);
+}
+
+.promptFeedbackError {
+  width: 100%;
+  margin: 0.65rem 0 0;
+  padding-inline: 1rem;
+  font-size: 0.8125rem;
+  color: #fca5a5;
+}
+
+.promptPreviewNotice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  width: 100%;
+  margin-top: 0.85rem;
+  padding: 0.8rem 1.05rem;
+  border: 1px solid #242424;
+  border-radius: 14px;
+  background: #101010;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.promptPreviewNotice strong {
+  color: var(--ink);
+}
+
+.promptPreviewLink {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--green);
+  font-size: 0.8125rem;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.promptPreviewLink:hover {
+  color: var(--green-bright);
+  text-decoration: underline;
+}
+
+.starterList {
+  display: grid;
+  gap: 0.25rem;
+  width: 100%;
+  max-width: 39.5rem;
+  margin-top: 1.35rem;
+}
+
+.starterRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  text-align: left;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
+}
+
+.starterRow:hover {
+  background: #111111;
+  color: var(--ink);
+}
+
+.starterRow svg {
+  flex-shrink: 0;
+}
+
+.starterIconPrimary {
+  color: var(--green);
+}
+
+.starterIconSecondary {
+  color: var(--green-bright);
+}
+
+.sampleWrap {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-top: 1.25rem;
+}
+
+.sampleIntro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.sampleIntro h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.sampleIntro p {
+  margin: 0.45rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
 }
 
 .columns {
@@ -528,17 +805,16 @@
     display: none;
   }
 
-  .triggerStrip {
-    display: flex;
-    padding-inline: 1.25rem;
+  .composerTopRow {
+    grid-template-columns: auto 1fr auto;
   }
 
-  .content {
-    padding-block-start: 1.5rem;
+  .composerCenter {
+    padding-bottom: 2rem;
   }
 
-  .intro h1 {
-    font-size: 2rem;
+  .promptModeChip {
+    display: none;
   }
 
   .panel {

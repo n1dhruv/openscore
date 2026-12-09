@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-wordmark";
-import { CheckShieldIcon, CloseIcon, PullRequestIcon, SidebarToggleIcon } from "@/components/icons";
+import { CloseIcon, PlusIcon, SidebarToggleIcon } from "@/components/icons";
 import styles from "./workspace.module.css";
 
 type SidebarContextValue = {
@@ -128,12 +128,8 @@ export function WorkspaceShell({
 
           <nav className={styles.nav} aria-label="Workspace">
             <Link href="/app" aria-current={pathname === "/app" ? "page" : undefined}>
-              <PullRequestIcon />
-              <span>Score my PR</span>
-            </Link>
-            <Link href="/how-it-works#scoring">
-              <CheckShieldIcon />
-              <span>Scoring rules</span>
+              <PlusIcon />
+              <span>New</span>
             </Link>
           </nav>
 
