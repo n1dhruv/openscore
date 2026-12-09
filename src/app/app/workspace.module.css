@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: 14rem minmax(0, 1fr);
   min-height: 100svh;
-  background: var(--bg-surface);
+  background: var(--bg-base);
 }
 
 .sidebar {
