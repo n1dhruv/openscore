@@ -148,7 +148,7 @@ const HWF_CSS = `
 }
 .hwf-root canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
 .hwf-top {
-  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) repeat(3, minmax(0, 1fr));
+  position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.25fr) repeat(var(--hwf-cols, 3), minmax(0, 1fr));
   gap: 24px; padding: clamp(22px, 3.4vw, 40px) max(var(--gutter, 24px), calc((100% - 84rem) / 2)) 0;
   font-family: var(--hwf-mono); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; line-height: 1.75;
 }
@@ -472,6 +472,7 @@ export default function HalftoneWordmarkFooter({
           "--hwf-bg": colors.background,
           "--hwf-ink": colors.ink,
           "--hwf-mono": monoFamily,
+          "--hwf-cols": Math.max(1, columns.length),
         } as React.CSSProperties
       }
     >

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BrandWordmark } from "@/components/brand-wordmark";
 import { HeroIntroInteractive } from "@/components/hero-intro-interactive";
 import { HorizontalWorkflowLazy } from "@/components/horizontal-workflow-lazy";
-import { CheckShieldIcon, MouseScrollIcon, PullRequestIcon } from "@/components/icons";
+import { CheckShieldIcon, GitHubIcon, MouseScrollIcon, PullRequestIcon } from "@/components/icons";
 import { ScrollRevealLazy } from "@/components/scroll-reveal-lazy";
 import { integrityRules } from "@/lib/scoring-spec";
 
@@ -88,7 +88,10 @@ export default function Home() {
             One global all-time scoreboard grounded in independent, reproducible open-source pull request evidence.
           </p>
           <div className="hero-actions pop-item">
-            <Link className="btn btn-primary btn-lg" href="/how-it-works#simulator">Open score simulator</Link>
+            <Link className="btn btn-primary btn-lg" href="/sign-in">
+              <GitHubIcon />
+              <span>Sign in with GitHub</span>
+            </Link>
             <a className="btn btn-secondary btn-lg" href="#top">Back to top</a>
           </div>
         </ScrollRevealLazy>

@@ -2,27 +2,19 @@ import HalftoneWordmarkFooter, { type FooterColumn } from "@/components/ui/halft
 
 const footerColumns: FooterColumn[] = [
   {
-    title: "Navigation",
+    title: "Working",
     links: [
       { label: "Overview", href: "/#top" },
-      { label: "Workflow", href: "/#workflow" },
+      { label: "Contributor flow", href: "/#workflow" },
       { label: "How it works", href: "/how-it-works" },
-      { label: "Scoring formula", href: "/how-it-works#scoring" },
       { label: "Verification rules", href: "/#integrity" },
-    ],
-  },
-  {
-    title: "Scoring",
-    links: [
-      { label: "Score simulator", href: "/how-it-works#simulator" },
-      { label: "Up to 10.0 pts / PR", href: "/how-it-works#scoring" },
-      { label: "Six evidence signals", href: "/how-it-works#scoring" },
     ],
   },
   {
     title: "Specification",
     links: [
       { label: "No self-merge credit", href: "/#integrity" },
+      { label: "One global credit per PR", href: "/#integrity" },
       { label: "All-time tied rank", href: "/#workflow" },
       { label: "GitHub ID binding", href: "/#integrity" },
     ],
