@@ -47,7 +47,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
               <span>How it works</span>
             </Link>
             <Suspense fallback={<AccountCta githubUserId={null} configured className="btn btn-secondary btn-lg" />}>
-              <HomeAccountAction className="btn btn-secondary btn-lg" />
+              <HomeAccountAction className="btn btn-secondary btn-lg" scorePr />
             </Suspense>
           </div>
 
@@ -140,8 +140,15 @@ async function AuthErrorBanner({ searchParams }: Pick<PageProps<"/">, "searchPar
   );
 }
 
-async function HomeAccountAction({ className }: { className?: string }) {
+async function HomeAccountAction({ className, scorePr }: { className?: string; scorePr?: boolean }) {
   const session = await getSession().catch(() => null);
-  const configured = authConfigured();
-  return <AccountCta githubUserId={validGitHubUserId(session?.github_user_id)} configured={configured} className={className} />;
+  const githubUserId = validGitHubUserId(session?.github_user_id);
+  if (githubUserId && scorePr) {
+    return (
+      <Link href="/how-it-works#simulator" className={className}>
+        Score My PR <span aria-hidden="true">→</span>
+      </Link>
+    );
+  }
+  return <AccountCta githubUserId={githubUserId} configured={authConfigured()} className={className} />;
 }
