@@ -16,12 +16,13 @@ export function SiteFooter() {
           </div>
 
           <div>
-            <h2 className="footer-col-title">Landing sections</h2>
-            <nav className="footer-links" aria-label="Landing sections">
-              <a className="footer-link" href="#top">Overview</a>
-              <a className="footer-link" href="#how-it-works">Contributor flow</a>
-              <a className="footer-link" href="#scoring">Scoring formula</a>
-              <a className="footer-link" href="#integrity">Verification rules</a>
+            <h2 className="footer-col-title">Navigation</h2>
+            <nav className="footer-links" aria-label="Footer navigation">
+              <Link className="footer-link" href="/#top">Overview</Link>
+              <Link className="footer-link" href="/#workflow">Contributor flow</Link>
+              <Link className="footer-link" href="/how-it-works">How it works</Link>
+              <Link className="footer-link" href="/how-it-works#scoring">Scoring formula</Link>
+              <Link className="footer-link" href="/#integrity">Verification rules</Link>
             </nav>
           </div>
 

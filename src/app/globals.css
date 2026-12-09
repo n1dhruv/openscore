@@ -213,7 +213,8 @@
   transition: color 150ms var(--ease-out);
 }
 
-.nav-link:hover {
+.nav-link:hover,
+.nav-link[aria-current="page"] {
   color: var(--ink);
 }
 
@@ -230,7 +231,8 @@
   transition: opacity 150ms var(--ease-out), transform 180ms var(--ease-out);
 }
 
-.nav-link:hover::after {
+.nav-link:hover::after,
+.nav-link[aria-current="page"]::after {
   opacity: 1;
   transform: scaleX(1);
 }
@@ -313,7 +315,8 @@
   color: var(--ink-soft);
 }
 
-.mobile-drawer-link:hover {
+.mobile-drawer-link:hover,
+.mobile-drawer-link[aria-current="page"] {
   border-color: var(--green);
   color: var(--ink);
 }
