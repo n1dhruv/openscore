@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, Suspense, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-wordmark";
 import { CloseIcon, MergeForkIcon, PlusIcon, SidebarToggleIcon } from "@/components/icons";
+import { deletePrThread, usePrThreads } from "@/lib/pr-threads";
 import styles from "./workspace.module.css";
 
 type SidebarContextValue = {
@@ -40,7 +41,82 @@ export function WorkspaceSidebarTrigger({ showMobileBrand = false }: { showMobil
   );
 }
 
-/** Shared pure-black workspace shell with collapsible sidebar and bottom GitHub profile link. */
+function NewChatLink({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: () => void }) {
+  const pathname = usePathname();
+  return (
+    <Link
+      href="/app"
+      onClick={onNavigate}
+      aria-current={pathname === "/app" ? "page" : undefined}
+      aria-label="New"
+      title={collapsed ? "New" : undefined}
+    >
+      <PlusIcon />
+      <span>New</span>
+    </Link>
+  );
+}
+
+function PrThreadsList({ onNavigate }: { onNavigate: () => void }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const threads = usePrThreads();
+
+  if (threads.length === 0) {
+    return (
+      <Link href="/app" onClick={onNavigate} className={styles.sidebarEmptyItem}>
+        <span>No PR chats yet</span>
+      </Link>
+    );
+  }
+
+  return (
+    <ul className={styles.threadList}>
+      {threads.map((thread) => {
+        const href = `/app/c/${thread.id}`;
+        const active = pathname === href;
+        const prState = thread.payload.pr.state;
+
+        return (
+          <li key={thread.id} className={styles.threadListItem}>
+            <Link
+              href={href}
+              onClick={onNavigate}
+              className={styles.threadLink}
+              aria-current={active ? "page" : undefined}
+              title={`${thread.owner}/${thread.repo} #${thread.number} — ${thread.title}`}
+            >
+              <span
+                className={styles.threadStateDot}
+                data-state={prState.toLowerCase()}
+                aria-hidden="true"
+              />
+              <span className={styles.threadText}>
+                <span className={styles.threadTitle}>{thread.title}</span>
+                <span className={styles.threadMeta}>
+                  {thread.owner}/{thread.repo} #{thread.number}
+                </span>
+              </span>
+            </Link>
+            <button
+              type="button"
+              className={styles.threadDeleteBtn}
+              aria-label={`Remove ${thread.owner}/${thread.repo} #${thread.number}`}
+              title="Delete chat"
+              onClick={() => {
+                if (deletePrThread(thread.id) && active) router.push("/app");
+              }}
+            >
+              <CloseIcon />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Shared pure-black workspace shell with collapsible 56px rail and permanent PR chat sidebar. */
 export function WorkspaceShell({
   accountSlot,
   children,
@@ -48,16 +124,14 @@ export function WorkspaceShell({
   accountSlot: ReactNode;
   children: ReactNode;
 }) {
-  const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpenForPath, setMobileOpenForPath] = useState<string | null>(null);
-  const mobileOpen = mobileOpenForPath === pathname;
+  const [mobileOpen, setMobileOpen] = useState(false);
   const sidebarId = useId();
 
   useEffect(() => {
     if (!mobileOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMobileOpenForPath(null);
+      if (event.key === "Escape") setMobileOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -67,9 +141,11 @@ export function WorkspaceShell({
     mobileOpen,
     openMobile: () => {
       setCollapsed(false);
-      setMobileOpenForPath(pathname);
+      setMobileOpen(true);
     },
   };
+
+  const closeMobile = () => setMobileOpen(false);
 
   return (
     <SidebarContext.Provider value={contextValue}>
@@ -85,7 +161,7 @@ export function WorkspaceShell({
         <div
           className={styles.backdrop}
           aria-hidden="true"
-          onClick={() => setMobileOpenForPath(null)}
+          onClick={closeMobile}
         />
 
         <aside id={sidebarId} className={styles.sidebar} aria-label="Workspace sidebar">
@@ -108,7 +184,7 @@ export function WorkspaceShell({
                 </span>
               </button>
             ) : (
-              <Link className="site-brand" href="/app">
+              <Link className="site-brand" href="/app" onClick={closeMobile}>
                 <BrandLockup />
               </Link>
             )}
@@ -126,7 +202,7 @@ export function WorkspaceShell({
             <button
               type="button"
               className={`${styles.iconBtn} ${styles.mobileOnly}`}
-              onClick={() => setMobileOpenForPath(null)}
+              onClick={closeMobile}
               aria-label="Close workspace menu"
               aria-controls={sidebarId}
               aria-expanded={mobileOpen}
@@ -136,25 +212,34 @@ export function WorkspaceShell({
           </div>
 
           <nav className={styles.nav} aria-label="Workspace">
-            <Link
-              href="/app"
-              aria-current={pathname === "/app" ? "page" : undefined}
-              aria-label="New"
-              title={collapsed ? "New" : undefined}
+            <Suspense
+              fallback={
+                <Link href="/app" aria-label="New" title={collapsed ? "New" : undefined}>
+                  <PlusIcon />
+                  <span>New</span>
+                </Link>
+              }
             >
-              <PlusIcon />
-              <span>New</span>
-            </Link>
+              <NewChatLink collapsed={collapsed} onNavigate={closeMobile} />
+            </Suspense>
           </nav>
 
           <div className={styles.sidebarSection}>
-            <p className={styles.sidebarSectionLabel}>Submissions</p>
-            <Link href="/app" className={styles.sidebarEmptyItem}>
-              <span>No scored PRs yet</span>
-            </Link>
+            <p className={styles.sidebarSectionLabel}>PR Chats</p>
+            <Suspense
+              fallback={
+                <Link href="/app" className={styles.sidebarEmptyItem}>
+                  <span>No PR chats yet</span>
+                </Link>
+              }
+            >
+              <PrThreadsList onNavigate={closeMobile} />
+            </Suspense>
           </div>
 
-          <div className={styles.account}>{accountSlot}</div>
+          <div className={styles.account} onClick={closeMobile}>
+            {accountSlot}
+          </div>
         </aside>
 
         <div className={styles.mainFrame}>{children}</div>

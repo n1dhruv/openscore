@@ -262,6 +262,119 @@
   color: var(--ink-soft);
 }
 
+.threadList {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.threadListItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+}
+
+.threadLink {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0.45rem 1.85rem 0.45rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #b5b5b5;
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
+}
+
+.threadLink:hover {
+  background: #141414;
+  color: var(--ink);
+}
+
+.threadLink[aria-current="page"] {
+  background: #161616;
+  border-color: #242424;
+  color: var(--ink);
+}
+
+.threadStateDot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: var(--muted);
+}
+
+.threadStateDot[data-state="merged"] {
+  background: #a855f7;
+}
+
+.threadStateDot[data-state="open"] {
+  background: var(--green);
+}
+
+.threadText {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.threadTitle {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.threadMeta {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.threadDeleteBtn {
+  position: absolute;
+  inset-inline-end: 0.25rem;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  opacity: 0;
+  transition:
+    opacity 120ms var(--ease-out),
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out);
+}
+
+.threadListItem:hover .threadDeleteBtn,
+.threadListItem:focus-within .threadDeleteBtn {
+  opacity: 1;
+}
+
+.threadDeleteBtn:hover {
+  background: #232323;
+  color: var(--ink);
+}
+
+.threadDeleteBtn svg {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
 .account {
   margin-block-start: auto;
   padding-top: 0.625rem;
@@ -578,10 +691,36 @@
 
 .promptFeedbackError {
   width: 100%;
-  margin: 0.65rem 0 0;
+  margin: 0.75rem 0 0;
   padding-inline: 1rem;
   font-size: 0.8125rem;
   color: #fca5a5;
+  text-align: center;
+}
+
+.promptLoadingStatus {
+  width: 100%;
+  margin: 0.75rem 0 0;
+  padding-inline: 1rem;
+  font-size: 0.8125rem;
+  color: var(--green-bright);
+  text-align: center;
+}
+
+.starterNoteRow {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.45rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-align: left;
+}
+
+.starterNoteRow svg {
+  flex-shrink: 0;
 }
 
 .promptPreviewNotice {

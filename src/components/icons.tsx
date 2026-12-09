@@ -202,3 +202,64 @@ export function ArrowUpIcon({ className, ...props }: IconProps) {
     </svg>
   );
 }
+
+export function RefreshIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8" />
+      <path d="M3 3v5h5" />
+      <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16" />
+      <path d="M16 16h5v5" />
+    </svg>
+  );
+}
+
+export function GitMergeIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <circle cx="18" cy="18" r="2.5" />
+      <circle cx="6" cy="6" r="2.5" />
+      <path d="M6 21V8.5" />
+      <path d="M6 9a9 9 0 0 0 9 9h.5" />
+    </svg>
+  );
+}
+
+export function GitCommitIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M3 12h6" />
+      <path d="M15 12h6" />
+    </svg>
+  );
+}
+
+export function MessageSquareIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3z" />
+    </svg>
+  );
+}
+
+export function FileDiffIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <path d="M14 2.75H6.5A1.75 1.75 0 0 0 4.75 4.5v15A1.75 1.75 0 0 0 6.5 21.25h11a1.75 1.75 0 0 0 1.75-1.75V8z" />
+      <path d="M14 2.75V8h5.25" />
+      <path d="M9.5 13h5" />
+      <path d="M12 10.5v5" />
+      <path d="M9.5 18h5" />
+    </svg>
+  );
+}
+
+export function IssueCircleIcon({ className, ...props }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className} {...props}>
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+    </svg>
+  );
+}
