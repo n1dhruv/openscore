@@ -32,21 +32,6 @@ export default function Home() {
                 Eligibility rules
               </a>
             </div>
-
-            <dl className="hero-specs">
-              <div className="hero-spec-cell">
-                <dt>Max per PR</dt>
-                <dd className="tabular-nums text-green">10.0 PTS</dd>
-              </div>
-              <div className="hero-spec-cell">
-                <dt>Evidence signals</dt>
-                <dd className="tabular-nums">6 factors</dd>
-              </div>
-              <div className="hero-spec-cell">
-                <dt>Ranking scope</dt>
-                <dd className="text-green">All-time</dd>
-              </div>
-            </dl>
           </div>
         </div>
       </section>
