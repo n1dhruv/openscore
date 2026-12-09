@@ -15,9 +15,11 @@ const CONTRIBUTION_STAT_SPECS: readonly StatSpec[] = [
   { label: "3rem", value: "1.75rem" },
 ];
 
-const CALENDAR_WEEKS = Array.from({ length: 53 }, (_, index) => index);
-const CALENDAR_DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
-const MONTH_WEEK_INDEXES = new Set([2, 6, 11, 15, 19, 24, 28, 33, 37, 41, 46, 50]);
+const SKYLINE_BAR_HEIGHTS = [
+  24, 38, 18, 52, 34, 46, 20, 64, 42, 30, 56, 72,
+  36, 48, 26, 60, 44, 28, 68, 50, 34, 42, 58, 32,
+] as const;
+
 const LEGEND_SQUARES = [0, 1, 2, 3, 4] as const;
 
 function SkeletonStatRow({ specs }: { specs: readonly StatSpec[] }) {
@@ -37,7 +39,22 @@ function SkeletonStatRow({ specs }: { specs: readonly StatSpec[] }) {
   );
 }
 
-/** Skeleton placeholder matching the GitHub profile and contribution calendar layout while server data loads. */
+function CornerStatSkeleton({ align }: { align: "start" | "end" }) {
+  return (
+    <div className={`skeleton-corner-stat ${align === "end" ? "items-end text-right" : "items-start"}`}>
+      <span className="skeleton-block skeleton-corner-label" />
+      <div className="skeleton-corner-metric">
+        <span className="skeleton-block skeleton-corner-number" />
+        <div className="skeleton-corner-unit">
+          <span className="skeleton-block skeleton-corner-unit-line" />
+          <span className="skeleton-block skeleton-corner-sub" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Skeleton placeholder matching the GitHub profile and 3D contribution skyline layout while server data loads. */
 export function ProfileSkeleton() {
   return (
     <div className="profile-skeleton" role="status" aria-busy="true">
@@ -75,46 +92,66 @@ export function ProfileSkeleton() {
       </div>
 
       <div className="surface-card account-card profile-skeleton-card" aria-hidden="true">
-        <div>
-          <div className="skeleton-title-slot">
-            <span className="skeleton-block skeleton-section-title" />
+        <div className="skeleton-skyline-header">
+          <div>
+            <div className="skeleton-title-slot">
+              <span className="skeleton-block skeleton-section-title" />
+            </div>
+            <div className="skeleton-line-slot">
+              <span className="skeleton-block skeleton-sub" />
+            </div>
           </div>
-          <div className="skeleton-line-slot">
-            <span className="skeleton-block skeleton-sub" />
-          </div>
+          <span className="skeleton-block skeleton-toggle" />
         </div>
 
-        <div className="calendar-scroll">
-          <div className="calendar-grid">
-            {CALENDAR_WEEKS.map((weekIndex) => (
-              <div
-                className="calendar-week skeleton-calendar-week"
-                key={weekIndex}
-                style={{ animationDelay: `${weekIndex * 25 - 1800}ms` }}
-              >
-                <span className="calendar-month">
-                  {MONTH_WEEK_INDEXES.has(weekIndex) && (
-                    <span className="skeleton-calendar-month" />
-                  )}
-                </span>
-                {CALENDAR_DAYS.map((weekday) => (
+        <div className="skeleton-skyline-frame">
+          <div className="skeleton-skyline-stage-wrap">
+            <div className="skeleton-skyline-stage">
+              <div className="skeleton-skyline-bars">
+                {SKYLINE_BAR_HEIGHTS.map((height, index) => (
                   <span
-                    key={weekday}
-                    className="calendar-day skeleton-calendar-day"
-                    style={{ gridRow: weekday + 2 }}
+                    key={index}
+                    className="skeleton-block skeleton-skyline-bar"
+                    style={{
+                      height: `${height}%`,
+                      animationDelay: `${index * 45 - 1800}ms`,
+                    }}
                   />
                 ))}
               </div>
+
+              <div className="skeleton-corners-top-right">
+                <CornerStatSkeleton align="end" />
+                <CornerStatSkeleton align="end" />
+              </div>
+
+              <div className="skeleton-corners-bottom-left">
+                <CornerStatSkeleton align="start" />
+                <CornerStatSkeleton align="start" />
+              </div>
+            </div>
+          </div>
+
+          <div className="skeleton-mobile-stats">
+            {Array.from({ length: 4 }, (_, index) => (
+              <div key={index} className="skeleton-mobile-stat">
+                <span className="skeleton-block skeleton-mobile-stat-label" />
+                <span className="skeleton-block skeleton-mobile-stat-value" />
+                <span className="skeleton-block skeleton-mobile-stat-sub" />
+              </div>
             ))}
           </div>
-        </div>
 
-        <div className="calendar-legend">
-          <span className="skeleton-block skeleton-legend-label" />
-          {LEGEND_SQUARES.map((square) => (
-            <span key={square} className="calendar-day skeleton-calendar-day skeleton-block" />
-          ))}
-          <span className="skeleton-block skeleton-legend-label" style={{ width: "2rem" }} />
+          <div className="skeleton-skyline-footer">
+            <span className="skeleton-block skeleton-skyline-hint" />
+            <div className="skeleton-skyline-legend">
+              <span className="skeleton-block skeleton-legend-label" />
+              {LEGEND_SQUARES.map((square) => (
+                <span key={square} className="skeleton-block skeleton-legend-square" />
+              ))}
+              <span className="skeleton-block skeleton-legend-label" style={{ width: "2rem" }} />
+            </div>
+          </div>
         </div>
 
         <SkeletonStatRow specs={CONTRIBUTION_STAT_SPECS} />
