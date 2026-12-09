@@ -1,6 +1,6 @@
-# MergeLeague
+# OpenScore
 
-MergeLeague is a global scoreboard for open-source contributors. Sign in with GitHub, submit a merged pull request URL, and earn points from verified evidence. The repository contains a frontend preview and the [MVP specification](docs/mvp.md).
+OpenScore is a global scoreboard for open-source contributors. Sign in with GitHub, submit a merged pull request URL, and earn points from verified evidence. The repository contains a frontend preview and the [MVP specification](docs/mvp.md).
 
 ## Local setup
 

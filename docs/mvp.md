@@ -1,6 +1,6 @@
-# MergeLeague MVP
+# OpenScore MVP
 
-MergeLeague is the working name for a global competition based on verified open-source contributions. This document records the current MVP decisions and supersedes earlier group-first proposals for this release.
+OpenScore is a global competition based on verified open-source contributions. This document records the current MVP decisions and supersedes earlier group-first proposals for this release.
 
 ## Contributor flow
 
