@@ -23,7 +23,7 @@ npm exec -- tsc --noEmit
 npm run build
 ```
 
-Geist fonts are bundled locally.
+Geist fonts are bundled locally, and `three` powers the lazy-loaded 3D WebGL hero sculpture with no extra environment variables.
 
 ## Try the frontend preview
 
