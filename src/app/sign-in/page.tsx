@@ -1,44 +1,56 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckShieldIcon, GitHubIcon } from "@/components/icons";
+import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { GitHubSignInButton, SignOutButton } from "@/components/auth-buttons";
+import { authConfigured } from "@/lib/auth/config";
+import { getSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
   title: "Sign in with GitHub",
-  description: "Connect your GitHub account to bind your OpenScore contributor record and submit merged pull requests.",
+  description: "Sign in to OpenScore to see your GitHub profile and contributions.",
 };
 
-/** GitHub authentication entry route awaiting server-side OAuth wiring. */
-export default function SignInPage() {
+const errors = {
+  state: "This sign-in attempt expired or was opened in another browser. Start again to continue.",
+  cancelled: "GitHub sign-in was cancelled. You can start again when you’re ready.",
+  github: "OpenScore couldn’t complete GitHub sign-in. Try again in a moment.",
+  expired: "Your GitHub connection expired. Sign in again to see your profile.",
+  logout: "OpenScore couldn’t sign you out. Please try signing out again.",
+};
+
+export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
-    <section className="band-section" aria-labelledby="sign-in-heading">
-      <div className="wrap" style={{ display: "grid", placeItems: "center" }}>
-        <div className="surface-card" style={{ maxWidth: "36rem", width: "100%", padding: "clamp(1.75rem, 4vw, 2.75rem)" }}>
-          <h1 id="sign-in-heading" className="section-title" style={{ fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)" }}>
+    <section className="band-section account-section" aria-labelledby="sign-in-heading">
+      <div className="wrap">
+        <div className="surface-card account-card account-card-narrow">
+          <h1 id="sign-in-heading" className="section-title">
             Sign in with <span className="text-green">GitHub</span>
           </h1>
-
-          <p className="section-sub" style={{ marginTop: 0 }}>
-            OpenScore identifies contributors by their stable GitHub account ID so username changes never split your record.
-          </p>
-
-          <p className="demo-note" style={{ margin: 0, display: "flex", alignItems: "flex-start", gap: "0.55rem", color: "var(--ink-soft)" }}>
-            <CheckShieldIcon style={{ color: "var(--green)", flexShrink: 0, marginTop: "0.15rem" }} />
-            <span>
-              Server-side GitHub OAuth credentials are not configured in this frontend preview yet. Auth handlers and PR verification will connect here.
-            </span>
-          </p>
-
-          <div className="hero-actions" style={{ marginTop: "0.5rem" }}>
-            <button type="button" className="btn btn-primary btn-lg" disabled>
-              <GitHubIcon />
-              <span>OAuth pending setup</span>
-            </button>
-            <Link className="btn btn-secondary btn-lg" href="/">
-              Back to home
-            </Link>
-          </div>
+          <p className="section-sub">See your GitHub profile and contribution activity on OpenScore.</p>
+          <Suspense fallback={<p role="status">Loading sign-in…</p>}>
+            <SignInControls searchParams={searchParams} />
+          </Suspense>
         </div>
       </div>
     </section>
+  );
+}
+
+async function SignInControls({ searchParams }: Pick<PageProps<"/sign-in">, "searchParams">) {
+  const { error } = await searchParams;
+  const configured = authConfigured();
+  const message = typeof error === "string" && Object.hasOwn(errors, error) ? errors[error as keyof typeof errors] : null;
+  if (configured && !message && await getSession()) redirect("/profile");
+
+  return (
+    <>
+      {message && <p className="account-notice" role="alert">{message}</p>}
+      {!configured && <p className="account-notice" role="status">GitHub sign-in is unavailable until setup is complete.</p>}
+      <div className="hero-actions">
+        {error === "logout" ? <SignOutButton /> : <GitHubSignInButton disabled={!configured} />}
+        <Link className="btn btn-secondary btn-lg" href="/">Back to home</Link>
+      </div>
+    </>
   );
 }

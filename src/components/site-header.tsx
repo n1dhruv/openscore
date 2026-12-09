@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { BrandLockup } from "@/components/brand-wordmark";
 import { GitHubIcon } from "@/components/icons";
+import { getSession } from "@/lib/auth/session";
 
-/** Minimalist site header pairing the OpenScore brand with the GitHub sign-in CTA. */
 export function SiteHeader() {
   return (
     <header className="site-header">
@@ -12,12 +13,25 @@ export function SiteHeader() {
         </Link>
 
         <div className="header-actions">
-          <Link href="/sign-in" className="btn btn-primary header-signin-cta">
-            <GitHubIcon />
-            <span>Sign in with GitHub</span>
-          </Link>
+          <Suspense fallback={<AccountLink signedIn={false} />}>
+            <AccountNavigation />
+          </Suspense>
         </div>
       </div>
     </header>
+  );
+}
+
+async function AccountNavigation() {
+  const session = await getSession().catch(() => null);
+  return <AccountLink signedIn={Boolean(session)} />;
+}
+
+function AccountLink({ signedIn }: { signedIn: boolean }) {
+  return (
+    <Link href={signedIn ? "/profile" : "/sign-in"} prefetch={false} className="btn btn-primary header-signin-cta">
+      <GitHubIcon />
+      <span>{signedIn ? "My profile" : "Sign in with GitHub"}</span>
+    </Link>
   );
 }
