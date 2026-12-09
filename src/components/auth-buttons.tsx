@@ -17,7 +17,13 @@ export function GitHubSignInButton({
 }) {
   return (
     <form action="/api/auth/github" method="post">
-      <button type="submit" className={className} disabled={disabled}>
+      <button
+        type="submit"
+        className={className}
+        disabled={disabled}
+        aria-label="Sign in with GitHub"
+        title="Sign in with GitHub"
+      >
         <GitHubIcon />
         <span>Sign in with GitHub</span>
       </button>

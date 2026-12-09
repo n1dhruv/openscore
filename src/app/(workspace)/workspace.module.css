@@ -26,13 +26,127 @@
     border-color 180ms var(--ease-out);
 }
 
-.workspace[data-collapsed="true"] .sidebar {
-  flex-basis: 0;
-  width: 0;
-  padding-inline: 0;
-  border-inline-end-color: transparent;
-  overflow: hidden;
-  visibility: hidden;
+.railLogoBtn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  transition: background-color 150ms var(--ease-out);
+}
+
+.railLogoBtn:hover,
+.railLogoBtn:focus-visible {
+  background: #141414;
+}
+
+.railLogoMark {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  transition: opacity 120ms var(--ease-out);
+}
+
+.railToggleMark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms var(--ease-out);
+}
+
+.railLogoBtn:hover .railLogoMark,
+.railLogoBtn:focus-visible .railLogoMark {
+  opacity: 0;
+}
+
+.railLogoBtn:hover .railToggleMark,
+.railLogoBtn:focus-visible .railToggleMark {
+  opacity: 1;
+}
+
+@media (min-width: 48.0625rem) {
+  .workspace[data-collapsed="true"] .sidebar {
+    flex-basis: 3.5rem;
+    width: 3.5rem;
+    padding-inline: 0.5rem;
+    align-items: center;
+    overflow-x: hidden;
+  }
+
+  .workspace[data-collapsed="true"] .sidebarHeader {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .workspace[data-collapsed="true"] .collapseBtn {
+    display: none;
+  }
+
+  .workspace[data-collapsed="true"] .nav {
+    justify-items: center;
+  }
+
+  .workspace[data-collapsed="true"] .nav a {
+    justify-content: center;
+    width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0;
+  }
+
+  .workspace[data-collapsed="true"] .nav a span {
+    display: none;
+  }
+
+  .workspace[data-collapsed="true"] .sidebarSection {
+    display: none;
+  }
+
+  .workspace[data-collapsed="true"] .account {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .workspace[data-collapsed="true"] .account :global(.btn) {
+    width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0;
+    border-radius: 9999px;
+  }
+
+  .workspace[data-collapsed="true"] .account :global(.btn span) {
+    display: none;
+  }
+
+  .workspace[data-collapsed="true"] .profilePill {
+    justify-content: center;
+    width: 2.5rem;
+    min-height: 2.5rem;
+    padding: 0;
+    border-radius: 9999px;
+  }
+
+  .workspace[data-collapsed="true"] .profilePillMeta {
+    display: none;
+  }
+
+  .workspace[data-collapsed="true"] .profilePillSkeleton {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .workspace[data-collapsed="true"] .profilePillSkeletonLines {
+    display: none;
+  }
 }
 
 .sidebarHeader {
@@ -265,14 +379,6 @@
 .mobileOnly,
 .mobileBrand {
   display: none;
-}
-
-.desktopExpandBtn {
-  display: none;
-}
-
-.workspace[data-collapsed="true"] .desktopExpandBtn {
-  display: inline-grid;
 }
 
 /* PR Scoring Composer (/app) */
@@ -794,14 +900,6 @@
   }
 
   .desktopOnly {
-    display: none;
-  }
-
-  .desktopExpandBtn {
-    display: none;
-  }
-
-  .workspace[data-collapsed="true"] .desktopExpandBtn {
     display: none;
   }
 

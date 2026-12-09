@@ -5,34 +5,23 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-wordmark";
-import { CloseIcon, PlusIcon, SidebarToggleIcon } from "@/components/icons";
+import { CloseIcon, MergeForkIcon, PlusIcon, SidebarToggleIcon } from "@/components/icons";
 import styles from "./workspace.module.css";
 
 type SidebarContextValue = {
-  collapsed: boolean;
   mobileOpen: boolean;
-  toggleDesktop: () => void;
   openMobile: () => void;
 };
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
 
-/** Render the sidebar trigger inside workspace page top bars when collapsed or on mobile. */
+/** Render the mobile sidebar trigger inside workspace page top bars. */
 export function WorkspaceSidebarTrigger({ showMobileBrand = false }: { showMobileBrand?: boolean }) {
   const ctx = useContext(SidebarContext);
   if (!ctx) return null;
 
   return (
     <>
-      <button
-        type="button"
-        className={`${styles.iconBtn} ${styles.desktopExpandBtn}`}
-        onClick={ctx.toggleDesktop}
-        aria-label="Open sidebar"
-        title="Open sidebar"
-      >
-        <SidebarToggleIcon />
-      </button>
       <button
         type="button"
         className={`${styles.iconBtn} ${styles.mobileOnly}`}
@@ -75,10 +64,11 @@ export function WorkspaceShell({
   }, [mobileOpen]);
 
   const contextValue: SidebarContextValue = {
-    collapsed,
     mobileOpen,
-    toggleDesktop: () => setCollapsed((value) => !value),
-    openMobile: () => setMobileOpenForPath(pathname),
+    openMobile: () => {
+      setCollapsed(false);
+      setMobileOpenForPath(pathname);
+    },
   };
 
   return (
@@ -100,12 +90,31 @@ export function WorkspaceShell({
 
         <aside id={sidebarId} className={styles.sidebar} aria-label="Workspace sidebar">
           <div className={styles.sidebarHeader}>
-            <Link className="site-brand" href="/app">
-              <BrandLockup />
-            </Link>
+            {collapsed ? (
+              <button
+                type="button"
+                className={styles.railLogoBtn}
+                onClick={() => setCollapsed(false)}
+                aria-label="Open sidebar"
+                aria-controls={sidebarId}
+                aria-expanded={false}
+                title="Open sidebar"
+              >
+                <span className={`site-brand-mark ${styles.railLogoMark}`} aria-hidden="true">
+                  <MergeForkIcon />
+                </span>
+                <span className={styles.railToggleMark} aria-hidden="true">
+                  <SidebarToggleIcon />
+                </span>
+              </button>
+            ) : (
+              <Link className="site-brand" href="/app">
+                <BrandLockup />
+              </Link>
+            )}
             <button
               type="button"
-              className={`${styles.iconBtn} ${styles.desktopOnly}`}
+              className={`${styles.iconBtn} ${styles.desktopOnly} ${styles.collapseBtn}`}
               onClick={() => setCollapsed(true)}
               aria-label="Collapse sidebar"
               aria-controls={sidebarId}
@@ -127,7 +136,12 @@ export function WorkspaceShell({
           </div>
 
           <nav className={styles.nav} aria-label="Workspace">
-            <Link href="/app" aria-current={pathname === "/app" ? "page" : undefined}>
+            <Link
+              href="/app"
+              aria-current={pathname === "/app" ? "page" : undefined}
+              aria-label="New"
+              title={collapsed ? "New" : undefined}
+            >
               <PlusIcon />
               <span>New</span>
             </Link>
