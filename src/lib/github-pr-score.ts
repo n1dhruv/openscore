@@ -1,7 +1,7 @@
 import "server-only";
 import approvedLicenses from "./osi-licenses.json";
 import type { FetchedPrPayload, PrFileItem, PrScorePreview } from "./pr-types";
-import { scorePullRequest, type PrScoringEvidenceV1 } from "./scoring-engine";
+import { previewPullRequest, type PrScoringEvidenceV1 } from "./scoring-engine";
 
 type ScoreRepository = PrScoringEvidenceV1["repository"];
 type ScoreFile = NonNullable<PrScoringEvidenceV1["files"]>[number];
@@ -65,7 +65,7 @@ export function previewGitHubPrScore({
   }
 
   // The preview estimates credit for the PR author under the stated assumption of external control.
-  const score = scorePullRequest({
+  const preview = previewPullRequest({
     contributorId: pr.author.id ?? 0,
     observedAt,
     pr: {
@@ -97,7 +97,7 @@ export function previewGitHubPrScore({
   });
 
   return {
-    score,
+    ...preview,
     repositoryIncomplete: repository.stargazersCount == null || repository.contributorsCount === null || !activity.complete,
     scopeIncomplete,
     issueEvidenceUnavailable: issues === null,

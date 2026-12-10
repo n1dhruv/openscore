@@ -97,6 +97,8 @@ export type PrScoreV1 =
   | { version: typeof scoringVersion; prId: number | null; status: "rejected"; totalTenths: 0; reason: RejectionReason }
   | { version: typeof scoringVersion; prId: number; status: "scored"; totalTenths: number; breakdown: ScoreBreakdown };
 
+export type PrScoreEstimateV1 = { totalTenths: number; breakdown: ScoreBreakdown };
+
 const day = 24 * 60 * 60 * 1000;
 const week = 7 * day;
 const scopeThresholds = [1, 5, 10, 20, 35, 55, 80, 120, 180, 300];
@@ -168,6 +170,22 @@ function assessApprovals(reviews: readonly ReviewEvidence[], authorId: number, h
 }
 
 export function scorePullRequest(input: PrScoringEvidenceV1): PrScoreV1 {
+  return evaluatePullRequest(input, true);
+}
+
+export function previewPullRequest(input: PrScoringEvidenceV1): {
+  score: PrScoreV1;
+  licenseEstimate?: PrScoreEstimateV1;
+} {
+  const score = scorePullRequest(input);
+  if (score.status !== "rejected" || score.reason !== "open_source_license_not_verified") return { score };
+
+  const conditional = evaluatePullRequest(input, false);
+  if (conditional.status !== "scored") return { score };
+  return { score, licenseEstimate: { totalTenths: conditional.totalTenths, breakdown: conditional.breakdown } };
+}
+
+function evaluatePullRequest(input: PrScoringEvidenceV1, requireLicense: boolean): PrScoreV1 {
   const { pr, repository, contributorId, observedAt } = input;
   const prId = isId(pr.id) ? pr.id : null;
   const common = { version: scoringVersion, prId } as const;
@@ -182,13 +200,13 @@ export function scorePullRequest(input: PrScoringEvidenceV1): PrScoreV1 {
   if ((isId(contributorId) && repository.ownerId === contributorId) || repository.controlledByContributor === true) {
     return reject("contributor_controls_repository");
   }
-  if (repository.license?.osiApproved === false) return reject("open_source_license_not_verified");
+  if (requireLicense && repository.license?.osiApproved === false) return reject("open_source_license_not_verified");
 
   if (prId === null || !isId(contributorId) || !isId(pr.authorId) || pr.state !== "merged" ||
       pr.merger?.kind !== "user" || !isId(pr.merger.id) || !isSha(pr.headSha) ||
       !isCount(pr.mergedAt) || !isCount(observedAt) || pr.mergedAt > observedAt) return pending("incomplete_pr");
   if (repository.visibility !== "public" || !isId(repository.ownerId) || repository.controlledByContributor !== false ||
-      repository.license?.osiApproved !== true || !repository.license.spdxId?.trim()) {
+      (requireLicense && (repository.license?.osiApproved !== true || !repository.license.spdxId?.trim()))) {
     return pending("incomplete_repository_eligibility");
   }
 

@@ -21,11 +21,15 @@ const scoreReasons = {
 
 export function PrScorePreviewCard({ preview, authenticated }: { preview?: PrScorePreview; authenticated: boolean }) {
   const score = preview?.score;
-  if (score?.status !== "scored") {
+  const licenseEstimate = score?.status === "rejected" && score.reason === "open_source_license_not_verified"
+    ? preview?.licenseEstimate
+    : undefined;
+  const result = score?.status === "scored" ? score : licenseEstimate;
+  if (!result) {
     return (
       <section className={styles.scoreCard} aria-labelledby="pr-score-heading">
         <h2 className={styles.scoreHeading} id="pr-score-heading">PR score preview</h2>
-        {score ? (
+        {score && score.status !== "scored" ? (
           <p className={styles.scoreNote}>
             <strong>{score.status === "rejected" ? "Ineligible for points." : "Evidence incomplete."}</strong>{" "}
             {scoreReasons[score.reason]}
@@ -37,7 +41,7 @@ export function PrScorePreviewCard({ preview, authenticated }: { preview?: PrSco
     );
   }
 
-  const { breakdown } = score;
+  const { breakdown } = result;
   const repository = breakdown.repository;
   const descriptions: Record<ScoreFactorKey, string> = {
     merge: "Merged by a different person. Assumes the author lacked repository control at merge.",
@@ -55,11 +59,18 @@ export function PrScorePreviewCard({ preview, authenticated }: { preview?: PrSco
     <section className={styles.scoreCard} aria-labelledby="pr-score-heading">
       <div className={styles.scoreHeader}>
         <h2 className={styles.scoreHeading} id="pr-score-heading">PR score preview</h2>
-        <p className={styles.scoreTotal}>
-          <strong>{formatPoints(score.totalTenths)}</strong> / 10.0 points
+        <p className={styles.scoreTotal} data-conditional={licenseEstimate ? "true" : undefined}>
+          <strong>{formatPoints(result.totalTenths)}</strong> / 10.0 {licenseEstimate ? "estimated" : "points"}
         </p>
       </div>
-      <p className={styles.scoreNote}>Estimate for the PR author using available GitHub evidence. Preview points are separate from leaderboard credit.</p>
+      <p className={styles.scoreNote}>
+        {licenseEstimate ? (
+          <>
+            <strong>Ineligible for leaderboard points.</strong>{" "}
+            GitHub did not identify an eligible repository license. This estimate assumes the repository meets the license rule.
+          </>
+        ) : "Estimate for the PR author using available GitHub evidence. Preview points are separate from leaderboard credit."}
+      </p>
       <dl className={styles.scoreBreakdown}>
         {scoreFactors.map(({ key, label, maximum }) => (
           <div className={styles.scoreFactor} key={key}>

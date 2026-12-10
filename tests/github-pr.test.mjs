@@ -180,8 +180,11 @@ test("the inspector scores an independently merged PR, withholds unverified bonu
   assert.equal((await read("session-fixture", 11)).score.reason, "contributor_controls_repository");
 
   license = "NOASSERTION";
-  const mixedLicense = (await read(null)).score;
-  assert.equal(mixedLicense.status, "rejected");
-  assert.equal(mixedLicense.totalTenths, 0);
-  assert.equal(mixedLicense.reason, "open_source_license_not_verified");
+  const mixedLicense = await read(null);
+  assert.equal(mixedLicense.score.status, "rejected");
+  assert.equal(mixedLicense.score.totalTenths, 0);
+  assert.equal(mixedLicense.score.reason, "open_source_license_not_verified");
+  assert.equal(mixedLicense.licenseEstimate.totalTenths, guest.score.totalTenths);
+  assert.deepEqual(mixedLicense.licenseEstimate.breakdown, guest.score.breakdown);
+  assert.equal((await read("session-fixture", 11)).licenseEstimate, undefined);
 });

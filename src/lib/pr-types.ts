@@ -1,7 +1,8 @@
-import type { PrScoreV1 } from "./scoring-engine";
+import type { PrScoreEstimateV1, PrScoreV1 } from "./scoring-engine";
 
 export type PrScorePreview = {
   score: PrScoreV1;
+  licenseEstimate?: PrScoreEstimateV1;
   repositoryIncomplete: boolean;
   scopeIncomplete: boolean;
   issueEvidenceUnavailable: boolean;
