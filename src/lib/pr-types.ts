@@ -1,3 +1,12 @@
+import type { PrScoreV1 } from "./scoring-engine";
+
+export type PrScorePreview = {
+  score: PrScoreV1;
+  repositoryIncomplete: boolean;
+  scopeIncomplete: boolean;
+  issueEvidenceUnavailable: boolean;
+};
+
 export type PrActor = {
   id: number | null;
   login: string;
@@ -164,6 +173,7 @@ export type PrRepositoryContext = {
 export type FetchedPrPayload = {
   fetchedAt: string;
   authenticatedFetch: boolean;
+  scorePreview?: PrScorePreview;
   canonicalUrl: string;
   pr: {
     id: number;

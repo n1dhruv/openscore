@@ -2,6 +2,8 @@
 
 OpenScore is building a global scoreboard for open-source contributors. The current app supports GitHub sign-in, first-time account setup, and a personal GitHub profile and contribution calendar. The [MVP specification](docs/mvp.md) describes the planned PR verification and scoring.
 
+To preview a score, open [the workspace](/app), paste a public GitHub PR URL, and submit it. The PR thread shows the score breakdown or why the PR is ineligible. Open an existing thread and select **Refresh from GitHub** to score a saved PR.
+
 ## Local setup
 
 Use Node.js 22.13 or later in the 22.x series with npm.

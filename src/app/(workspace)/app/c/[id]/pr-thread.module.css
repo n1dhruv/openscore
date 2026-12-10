@@ -151,6 +151,82 @@
   font-size: 0.8125rem;
 }
 
+.scoreCard {
+  margin-top: 1rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--line-subtle);
+  border-radius: 16px;
+  background: #0a0a0a;
+}
+
+.scoreHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.scoreHeading {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.scoreTotal {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreTotal strong {
+  color: var(--green-bright);
+  font-size: 1.5rem;
+}
+
+.scoreNote {
+  margin: 0.45rem 0 0;
+  max-width: 72ch;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.scoreBreakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 0 1.25rem;
+  margin: 1rem 0 0;
+}
+
+.scoreFactor {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 0.75rem;
+  padding: 0.7rem 0 0.65rem;
+  border-top: 1px solid var(--line-subtle);
+  font-size: 0.8125rem;
+}
+
+.scoreFactor dt {
+  font-weight: 600;
+}
+
+.scoreFactor dd {
+  display: contents;
+}
+
+.factorPoints {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.factorEvidence {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
 /* PR Header Summary Card */
 .prHeaderCard {
   padding: 1.25rem 1.35rem;

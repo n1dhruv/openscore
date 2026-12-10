@@ -30,4 +30,10 @@ The caller validates source data and builds `PrScoringEvidenceV1` on the server.
 
 Required evidence that can be retried returns `pending` with zero points. For the three bonuses, use `null` for an unfinished or retryable lookup and an empty array when the lookup is complete and found no evidence. Assessed evidence that falls short awards zero for that bonus and records a reason. Each bonus is awarded once. When several records qualify, the result references the lowest qualifying issue ID, review ID, or regression report ID.
 
-This version is a standalone calculator. The current PR inspector collects discussion and display metadata. Applying competition credit requires a verifier that can produce the evidence above and a submission store with a unique PR ID constraint.
+## Workspace preview
+
+The PR inspector runs the v1 calculator for the PR author when a user submits or refreshes a public PR. The preview checks GitHub's reported SPDX identifier against the [SPDX 3.29.0 license list](https://github.com/spdx/license-list-data/blob/v3.29.0/json/licenses.json). Repositories reported as `NOASSERTION`, including mixed-license repositories without a recognized repository-wide license, receive an ineligible result under this rule.
+
+For a qualifying PR, the preview assumes the author lacked admin control at merge unless the available evidence shows control. It uses GitHub's visible default-branch history and common lockfile, generated, and vendor conventions to estimate repository context and change scope. Partial lookups use the available data and are identified in the breakdown. The issue bonus requires a signed-in GitHub lookup and a `ClosedEvent` that names the PR as the closer. The preview omits regression and approval points because the inspector collects neither trusted before-and-after test results nor historical reviewer permissions.
+
+The preview is saved with the browser's PR snapshot. Competition credit requires a verifier that can produce the full evidence above and a submission store with a unique PR ID constraint.

@@ -39,7 +39,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const payload = await fetchFullGitHubPr(parsed, token);
+    const payload = await fetchFullGitHubPr(parsed, token, token && session ? Number(session.github_user_id) : undefined);
     return NextResponse.json(payload, {
       status: 200,
       headers: { "Cache-Control": "no-store" },

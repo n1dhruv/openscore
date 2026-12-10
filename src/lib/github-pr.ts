@@ -1,5 +1,7 @@
 import "server-only";
+import { previewGitHubPrScore } from "./github-pr-score";
 import { extractReferencedIssues, normalizeActor } from "./pr-references";
+import type { PrScoringEvidenceV1 } from "./scoring-engine";
 import type {
   FetchedPrPayload,
   PrActor,
@@ -120,10 +122,11 @@ async function githubRestList<T>(path: string, token: string | null, warnings: s
 async function fetchContributorsCount(owner: string, repo: string, token: string | null): Promise<number | null> {
   try {
     const response = await githubFetchRaw(
-      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contributors?per_page=1&anon=1`,
+      `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contributors?per_page=1`,
       token,
     );
     if (!response.ok) return null;
+    if (response.status === 204) return 0;
     const link = response.headers.get("link");
     if (link) {
       const match = /[?&]page=(\d+)>;\s*rel="last"/.exec(link);
@@ -131,6 +134,7 @@ async function fetchContributorsCount(owner: string, repo: string, token: string
         const count = Number(match[1]);
         if (Number.isSafeInteger(count) && count >= 0) return count;
       }
+      if (link.includes('rel="next"')) return null;
     }
     const items = (await response.json()) as unknown[];
     return Array.isArray(items) ? items.length : null;
@@ -139,12 +143,19 @@ async function fetchContributorsCount(owner: string, repo: string, token: string
   }
 }
 
+type ClosingIssueReference = {
+  owner: string;
+  repo: string;
+  number: number;
+  evidence: NonNullable<PrScoringEvidenceV1["issues"]>[number] | null;
+};
+
 async function fetchClosingIssueRefsGraphQL(
   owner: string,
   repo: string,
   number: number,
   token: string,
-): Promise<{ owner: string; repo: string; number: number }[]> {
+): Promise<ClosingIssueReference[] | null> {
   try {
     const response = await githubFetchRaw("/graphql", token, {
       method: "POST",
@@ -156,6 +167,17 @@ async function fetchClosingIssueRefsGraphQL(
               closingIssuesReferences(first: 10) {
                 nodes {
                   number
+                  fullDatabaseId
+                  closed
+                  stateReason
+                  timelineItems(last: 1, itemTypes: [CLOSED_EVENT, REOPENED_EVENT]) {
+                    nodes {
+                      ... on ClosedEvent {
+                        createdAt
+                        closer { ... on PullRequest { fullDatabaseId } }
+                      }
+                    }
+                  }
                   repository { name owner { login } }
                 }
               }
@@ -165,29 +187,69 @@ async function fetchClosingIssueRefsGraphQL(
         variables: { owner, repo, number },
       }),
     });
-    if (!response.ok) return [];
+    if (!response.ok) return null;
     const payload = (await response.json()) as {
+      errors?: unknown[];
       data?: {
         repository?: {
           pullRequest?: {
             closingIssuesReferences?: {
-              nodes?: ({ number?: number; repository?: { name?: string; owner?: { login?: string } } } | null)[];
+              nodes?: ({
+                number: number;
+                fullDatabaseId: number | string | null;
+                closed: boolean;
+                stateReason: string | null;
+                timelineItems: { nodes: ({ createdAt?: string; closer?: { fullDatabaseId?: number | string } | null } | null)[] };
+                repository: { name: string; owner: { login: string } };
+              } | null)[];
             };
           };
         };
       };
     };
-    const nodes = payload.data?.repository?.pullRequest?.closingIssuesReferences?.nodes ?? [];
-    return nodes
-      .filter((n): n is NonNullable<typeof n> => Boolean(n?.number && n.repository?.name && n.repository?.owner?.login))
-      .map((n) => ({
-        owner: n.repository!.owner!.login!,
-        repo: n.repository!.name!,
-        number: n.number!,
-      }));
+    const nodes = payload.data?.repository?.pullRequest?.closingIssuesReferences?.nodes;
+    if (payload.errors?.length || !Array.isArray(nodes)) return null;
+    return nodes.flatMap((issue) => {
+      if (!issue?.number || !issue.repository?.name || !issue.repository.owner?.login) return [];
+      const closure = issue.timelineItems?.nodes?.[0];
+      return [{
+        owner: issue.repository.owner.login,
+        repo: issue.repository.name,
+        number: issue.number,
+        evidence: issue.closed && issue.stateReason === "COMPLETED" && closure?.createdAt && closure.closer?.fullDatabaseId
+          ? {
+              id: Number(issue.fullDatabaseId),
+              stateReason: "completed" as const,
+              closedAt: Date.parse(closure.createdAt),
+              closedByPrId: Number(closure.closer.fullDatabaseId),
+            }
+          : null,
+      }];
+    });
   } catch {
-    return [];
+    return null;
   }
+}
+
+async function fetchDefaultBranchActivity(
+  repoBase: string,
+  defaultBranch: string,
+  mergedAt: number,
+  token: string | null,
+) {
+  const params = new URLSearchParams({
+    sha: defaultBranch,
+    since: new Date(mergedAt - 90 * 86_400_000).toISOString(),
+    until: new Date(mergedAt).toISOString(),
+    per_page: "100",
+  });
+  const warnings: string[] = [];
+  const commits = await githubRestList<{ commit?: { committer?: { date?: string } } }>(
+    `${repoBase}/commits?${params}`, token, warnings, "Default branch activity",
+  );
+  const timestamps = commits.map((item) => Date.parse(item.commit?.committer?.date ?? ""));
+  const validTimes = timestamps.filter(Number.isFinite);
+  return { timestamps: validTimes, complete: warnings.length === 0 && validTimes.length === timestamps.length };
 }
 
 async function fetchCheckRuns(owner: string, repo: string, sha: string | null, token: string | null, warnings: string[]): Promise<PrCheckRunItem[]> {
@@ -252,6 +314,7 @@ function normalizeLabel(raw: { name?: string; color?: string; description?: stri
 
 type RawActor = {
   id?: number | null;
+  type?: string;
   login?: string | null;
   avatar_url?: string | null;
   html_url?: string | null;
@@ -336,6 +399,7 @@ async function fetchLinkedIssue(
 export async function fetchFullGitHubPr(
   parsed: ParsedGitHubPr,
   token: string | null,
+  viewerId?: number,
 ): Promise<FetchedPrPayload> {
   const { owner, repo, number } = parsed;
   const repoBase = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
@@ -392,6 +456,7 @@ export async function fetchFullGitHubPr(
       description: string | null;
       html_url: string;
       private: boolean;
+      visibility?: string;
       fork: boolean;
       archived: boolean;
       default_branch: string;
@@ -401,7 +466,8 @@ export async function fetchFullGitHubPr(
       open_issues_count: number;
       language: string | null;
       topics?: string[];
-      license?: { name?: string } | null;
+      license?: { name?: string; spdx_id?: string | null } | null;
+      permissions?: { admin?: boolean };
       owner: { id?: number; login?: string };
       created_at: string;
       updated_at: string;
@@ -478,7 +544,7 @@ export async function fetchFullGitHubPr(
         requested_reviewer?: RawActor | null;
       }
     >(`${issueBase}/timeline?per_page=100`, token, warnings, "Timeline events"),
-    token ? fetchClosingIssueRefsGraphQL(owner, repo, number, token) : Promise.resolve([]),
+    token ? fetchClosingIssueRefsGraphQL(owner, repo, number, token) : Promise.resolve(null),
   ]);
 
   if (prResult.status === "rejected") throw prResult.reason;
@@ -696,10 +762,9 @@ export async function fetchFullGitHubPr(
     }
   };
 
-  if (graphqlIssuesResult.status === "fulfilled") {
-    for (const ref of graphqlIssuesResult.value) {
-      addIssueCandidate(ref.owner, ref.repo, ref.number, "closing_reference");
-    }
+  const closingIssues = graphqlIssuesResult.status === "fulfilled" ? graphqlIssuesResult.value : null;
+  for (const ref of closingIssues ?? []) {
+    addIssueCandidate(ref.owner, ref.repo, ref.number, "closing_reference");
   }
 
   for (const ev of rawTimeline) {
@@ -729,9 +794,21 @@ export async function fetchFullGitHubPr(
   );
   // shortcut: bound issue lookups until the inspector supports opening additional references on demand.
   if (issueReferences.length > 10) warnings.push("Only the first 10 issue references were inspected.");
-  const [linkedIssueResults, checkRuns] = await Promise.all([
+  const fetchedAt = new Date().toISOString();
+  const mergedAt = Date.parse(pr.mergedAt ?? "");
+  const visibility = rawRepo.private === true || rawRepo.visibility === "private" ? "private"
+    : rawRepo.visibility === "internal" ? "internal"
+    : rawRepo.private === false ? "public" : null;
+  const mergerKind = rawPr.merged_by?.type === "User" ? "user" : rawPr.merged_by?.type === "Bot" ? "bot" : null;
+  const authorHasControl = rawPr.author_association === "OWNER" ||
+    (viewerId !== undefined && viewerId === pr.author.id && rawRepo.permissions?.admin === true);
+  const [linkedIssueResults, checkRuns, activity] = await Promise.all([
     Promise.all(issueReferences.slice(0, 10).map((ref) => fetchLinkedIssue(ref, token, warnings))),
     fetchCheckRuns(canonicalOwner, canonicalRepo, headSha, token, warnings),
+    pr.merged && visibility === "public" && mergerKind === "user" && pr.author.id !== pr.mergedBy?.id &&
+      pr.author.id !== repository.ownerId && !authorHasControl && rawRepo.default_branch && Number.isFinite(mergedAt)
+      ? fetchDefaultBranchActivity(repoBase, rawRepo.default_branch, mergedAt, token)
+      : { timestamps: [], complete: false },
   ]);
   const linkedIssues = linkedIssueResults.filter((item): item is PrLinkedIssue => item !== null);
 
@@ -835,8 +912,14 @@ export async function fetchFullGitHubPr(
   timeline.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
 
   return {
-    fetchedAt: new Date().toISOString(),
+    fetchedAt,
     authenticatedFetch: Boolean(token),
+    scorePreview: previewGitHubPrScore({
+      pr, repository, files, observedAt: Date.parse(fetchedAt),
+      licenseSpdxId: rawRepo.license === null ? null : rawRepo.license?.spdx_id,
+      visibility, mergerKind, authorHasControl, activity,
+      issues: closingIssues?.flatMap((ref) => ref.evidence ? [ref.evidence] : []) ?? null,
+    }),
     canonicalUrl: pr.url,
     pr,
     repository,

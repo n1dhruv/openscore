@@ -13,6 +13,23 @@ function load(path, requireModule, fetchFixture) {
   return exports;
 }
 
+function loadInspector(fetchFixture) {
+  const references = load("../src/lib/pr-references.ts");
+  const engine = load("../src/lib/scoring-engine.ts");
+  const preview = load("../src/lib/github-pr-score.ts", (name) => {
+    if (name === "server-only") return {};
+    if (name === "./scoring-engine") return engine;
+    assert.equal(name, "./osi-licenses.json");
+    return { default: JSON.parse(readFileSync(new URL("../src/lib/osi-licenses.json", import.meta.url), "utf8")) };
+  });
+  return load("../src/lib/github-pr.ts", (name) => {
+    if (name === "./pr-references") return references;
+    if (name === "./github-pr-score") return preview;
+    assert.equal(name, "server-only");
+    return {};
+  }, fetchFixture);
+}
+
 test("fetches another page of discussion and a cross-repository issue with the same number as the PR", async () => {
   const repoPath = "/repos/acme/widget";
   const prPath = `${repoPath}/pulls/7`;
@@ -57,11 +74,7 @@ test("fetches another page of discussion and a cross-repository issue with the s
     }
     return Response.json([]);
   };
-  const references = load("../src/lib/pr-references.ts");
-  const { fetchFullGitHubPr } = load("../src/lib/github-pr.ts", (name) => {
-    assert.ok(name === "server-only" || name === "./pr-references");
-    return name === "./pr-references" ? references : {};
-  }, fetchFixture);
+  const { fetchFullGitHubPr } = loadInspector(fetchFixture);
 
   const payload = await fetchFullGitHubPr({ owner: "acme", repo: "widget", number: 7, canonicalUrl: prUrl }, null);
   assert.deepEqual(payload.comments.map((comment) => comment.body), ["Page 1", "Page 2"]);
@@ -69,4 +82,106 @@ test("fetches another page of discussion and a cross-repository issue with the s
   assert.ok(calls.includes(`${issuePath}/comments`));
   assert.equal(payload.filesTruncated, true);
   assert.match(payload.warnings.join(" "), /Changed files could not be fully loaded/);
+  assert.equal(payload.scorePreview.score.reason, "not_merged");
+});
+
+test("the inspector scores an independently merged PR, withholds unverified bonuses and explains partial evidence", async () => {
+  const repoPath = "/repos/acme/widget";
+  const prPath = `${repoPath}/pulls/7`;
+  const prUrl = "https://github.com/acme/widget/pull/7";
+  const mergedAt = "2020-12-01T10:00:00Z";
+  const headSha = "b".repeat(40);
+  const prId = 3_456_789_123;
+  let license = "MIT";
+  let hasAdmin = false;
+  let closingPrId = prId;
+  let truncateFiles = false;
+  const fetchFixture = async (url, init) => {
+    const { pathname } = new URL(url);
+    if (pathname === prPath) {
+      return Response.json({
+        id: prId, number: 7, title: "Update widget",
+        body: "Closes #42", html_url: prUrl,
+        state: "closed", merged: true, merged_at: mergedAt,
+        merged_by: { id: 22, type: "User", login: "maintainer" },
+        user: { id: 11, type: "User", login: "dev" },
+        base: { ref: "main" }, head: { ref: "fix", sha: headSha },
+        created_at: "2020-11-25T10:00:00Z", changed_files: 4,
+      });
+    }
+    if (pathname === repoPath) {
+      return Response.json({
+        name: "widget", full_name: "acme/widget", owner: { id: 99, login: "acme" },
+        private: false, visibility: "public", license: { spdx_id: license },
+        stargazers_count: 100, default_branch: "main", permissions: { admin: hasAdmin },
+      });
+    }
+    if (pathname === `${repoPath}/contributors`) {
+      assert.equal(new URL(url).searchParams.has("anon"), false);
+      return Response.json([{ id: 11 }], { headers: { Link: `<https://api.github.com${repoPath}/contributors?per_page=1&page=5>; rel="last"` } });
+    }
+    if (pathname === `${repoPath}/commits`) {
+      assert.equal(new URL(url).searchParams.get("sha"), "main");
+      assert.equal(new URL(url).searchParams.get("until"), "2020-12-01T10:00:00.000Z");
+      return Response.json(["2020-11-22T10:00:00Z", "2020-11-28T10:00:00Z"].map((date) => ({ commit: { committer: { date } } })));
+    }
+    if (pathname === `${prPath}/files`) {
+      const files = [
+        { filename: "src/widget.ts", additions: 25, deletions: 5, patch: "@@\n+export const widget = 1;" },
+        { filename: "package-lock.json", additions: 500, deletions: 5, patch: "@@\n+{}" },
+        { filename: "src/generated/catalog.ts", additions: 500, deletions: 5, patch: "@@\n+[]" },
+        { filename: "vendor/lib.ts", additions: 500, deletions: 5, patch: "@@\n+[]" },
+      ];
+      return Response.json(truncateFiles ? files.slice(0, 1) : files);
+    }
+    if (pathname === "/graphql") {
+      assert.equal(init.headers.Authorization, "Bearer session-fixture");
+      return Response.json({ data: { repository: { pullRequest: { closingIssuesReferences: { nodes: [{
+        number: 42,
+        fullDatabaseId: "5678901234",
+        repository: { name: "widget", owner: { login: "acme" } },
+        closed: true,
+        stateReason: "COMPLETED",
+        timelineItems: { nodes: [{ createdAt: mergedAt, closer: { fullDatabaseId: String(closingPrId) } }] },
+      }] } } } } });
+    }
+    if (pathname === `${repoPath}/issues/42`) {
+      return Response.json({ number: 42, title: "Fix widget", state: "closed", created_at: mergedAt });
+    }
+    if (pathname.endsWith("/check-runs")) {
+      return Response.json({ total_count: 1, check_runs: [{ id: 1, name: "tests", status: "completed", conclusion: "success" }] });
+    }
+    return Response.json([]);
+  };
+  const { fetchFullGitHubPr } = loadInspector(fetchFixture);
+  const parsed = { owner: "acme", repo: "widget", number: 7, canonicalUrl: prUrl };
+  const read = async (token = "session-fixture", viewerId) => (await fetchFullGitHubPr(parsed, token, viewerId)).scorePreview;
+
+  const authenticated = await read();
+  assert.equal(authenticated.score.status, "scored");
+  assert.equal(authenticated.score.totalTenths, 66);
+  assert.deepEqual(authenticated.score.breakdown.scope, { tenths: 4, effectiveLines: 25 });
+  assert.deepEqual(authenticated.score.breakdown.issue, { tenths: 15, issueId: 5678901234 });
+  assert.equal(authenticated.score.breakdown.tests.tenths, 0);
+  assert.equal(authenticated.score.breakdown.approval.tenths, 0);
+
+  const guest = await read(null);
+  assert.equal(guest.issueEvidenceUnavailable, true);
+  assert.equal(guest.score.totalTenths, 51);
+
+  closingPrId++;
+  assert.equal((await read()).score.breakdown.issue.tenths, 0);
+
+  truncateFiles = true;
+  assert.equal((await read()).scopeIncomplete, true);
+
+  hasAdmin = true;
+  assert.equal((await read("session-fixture", 99)).score.status, "scored");
+  assert.equal((await read("session-fixture", 11)).score.reason, "contributor_controls_repository");
+
+  license = "NOASSERTION";
+  const mixedLicense = (await read(null)).score;
+  assert.equal(mixedLicense.status, "rejected");
+  assert.equal(mixedLicense.totalTenths, 0);
+  assert.equal(mixedLicense.reason, "open_source_license_not_verified");
 });

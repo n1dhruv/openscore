@@ -9,7 +9,7 @@ import { parseGitHubPrUrl } from "@/lib/pr-url";
 import { WorkspaceSidebarTrigger } from "../workspace-shell";
 import styles from "../workspace.module.css";
 
-const EXAMPLE_PR_URL = "https://github.com/n1dhruv/oss_competitor/pull/1";
+const EXAMPLE_PR_URL = "https://github.com/prettier/prettier/pull/20716";
 
 export function WorkspaceComposer() {
   const router = useRouter();
@@ -84,7 +84,7 @@ export function WorkspaceComposer() {
 
       <main className={styles.composerMain} id="workspace-content" tabIndex={-1}>
         <div className={styles.composerCenter}>
-          <h1 className={styles.composerTitle}>Ready when you are.</h1>
+          <h1 className={styles.composerTitle}>Score a pull request</h1>
 
           <form className={styles.promptPill} onSubmit={handleSubmit} noValidate>
             <button
@@ -125,8 +125,8 @@ export function WorkspaceComposer() {
               type="submit"
               className={styles.promptSubmitBtn}
               disabled={loading}
-              aria-label={loading ? "Fetching pull request" : "Fetch pull request"}
-              title={loading ? "Fetching from GitHub…" : "Fetch pull request"}
+              aria-label={loading ? "Checking pull request score" : "Check pull request score"}
+              title={loading ? "Checking pull request score…" : "Check pull request score"}
             >
               <ArrowUpIcon />
             </button>
@@ -134,7 +134,7 @@ export function WorkspaceComposer() {
 
           {loading && (
             <p className={styles.promptLoadingStatus} role="status" aria-live="polite">
-              Fetching PR details, linked issues, conversation timeline, commits, checks, and files from GitHub…
+              Checking the pull request and its scoring evidence on GitHub…
             </p>
           )}
 
@@ -155,7 +155,7 @@ export function WorkspaceComposer() {
               }}
             >
               <PullRequestIcon className={styles.starterIconPrimary} />
-              <span>Fetch this repository&apos;s PR #1: n1dhruv/oss_competitor/pull/1</span>
+              <span>Score an example PR from Prettier</span>
             </button>
 
             <div className={styles.starterNoteRow}>

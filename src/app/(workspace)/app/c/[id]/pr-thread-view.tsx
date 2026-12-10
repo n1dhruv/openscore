@@ -26,6 +26,7 @@ import type {
   PrReviewItem,
 } from "@/lib/pr-types";
 import { WorkspaceSidebarTrigger } from "../../../workspace-shell";
+import { PrScorePreviewCard } from "./pr-score-preview";
 import styles from "./pr-thread.module.css";
 
 type InspectorTab = "conversation" | "issues" | "commits" | "checks" | "files" | "repo";
@@ -528,6 +529,8 @@ export function PrThreadView() {
             Fetched via {payload.authenticatedFetch ? "authenticated GitHub API" : "public GitHub REST API"} · Saved in this browser.
           </p>
         </section>
+
+        <PrScorePreviewCard preview={payload.scorePreview} authenticated={payload.authenticatedFetch} />
 
         <section className={styles.linkedIssuesBox} aria-label="Linked issues">
           <div className={styles.linkedIssuesHeader}>
