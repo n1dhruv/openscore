@@ -15,121 +15,18 @@ import {
   ShowcaseCardsIcon,
   StarIcon,
 } from "@/components/icons";
-import ContributionSkyline, { type ContributionDay } from "@/components/ui/contribution-skyline";
+import { type ContributionDay } from "@/components/ui/contribution-skyline";
 import type { GitHubContributions, GitHubRepository, GitHubUser } from "@/lib/auth/github";
-import type { ProfileActivitySummary, WeeklyBucket } from "@/lib/auth/profile-stats";
+import type { ProfileActivitySummary } from "@/lib/auth/profile-stats";
 import { WorkspaceSidebarTrigger } from "../workspace-shell";
+import { ProfileActivitySection } from "./activity-section";
 import styles from "./profile.module.css";
-
-type ActivityMode = "daily" | "weekly" | "3d";
 
 const joinedFormatter = new Intl.DateTimeFormat("en-US", {
   month: "long",
   year: "numeric",
   timeZone: "UTC",
 });
-
-const weekDateFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-});
-
-const monthFormatter = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  timeZone: "UTC",
-});
-
-function formatWeekDate(date: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(date);
-  if (!match) return date;
-  return weekDateFormatter.format(Date.UTC(+match[1], +match[2] - 1, +match[3]));
-}
-
-function WeeklyActivityBars({ weekly }: { weekly: WeeklyBucket[] }) {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const maxCount = useMemo(
-    () => weekly.reduce((max, bucket) => Math.max(max, bucket.count), 0),
-    [weekly],
-  );
-
-  const monthLabels = useMemo(() => {
-    const labels: string[] = [];
-    let prevMonth = "";
-    for (const bucket of weekly) {
-      const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(bucket.firstDay);
-      if (!match) continue;
-      const month = monthFormatter.format(Date.UTC(+match[1], +match[2] - 1, +match[3]));
-      if (month !== prevMonth) {
-        labels.push(month);
-        prevMonth = month;
-      }
-    }
-    return labels.slice(-12);
-  }, [weekly]);
-
-  const activeBucket = activeIndex !== null ? weekly[activeIndex] : null;
-
-  return (
-    <div className={styles.weeklyPanel}>
-      <div className={styles.weeklyReadout} aria-live="polite">
-        {activeBucket ? (
-          <span>
-            <strong>
-              {activeBucket.count.toLocaleString("en-US")}{" "}
-              {activeBucket.count === 1 ? "contribution" : "contributions"}
-            </strong>{" "}
-            during {formatWeekDate(activeBucket.firstDay)} – {formatWeekDate(activeBucket.lastDay)}
-          </span>
-        ) : (
-          <span>Hover or select a week to inspect weekly totals</span>
-        )}
-        <span>Peak week: {maxCount.toLocaleString("en-US")}</span>
-      </div>
-
-      <div className={styles.weeklyBars} role="group" aria-label="Weekly contribution bars">
-        {weekly.map((bucket, index) => {
-          const ratio = maxCount > 0 ? bucket.count / maxCount : 0;
-          const heightPct = bucket.count > 0 ? Math.max(12, Math.round(ratio * 100)) : 4;
-          const background =
-            bucket.count <= 0
-              ? "#222222"
-              : ratio >= 0.75
-                ? "#39d353"
-                : ratio >= 0.45
-                  ? "#26a641"
-                  : ratio >= 0.2
-                    ? "#006d32"
-                    : "#0e4429";
-
-          return (
-            <button
-              key={bucket.firstDay}
-              type="button"
-              className={styles.weeklyBarBtn}
-              data-active={activeIndex === index}
-              onMouseEnter={() => setActiveIndex(index)}
-              onFocus={() => setActiveIndex(index)}
-              onClick={() => setActiveIndex((current) => (current === index ? null : index))}
-              aria-label={`${bucket.count} contributions week of ${formatWeekDate(bucket.firstDay)}`}
-            >
-              <span
-                className={styles.weeklyBarFill}
-                style={{ height: `${heightPct}%`, background }}
-              />
-            </button>
-          );
-        })}
-      </div>
-
-      <div className={styles.weeklyMonths} aria-hidden="true">
-        {monthLabels.map((label, idx) => (
-          <span key={`${label}-${idx}`}>{label}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 export function ProfileView({
   user,
@@ -145,7 +42,6 @@ export function ProfileView({
   repositories: GitHubRepository[] | null;
 }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [activityMode, setActivityMode] = useState<ActivityMode>("daily");
   const [copied, setCopied] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const privacyRef = useRef<HTMLDivElement>(null);
@@ -235,15 +131,6 @@ export function ProfileView({
       label: activitySummary ? "Current streak" : "Following",
     },
   ];
-
-  const breakdownMetrics = contributions
-    ? [
-        ["Commits", contributions.totalCommitContributions],
-        ["Pull requests", contributions.totalPullRequestContributions],
-        ["Issues", contributions.totalIssueContributions],
-        ["Reviews", contributions.totalPullRequestReviewContributions],
-      ] as const
-    : null;
 
   return (
     <div className={styles.profileShell}>
@@ -375,90 +262,13 @@ export function ProfileView({
           </dl>
         </section>
 
-        <section className={styles.section} aria-labelledby="activity-heading">
-          <div className={styles.sectionHeader}>
-            <div className={styles.sectionHeadingGroup}>
-              <h2 className={styles.sectionTitle} id="activity-heading">
-                Contribution activity
-              </h2>
-              {activitySummary && (
-                <span className={styles.sectionMeta}>
-                  {activitySummary.total.toLocaleString("en-US")}{" "}
-                  {activitySummary.total === 1 ? "contribution" : "contributions"} in the past year
-                </span>
-              )}
-            </div>
-
-            {contributions && (
-              <div className={styles.activityTabs} role="group" aria-label="Activity view">
-                {(
-                  [
-                    ["daily", "Daily"],
-                    ["weekly", "Weekly"],
-                    ["3d", "3D Skyline"],
-                  ] as const
-                ).map(([mode, label]) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    className={styles.activityTab}
-                    aria-pressed={activityMode === mode}
-                    onClick={() => setActivityMode(mode)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {contributions && activitySummary ? (
-            <div className={styles.activityBody}>
-              {activityMode === "weekly" ? (
-                <WeeklyActivityBars weekly={activitySummary.weekly} />
-              ) : (
-                <ContributionSkyline
-                  data={calendarDays}
-                  endDate={lastDate}
-                  view={activityMode === "3d" ? "3d" : "2d"}
-                  defaultView="2d"
-                  palette="github"
-                  embedded
-                  borderless
-                  cellShape="dot"
-                  monthPosition="bottom"
-                  showWeekdays={false}
-                  showToggle={false}
-                  showStats={false}
-                  title={null}
-                />
-              )}
-
-              {breakdownMetrics && (
-                <dl className={styles.activitySummaryRow} aria-label="Contribution breakdown">
-                  {breakdownMetrics.map(([label, count]) => (
-                    <div key={label}>
-                      <dt>{label}</dt>
-                      <dd>{count.toLocaleString("en-US")}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
-          ) : (
-            <div className={styles.activityNotice} role="alert">
-              <span>GitHub contribution data is temporarily unavailable.</span>
-              <a
-                className={styles.sectionLink}
-                href={`${githubUrl}#year-list-container`}
-                rel="noreferrer"
-              >
-                <span>View contributions on GitHub</span>
-                <ExternalLinkIcon />
-              </a>
-            </div>
-          )}
-        </section>
+        <ProfileActivitySection
+          githubUrl={githubUrl}
+          contributions={contributions}
+          activitySummary={activitySummary}
+          calendarDays={calendarDays}
+          lastDate={lastDate}
+        />
 
         <section className={styles.section} aria-labelledby="showcase-heading">
           <div className={styles.sectionHeader}>

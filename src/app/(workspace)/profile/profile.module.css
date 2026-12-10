@@ -570,6 +570,7 @@
 
 /* Activity Section (Daily / Weekly / 3D Skyline) */
 .activityTabs {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 1rem;
@@ -584,11 +585,17 @@
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 500;
-  transition: color 150ms var(--ease-out);
+  transition:
+    color 150ms var(--ease-out),
+    transform 120ms var(--ease-out);
 }
 
 .activityTab:hover {
   color: var(--ink-soft);
+}
+
+.activityTab:active {
+  transform: scale(0.97);
 }
 
 .activityTab[aria-pressed="true"] {
@@ -605,8 +612,76 @@
   background: var(--green);
 }
 
+.activityTabs[data-has-indicator="true"] .activityTab[aria-pressed="true"]::after {
+  opacity: 0;
+}
+
+.activityTabIndicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: var(--green);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.activityTabIndicator[data-ready="true"] {
+  opacity: 1;
+  transition:
+    transform 240ms var(--ease-out),
+    width 240ms var(--ease-out);
+}
+
 .activityBody {
   position: relative;
+}
+
+.activityViewport {
+  position: relative;
+  overflow: visible;
+}
+
+.activityViewport[data-clip="true"] {
+  overflow: hidden;
+}
+
+.activityLayer {
+  position: relative;
+}
+
+.activityViewport[data-transitioning="true"] .activityLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+  transition:
+    opacity 280ms var(--ease-out),
+    transform 320ms var(--ease-out),
+    filter 280ms var(--ease-out);
+}
+
+.activityViewport[data-transitioning="true"] .activityLayer[data-phase="entering"] {
+  opacity: 0;
+  transform: scale(0.985);
+  filter: blur(2px);
+  pointer-events: none;
+  transition: none;
+}
+
+.activityViewport[data-transitioning="true"] .activityLayer[data-phase="exiting"] {
+  opacity: 0;
+  transform: scale(0.985);
+  filter: blur(2px);
+  pointer-events: none;
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    filter 220ms var(--ease-out);
 }
 
 .weeklyPanel {
@@ -656,14 +731,65 @@
   width: 100%;
   min-height: 3px;
   border-radius: 999px;
+  transform-origin: bottom;
   transition:
     filter 140ms var(--ease-out),
     transform 140ms var(--ease-out);
 }
 
-.weeklyBarBtn:hover .weeklyBarFill,
-.weeklyBarBtn:focus-visible .weeklyBarFill,
-.weeklyBarBtn[data-active="true"] .weeklyBarFill {
+.weeklyPanel[data-phase="entering"] .weeklyBarFill {
+  opacity: 0;
+  transform: scaleY(0.06);
+  transition: none;
+}
+
+.weeklyPanel[data-phase="entering-active"] .weeklyBarFill {
+  opacity: 1;
+  transform: scaleY(1);
+  transition:
+    transform 360ms var(--ease-enter),
+    opacity 240ms var(--ease-out),
+    filter 140ms var(--ease-out);
+  transition-delay: var(--bar-delay, 0ms), var(--bar-delay, 0ms), 0ms;
+}
+
+.weeklyPanel[data-phase="exiting"] .weeklyBarFill {
+  opacity: 0;
+  transform: scaleY(0.06);
+  transition:
+    transform 200ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+  transition-delay: 0ms;
+}
+
+.weeklyPanel[data-phase="entering"] .weeklyReadout,
+.weeklyPanel[data-phase="entering"] .weeklyMonths {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: none;
+}
+
+.weeklyPanel[data-phase="entering-active"] .weeklyReadout,
+.weeklyPanel[data-phase="entering-active"] .weeklyMonths {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 240ms var(--ease-out) 40ms,
+    transform 280ms var(--ease-out) 40ms;
+}
+
+.weeklyPanel[data-phase="exiting"] .weeklyReadout,
+.weeklyPanel[data-phase="exiting"] .weeklyMonths {
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.weeklyPanel:not([data-phase="exiting"]):not([data-phase="entering"]) .weeklyBarBtn:hover .weeklyBarFill,
+.weeklyPanel:not([data-phase="exiting"]):not([data-phase="entering"]) .weeklyBarBtn:focus-visible .weeklyBarFill,
+.weeklyPanel:not([data-phase="exiting"]):not([data-phase="entering"]) .weeklyBarBtn[data-active="true"] .weeklyBarFill {
   filter: brightness(1.25);
   transform: scaleY(1.04);
   transform-origin: bottom;
@@ -1012,5 +1138,14 @@
   .skeletonBlock {
     animation: none;
     opacity: 0.72;
+  }
+
+  .activityTabIndicator,
+  .activityViewport,
+  .activityLayer,
+  .weeklyBarFill,
+  .weeklyReadout,
+  .weeklyMonths {
+    transition: none;
   }
 }
