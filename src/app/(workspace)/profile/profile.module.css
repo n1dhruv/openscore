@@ -570,6 +570,7 @@
 
 /* Activity Section (Daily / Weekly / 3D Skyline) */
 .activityTabs {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 1rem;
@@ -584,11 +585,17 @@
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 500;
-  transition: color 150ms var(--ease-out);
+  transition:
+    color 150ms var(--ease-out),
+    transform 120ms var(--ease-out);
 }
 
 .activityTab:hover {
   color: var(--ink-soft);
+}
+
+.activityTab:active {
+  transform: scale(0.97);
 }
 
 .activityTab[aria-pressed="true"] {
@@ -605,8 +612,76 @@
   background: var(--green);
 }
 
+.activityTabs[data-has-indicator="true"] .activityTab[aria-pressed="true"]::after {
+  opacity: 0;
+}
+
+.activityTabIndicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: var(--green);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.activityTabIndicator[data-ready="true"] {
+  opacity: 1;
+  transition:
+    transform 240ms var(--ease-out),
+    width 240ms var(--ease-out);
+}
+
 .activityBody {
   position: relative;
+}
+
+.activityViewport {
+  position: relative;
+  overflow: visible;
+}
+
+.activityViewport[data-clip="true"] {
+  overflow: hidden;
+}
+
+.activityLayer {
+  position: relative;
+}
+
+.activityViewport[data-transitioning="true"] .activityLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+  transition:
+    opacity 280ms var(--ease-out),
+    transform 320ms var(--ease-out),
+    filter 280ms var(--ease-out);
+}
+
+.activityViewport[data-transitioning="true"] .activityLayer[data-phase="entering"] {
+  opacity: 0;
+  transform: scale(0.985);
+  filter: blur(2px);
+  pointer-events: none;
+  transition: none;
+}
+
+.activityViewport[data-transitioning="true"] .activityLayer[data-phase="exiting"] {
+  opacity: 0;
+  transform: scale(0.985);
+  filter: blur(2px);
+  pointer-events: none;
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    filter 220ms var(--ease-out);
 }
 
 .weeklyPanel {
@@ -656,14 +731,65 @@
   width: 100%;
   min-height: 3px;
   border-radius: 999px;
+  transform-origin: bottom;
   transition:
     filter 140ms var(--ease-out),
     transform 140ms var(--ease-out);
 }
 
-.weeklyBarBtn:hover .weeklyBarFill,
-.weeklyBarBtn:focus-visible .weeklyBarFill,
-.weeklyBarBtn[data-active="true"] .weeklyBarFill {
+.weeklyPanel[data-phase="entering"] .weeklyBarFill {
+  opacity: 0;
+  transform: scaleY(0.06);
+  transition: none;
+}
+
+.weeklyPanel[data-phase="entering-active"] .weeklyBarFill {
+  opacity: 1;
+  transform: scaleY(1);
+  transition:
+    transform 360ms var(--ease-enter),
+    opacity 240ms var(--ease-out),
+    filter 140ms var(--ease-out);
+  transition-delay: var(--bar-delay, 0ms), var(--bar-delay, 0ms), 0ms;
+}
+
+.weeklyPanel[data-phase="exiting"] .weeklyBarFill {
+  opacity: 0;
+  transform: scaleY(0.06);
+  transition:
+    transform 200ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+  transition-delay: 0ms;
+}
+
+.weeklyPanel[data-phase="entering"] .weeklyReadout,
+.weeklyPanel[data-phase="entering"] .weeklyMonths {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: none;
+}
+
+.weeklyPanel[data-phase="entering-active"] .weeklyReadout,
+.weeklyPanel[data-phase="entering-active"] .weeklyMonths {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 240ms var(--ease-out) 40ms,
+    transform 280ms var(--ease-out) 40ms;
+}
+
+.weeklyPanel[data-phase="exiting"] .weeklyReadout,
+.weeklyPanel[data-phase="exiting"] .weeklyMonths {
+  opacity: 0;
+  transform: translateY(4px);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.weeklyPanel:not([data-phase="exiting"]):not([data-phase="entering"]) .weeklyBarBtn:hover .weeklyBarFill,
+.weeklyPanel:not([data-phase="exiting"]):not([data-phase="entering"]) .weeklyBarBtn:focus-visible .weeklyBarFill,
+.weeklyPanel:not([data-phase="exiting"]):not([data-phase="entering"]) .weeklyBarBtn[data-active="true"] .weeklyBarFill {
   filter: brightness(1.25);
   transform: scaleY(1.04);
   transform-origin: bottom;
@@ -749,7 +875,7 @@
   color: var(--ink-soft);
 }
 
-/* Skeleton State matching ChatGPT-inspired Layout */
+/* Skeleton State matching loaded Workspace Profile Layout */
 .skeleton {
   display: flex;
   flex-direction: column;
@@ -763,47 +889,194 @@
   animation: profile-pulse 1.8s ease-in-out infinite;
 }
 
-.skeletonAvatar {
-  width: 6rem;
-  height: 6rem;
+.skeletonSearchPill {
+  width: min(15.5rem, 100%);
+  height: 2.25rem;
   border-radius: 9999px;
-  margin-inline: auto;
+}
+
+.skeletonTopAction {
+  width: var(--skeleton-width, 4.75rem);
+  height: 2.25rem;
+  border-radius: 8px;
+}
+
+.skeletonAvatarFrame {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.skeletonAvatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
 }
 
 .skeletonName {
-  width: 11rem;
-  height: 1.65rem;
+  width: 11.5rem;
+  height: 1.875rem;
   margin: 1rem auto 0;
+  border-radius: 8px;
+}
+
+.skeletonHandleRow {
+  min-height: 1.75rem;
+  align-items: center;
 }
 
 .skeletonHandle {
-  width: 7.5rem;
-  height: 0.95rem;
-  margin: 0.45rem auto 0;
+  width: 6.5rem;
+  height: 1.125rem;
 }
 
-.skeletonStatPill {
-  height: 4.1rem;
-  width: 100%;
-  max-width: 42.5rem;
-  margin: 1.65rem auto 0;
-  border-radius: 16px;
+.skeletonRoleBadge {
+  width: 5.25rem;
+  height: 1.45rem;
+  border-radius: 9999px;
 }
 
-.skeletonSectionHeader {
-  width: 6rem;
+.skeletonMetaRow {
+  min-height: 1.25rem;
+  align-items: center;
+}
+
+.skeletonMetaItem {
   height: 1rem;
-  margin: 2.35rem 0 0.75rem;
 }
 
-.skeletonShowcase {
-  height: 12rem;
-  border-radius: 16px;
+.skeletonStatValue {
+  width: 2.75rem;
+  height: 1.17rem;
+}
+
+.skeletonStatLabel {
+  height: 0.94rem;
+}
+
+.skeletonSectionTitle {
+  width: 9.75rem;
+  height: 1.35rem;
+}
+
+.skeletonSectionMeta {
+  width: 10.5rem;
+  height: 1.05rem;
+}
+
+.skeletonTabSlot {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+}
+
+.skeletonTab {
+  height: 1.1rem;
+}
+
+.skeletonActivityChart {
+  display: flex;
+  flex-direction: column;
 }
 
 .skeletonActivityGrid {
-  height: 8.5rem;
-  border-radius: 12px;
+  height: clamp(4.35rem, 13vw, 7.1rem);
+  border-radius: 10px;
+}
+
+.skeletonActivityFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  min-height: 1.79rem;
+  padding-top: 0.625rem;
+}
+
+.skeletonActivityHint {
+  width: min(14.5rem, 65%);
+  height: 0.85rem;
+}
+
+.skeletonLegend {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.skeletonLegendSwatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+.skeletonMetricLabel {
+  height: 1.125rem;
+}
+
+.skeletonMetricValue {
+  width: 2.5rem;
+  height: 1.4rem;
+}
+
+.skeletonSectionLinkSlot {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+}
+
+.skeletonSectionLink {
+  width: 7.25rem;
+  height: 1.05rem;
+}
+
+.skeletonRepoCard:hover {
+  border-color: #222222;
+  background: #161616;
+}
+
+.skeletonRepoName {
+  width: 56%;
+  height: 1.25rem;
+}
+
+.skeletonRepoIcon {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.skeletonRepoDesc {
+  width: 92%;
+  height: 0.9rem;
+  margin-top: 0.55rem;
+}
+
+.skeletonRepoDescShort {
+  width: 68%;
+  height: 0.9rem;
+  margin-top: 0.35rem;
+}
+
+.skeletonRepoMetaLang {
+  width: 4.5rem;
+  height: 0.9rem;
+}
+
+.skeletonRepoMetaStars {
+  width: 2.4rem;
+  height: 0.9rem;
+}
+
+.skeletonShowcasePrompt {
+  width: min(22.5rem, 100%);
+  height: 1.15rem;
+}
+
+.skeletonShowcaseBtn {
+  width: 7.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
 }
 
 @keyframes profile-pulse {
@@ -851,7 +1124,12 @@
     padding: 0.4rem 0.45rem;
   }
 
-  .searchPill {
+  .skeletonTopAction {
+    width: 2.25rem;
+  }
+
+  .searchPill,
+  .skeletonSearchPill {
     width: 100%;
   }
 }
@@ -860,5 +1138,14 @@
   .skeletonBlock {
     animation: none;
     opacity: 0.72;
+  }
+
+  .activityTabIndicator,
+  .activityViewport,
+  .activityLayer,
+  .weeklyBarFill,
+  .weeklyReadout,
+  .weeklyMonths {
+    transition: none;
   }
 }

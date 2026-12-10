@@ -536,6 +536,7 @@ export default function ContributionSkyline({
     legendLevel,
     onCellClick,
     target: view === "3d" ? 1 : 0,
+    defaultTarget: defaultView === "3d" ? 1 : 0,
     setActive,
     setWidth,
     setTheme,
@@ -555,13 +556,14 @@ export default function ContributionSkyline({
       legendLevel,
       onCellClick,
       target: view === "3d" ? 1 : 0,
+      defaultTarget: defaultView === "3d" ? 1 : 0,
       setActive,
       setWidth,
       setTheme,
       setAnnounce,
       describe,
     }
-  }, [model, duration, heightScale, orbit, palette, cellShape, monthPosition, showWeekdays, legendLevel, onCellClick, view, describe])
+  }, [model, duration, heightScale, orbit, palette, cellShape, monthPosition, showWeekdays, legendLevel, onCellClick, view, defaultView, describe])
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -728,6 +730,8 @@ export default function ContributionSkyline({
       const natural = ((b3.maxy - b3.miny) / (b3.maxx - b3.minx)) * (W - 40) + 40
       H3 = Math.max(Math.min(natural, W * 0.72, 620), Math.min(natural, 240))
       Hmax = Math.ceil(Math.max(H2, H3))
+      stage.dataset.h2 = H2.toFixed(1)
+      stage.dataset.h3 = H3.toFixed(1)
       canvas.width = Math.round(W * dpr)
       canvas.height = Math.round(Hmax * dpr)
       canvas.style.width = W + "px"
@@ -1118,25 +1122,27 @@ export default function ContributionSkyline({
     relayout()
 
     // The 3D view rises out of the flat one the first time it is seen.
+    let io: IntersectionObserver | null = null
     const enter = () => {
       if (entered) return
       entered = true
+      io?.disconnect()
       if (reduced) t = cfg.current.target
       setTarget()
     }
-    let io: IntersectionObserver | null = null
-    if ("IntersectionObserver" in window) {
+    if (cfg.current.target !== cfg.current.defaultTarget || !("IntersectionObserver" in window)) {
+      enter()
+    } else {
       io = new IntersectionObserver(
         (entries) => {
           if (entries.some((en) => en.isIntersecting)) {
             enter()
-            io?.disconnect()
           }
         },
         { threshold: 0.25 },
       )
       io.observe(stage)
-    } else enter()
+    }
 
     const ro = new ResizeObserver(() => {
       if (Math.round(stage.clientWidth) !== W) relayout()
@@ -1163,6 +1169,9 @@ export default function ContributionSkyline({
 
     engine.current = {
       kick: () => {
+        if (!entered && cfg.current.target !== cfg.current.defaultTarget) {
+          enter()
+        }
         setTarget()
         kick()
       },
@@ -1315,6 +1324,7 @@ export default function ContributionSkyline({
         <div className={borderless && embedded ? "relative" : "relative px-3 pt-3 sm:px-4 sm:pt-4"}>
           <div
             ref={stageRef}
+            data-skyline-stage=""
             className="relative w-full overflow-hidden rounded-md outline-offset-4 has-[:focus-visible]:outline-2"
             style={{ height: 134, outlineColor: "var(--green, #39d353)" }}
           >
