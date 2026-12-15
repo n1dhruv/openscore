@@ -1,5 +1,12 @@
 import type { PrScoreEstimateV1, PrScoreV1 } from "./scoring-engine";
 
+export type UncreditedPrScore = Exclude<PrScoreV1, { status: "scored" }>;
+
+export type PrLeagueCredit =
+  | { status: "sign_in_required" | "not_author" | "unavailable" }
+  | { status: "credited"; score: Extract<PrScoreV1, { status: "scored" }> }
+  | { status: "pending" | "rejected"; reason: UncreditedPrScore["reason"] };
+
 export type PrScorePreview = {
   score: PrScoreV1;
   licenseEstimate?: PrScoreEstimateV1;
@@ -175,6 +182,7 @@ export type FetchedPrPayload = {
   fetchedAt: string;
   authenticatedFetch: boolean;
   scorePreview?: PrScorePreview;
+  leagueCredit?: PrLeagueCredit;
   canonicalUrl: string;
   pr: {
     id: number;

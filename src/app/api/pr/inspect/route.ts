@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { appOrigin } from "@/lib/auth/config";
 import { getSession, sessionGitHubToken } from "@/lib/auth/session";
-import { fetchFullGitHubPr, GitHubPrFetchError } from "@/lib/github-pr";
+import { inspectGitHubPr, GitHubPrFetchError } from "@/lib/github-pr";
+import { recordLeagueSubmission } from "@/lib/league";
 import { parseGitHubPrUrl } from "@/lib/pr-url";
 
 export async function POST(request: Request) {
@@ -28,18 +29,19 @@ export async function POST(request: Request) {
     );
   }
 
+  const session = await getSession().catch(() => undefined);
   let token: string | null = null;
-  const session = await getSession().catch(() => null);
-  if (session) {
-    try {
-      token = sessionGitHubToken(session);
-    } catch {
-      token = null;
-    }
+  try {
+    if (session) token = sessionGitHubToken(session);
+  } catch {
+    // Public PR inspection is still available with an expired session.
   }
 
   try {
-    const payload = await fetchFullGitHubPr(parsed, token, token && session ? Number(session.github_user_id) : undefined);
+    const { payload, evidence } = await inspectGitHubPr(parsed, token, token && session ? Number(session.github_user_id) : undefined);
+    payload.leagueCredit = token && session
+      ? await recordLeagueSubmission(session, payload, evidence).catch(() => ({ status: "unavailable" as const }))
+      : { status: session === undefined ? "unavailable" : "sign_in_required" };
     return NextResponse.json(payload, {
       status: 200,
       headers: { "Cache-Control": "no-store" },

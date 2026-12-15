@@ -36,4 +36,10 @@ The PR inspector runs the v1 calculator for the PR author when a user submits or
 
 For a qualifying PR, the preview assumes the author lacked admin control at merge unless the available evidence shows control. It uses GitHub's visible default-branch history and common lockfile, generated, and vendor conventions to estimate repository context and change scope. Partial lookups use the available data and are identified in the breakdown. The issue bonus requires a signed-in GitHub lookup and a `ClosedEvent` that names the PR as the closer. The preview omits regression and approval points because the inspector collects neither trusted before-and-after test results nor historical reviewer permissions.
 
-The preview is saved with the browser's PR snapshot. Competition credit requires a verifier that can produce the full evidence above and a submission store with a unique PR ID constraint.
+The preview stays with the browser's PR snapshot.
+
+## League credit
+
+Submitting or refreshing a PR also evaluates it for league credit when the signed-in GitHub account ID matches the PR author's ID. Neon stores each public submission by GitHub's numeric PR ID, along with its normalized evidence and versioned scoring result. A retry can promote a pending submission to scored. Once credited, the original evidence and award are retained. Standings sum only credited scores, and equal totals share a rank.
+
+The live verifier uses PR authorship, GitHub's author association, repository ownership, and the author's effective admin access at the time of verification. The public GitHub endpoints used here do not provide a historical record of admin access at merge time. File classification uses the inspector's path and patch conventions. Missing required data, including truncated activity or file lists, keeps a PR pending. Regression and approval points require evidence the current inspector does not collect.

@@ -1,5 +1,5 @@
 import "server-only";
-import { previewGitHubPrScore } from "./github-pr-score";
+import { collectGitHubPrScore } from "./github-pr-score";
 import { extractReferencedIssues, normalizeActor } from "./pr-references";
 import type { PrScoringEvidenceV1 } from "./scoring-engine";
 import type {
@@ -396,11 +396,11 @@ async function fetchLinkedIssue(
   }
 }
 
-export async function fetchFullGitHubPr(
+export async function inspectGitHubPr(
   parsed: ParsedGitHubPr,
   token: string | null,
   viewerId?: number,
-): Promise<FetchedPrPayload> {
+): Promise<{ payload: FetchedPrPayload; evidence: PrScoringEvidenceV1 | null }> {
   const { owner, repo, number } = parsed;
   const repoBase = `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
   const prBase = `${repoBase}/pulls/${number}`;
@@ -418,7 +418,6 @@ export async function fetchFullGitHubPr(
     commitsResult,
     filesResult,
     timelineResult,
-    graphqlIssuesResult,
   ] = await Promise.allSettled([
     githubRestJson<{
       id: number;
@@ -544,7 +543,6 @@ export async function fetchFullGitHubPr(
         requested_reviewer?: RawActor | null;
       }
     >(`${issueBase}/timeline?per_page=100`, token, warnings, "Timeline events"),
-    token ? fetchClosingIssueRefsGraphQL(owner, repo, number, token) : Promise.resolve(null),
   ]);
 
   if (prResult.status === "rejected") throw prResult.reason;
@@ -554,6 +552,9 @@ export async function fetchFullGitHubPr(
   const rawRepo = repoResult.value;
   const canonicalOwner = rawRepo.owner?.login || owner;
   const canonicalRepo = rawRepo.name || repo;
+  const closingIssuesPromise = token
+    ? fetchClosingIssueRefsGraphQL(canonicalOwner, canonicalRepo, rawPr.number, token)
+    : Promise.resolve(null);
   const headSha = rawPr.head?.sha ?? null;
   if (languagesResult.status === "rejected") warnings.push("Repository languages could not be loaded from GitHub.");
 
@@ -762,7 +763,7 @@ export async function fetchFullGitHubPr(
     }
   };
 
-  const closingIssues = graphqlIssuesResult.status === "fulfilled" ? graphqlIssuesResult.value : null;
+  const closingIssues = await closingIssuesPromise;
   for (const ref of closingIssues ?? []) {
     addIssueCandidate(ref.owner, ref.repo, ref.number, "closing_reference");
   }
@@ -800,13 +801,15 @@ export async function fetchFullGitHubPr(
     : rawRepo.visibility === "internal" ? "internal"
     : rawRepo.private === false ? "public" : null;
   const mergerKind = rawPr.merged_by?.type === "User" ? "user" : rawPr.merged_by?.type === "Bot" ? "bot" : null;
-  const authorHasControl = rawPr.author_association === "OWNER" ||
-    (viewerId !== undefined && viewerId === pr.author.id && rawRepo.permissions?.admin === true);
+  const contributorId = token && viewerId === pr.author.id ? viewerId : undefined;
+  const authorControl = rawPr.author_association === "OWNER" ? true
+    : contributorId !== undefined && typeof rawRepo.permissions?.admin === "boolean"
+      ? rawRepo.permissions.admin : null;
   const [linkedIssueResults, checkRuns, activity] = await Promise.all([
     Promise.all(issueReferences.slice(0, 10).map((ref) => fetchLinkedIssue(ref, token, warnings))),
     fetchCheckRuns(canonicalOwner, canonicalRepo, headSha, token, warnings),
     pr.merged && visibility === "public" && mergerKind === "user" && pr.author.id !== pr.mergedBy?.id &&
-      pr.author.id !== repository.ownerId && !authorHasControl && rawRepo.default_branch && Number.isFinite(mergedAt)
+      pr.author.id !== repository.ownerId && authorControl !== true && rawRepo.default_branch && Number.isFinite(mergedAt)
       ? fetchDefaultBranchActivity(repoBase, rawRepo.default_branch, mergedAt, token)
       : { timestamps: [], complete: false },
   ]);
@@ -911,26 +914,31 @@ export async function fetchFullGitHubPr(
 
   timeline.sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
 
+  const { preview, evidence } = collectGitHubPrScore({
+    pr, repository, files, observedAt: Date.parse(fetchedAt),
+    licenseSpdxId: rawRepo.license === null ? null : rawRepo.license?.spdx_id,
+    visibility, mergerKind, authorControl, activity, contributorId,
+    issues: closingIssues?.flatMap((ref) => ref.evidence ? [ref.evidence] : []) ?? null,
+  });
+
   return {
-    fetchedAt,
-    authenticatedFetch: Boolean(token),
-    scorePreview: previewGitHubPrScore({
-      pr, repository, files, observedAt: Date.parse(fetchedAt),
-      licenseSpdxId: rawRepo.license === null ? null : rawRepo.license?.spdx_id,
-      visibility, mergerKind, authorHasControl, activity,
-      issues: closingIssues?.flatMap((ref) => ref.evidence ? [ref.evidence] : []) ?? null,
-    }),
-    canonicalUrl: pr.url,
-    pr,
-    repository,
-    linkedIssues,
-    commits,
-    files,
-    filesTruncated,
-    comments,
-    reviews,
-    checkRuns,
-    timeline,
-    warnings: warnings.sort(),
+    evidence,
+    payload: {
+      fetchedAt,
+      authenticatedFetch: Boolean(token),
+      scorePreview: preview,
+      canonicalUrl: pr.url,
+      pr,
+      repository,
+      linkedIssues,
+      commits,
+      files,
+      filesTruncated,
+      comments,
+      reviews,
+      checkRuns,
+      timeline,
+      warnings: warnings.sort(),
+    },
   };
 }

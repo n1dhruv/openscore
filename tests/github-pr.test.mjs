@@ -74,9 +74,10 @@ test("fetches another page of discussion and a cross-repository issue with the s
     }
     return Response.json([]);
   };
-  const { fetchFullGitHubPr } = loadInspector(fetchFixture);
+  const { inspectGitHubPr } = loadInspector(fetchFixture);
 
-  const payload = await fetchFullGitHubPr({ owner: "acme", repo: "widget", number: 7, canonicalUrl: prUrl }, null);
+  const { payload, evidence } = await inspectGitHubPr({ owner: "acme", repo: "widget", number: 7, canonicalUrl: prUrl }, null);
+  assert.equal(evidence, null);
   assert.deepEqual(payload.comments.map((comment) => comment.body), ["Page 1", "Page 2"]);
   assert.equal(payload.linkedIssues[0].url, issueUrl);
   assert.ok(calls.includes(`${issuePath}/comments`));
@@ -153,9 +154,17 @@ test("the inspector scores an independently merged PR, withholds unverified bonu
     }
     return Response.json([]);
   };
-  const { fetchFullGitHubPr } = loadInspector(fetchFixture);
+  const { inspectGitHubPr } = loadInspector(fetchFixture);
+  const { scorePullRequest } = load("../src/lib/scoring-engine.ts");
+  const { recordLeagueSubmission } = load("../src/lib/league.ts", (name) => {
+    if (name === "server-only") return {};
+    if (name === "./scoring-engine") return { scorePullRequest };
+    if (name === "./pr-url") return load("../src/lib/pr-url.ts");
+    assert.equal(name, "./database");
+    return { database: () => assert.fail("A different author must not reach the database") };
+  });
   const parsed = { owner: "acme", repo: "widget", number: 7, canonicalUrl: prUrl };
-  const read = async (token = "session-fixture", viewerId) => (await fetchFullGitHubPr(parsed, token, viewerId)).scorePreview;
+  const read = async (token = "session-fixture", viewerId) => (await inspectGitHubPr(parsed, token, viewerId)).payload.scorePreview;
 
   const authenticated = await read();
   assert.equal(authenticated.score.status, "scored");
@@ -164,6 +173,16 @@ test("the inspector scores an independently merged PR, withholds unverified bonu
   assert.deepEqual(authenticated.score.breakdown.issue, { tenths: 15, issueId: 5678901234 });
   assert.equal(authenticated.score.breakdown.tests.tenths, 0);
   assert.equal(authenticated.score.breakdown.approval.tenths, 0);
+
+  const authored = await inspectGitHubPr(parsed, "session-fixture", 11);
+  assert.deepEqual(scorePullRequest(authored.evidence), authenticated.score);
+
+  const otherAccount = await inspectGitHubPr(parsed, "session-fixture", 22);
+  assert.equal(otherAccount.evidence, null);
+  assert.deepEqual(
+    await recordLeagueSubmission({ github_user_id: "22", token_hash: "fixture" }, otherAccount.payload, otherAccount.evidence),
+    { status: "not_author" },
+  );
 
   const guest = await read(null);
   assert.equal(guest.issueEvidenceUnavailable, true);
@@ -174,6 +193,9 @@ test("the inspector scores an independently merged PR, withholds unverified bonu
 
   truncateFiles = true;
   assert.equal((await read()).scopeIncomplete, true);
+  const incomplete = await inspectGitHubPr(parsed, "session-fixture", 11);
+  assert.equal(incomplete.payload.scorePreview.score.status, "scored");
+  assert.equal(scorePullRequest(incomplete.evidence).reason, "incomplete_diff");
 
   hasAdmin = true;
   assert.equal((await read("session-fixture", 99)).score.status, "scored");

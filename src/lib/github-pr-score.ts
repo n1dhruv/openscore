@@ -37,8 +37,9 @@ function classifyFile(file: PrFileItem): ScoreFile["kind"] {
   return file.additions === 0 && file.deletions === 0 ? "binary" : null;
 }
 
-export function previewGitHubPrScore({
-  pr, repository, files, observedAt, licenseSpdxId, visibility, mergerKind, authorHasControl, activity, issues,
+export function collectGitHubPrScore({
+  pr, repository, files, observedAt, licenseSpdxId, visibility, mergerKind, authorControl, activity, issues,
+  contributorId,
 }: {
   pr: FetchedPrPayload["pr"];
   repository: FetchedPrPayload["repository"];
@@ -47,10 +48,11 @@ export function previewGitHubPrScore({
   licenseSpdxId: string | null | undefined;
   visibility: ScoreRepository["visibility"];
   mergerKind: NonNullable<PrScoringEvidenceV1["pr"]["merger"]>["kind"];
-  authorHasControl: boolean;
+  authorControl: boolean | null;
   activity: { timestamps: number[]; complete: boolean };
   issues: PrScoringEvidenceV1["issues"];
-}): PrScorePreview {
+  contributorId?: number;
+}): { preview: PrScorePreview; evidence: PrScoringEvidenceV1 | null } {
   const eligibleFiles: ScoreFile[] = [];
   let scopeIncomplete = files.length !== pr.changedFilesCount;
   const seen = new Set<string>();
@@ -64,9 +66,8 @@ export function previewGitHubPrScore({
     eligibleFiles.push({ path: file.filename, kind, additions: file.additions, deletions: file.deletions });
   }
 
-  // The preview estimates credit for the PR author under the stated assumption of external control.
-  const preview = previewPullRequest({
-    contributorId: pr.author.id ?? 0,
+  const evidence: PrScoringEvidenceV1 = {
+    contributorId: contributorId ?? 0,
     observedAt,
     pr: {
       id: pr.id,
@@ -76,30 +77,48 @@ export function previewGitHubPrScore({
       mergedAt: pr.mergedAt ? Date.parse(pr.mergedAt) : null,
       baseSha: null,
       headSha: pr.headSha,
-      changedFiles: eligibleFiles.length,
+      changedFiles: pr.changedFilesCount ?? null,
     },
     repository: {
       ownerId: repository.ownerId,
       visibility,
-      controlledByContributor: authorHasControl,
+      controlledByContributor: authorControl,
       license: licenseSpdxId === undefined ? null : {
         spdxId: licenseSpdxId,
         osiApproved: licenseSpdxId !== null && osiLicenses.has(licenseSpdxId),
       },
-      stars: repository.stargazersCount ?? 0,
-      contributors: repository.contributorsCount ?? 0,
+      stars: repository.stargazersCount ?? null,
+      contributors: repository.contributorsCount,
+      defaultBranchCommitTimes: activity.complete ? activity.timestamps : null,
+    },
+    files: scopeIncomplete ? null : eligibleFiles,
+    issues,
+    regressionTests: [],
+    reviews: [],
+  };
+  // Previews for any PR can use partial metrics. Only the verified evidence is used for credit.
+  const preview = previewPullRequest({
+    ...evidence,
+    contributorId: pr.author.id ?? 0,
+    pr: { ...evidence.pr, changedFiles: eligibleFiles.length },
+    repository: {
+      ...evidence.repository,
+      controlledByContributor: authorControl ?? false,
+      stars: evidence.repository.stars ?? 0,
+      contributors: evidence.repository.contributors ?? 0,
       defaultBranchCommitTimes: activity.timestamps,
     },
     files: eligibleFiles,
     issues: issues ?? [],
-    regressionTests: [],
-    reviews: [],
   });
 
   return {
-    ...preview,
-    repositoryIncomplete: repository.stargazersCount == null || repository.contributorsCount === null || !activity.complete,
-    scopeIncomplete,
-    issueEvidenceUnavailable: issues === null,
+    preview: {
+      ...preview,
+      repositoryIncomplete: repository.stargazersCount == null || repository.contributorsCount === null || !activity.complete,
+      scopeIncomplete,
+      issueEvidenceUnavailable: issues === null,
+    },
+    evidence: contributorId === undefined ? null : evidence,
   };
 }
