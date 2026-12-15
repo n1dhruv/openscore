@@ -43,15 +43,19 @@ export function ProfileSkeleton() {
 
         <div className={styles.skeleton} aria-hidden="true">
           <section className={styles.hero}>
-            <div className={`${styles.avatarFrame} ${styles.skeletonAvatarFrame}`}>
-              <span className={`${styles.skeletonBlock} ${styles.skeletonAvatar}`} />
-            </div>
+            <div className={styles.heroHeader}>
+              <div className={`${styles.avatarFrame} ${styles.skeletonAvatarFrame}`}>
+                <span className={`${styles.skeletonBlock} ${styles.skeletonAvatar}`} />
+              </div>
 
-            <span className={`${styles.skeletonBlock} ${styles.skeletonName}`} />
+              <div className={styles.identityMeta}>
+                <span className={`${styles.skeletonBlock} ${styles.skeletonName}`} />
 
-            <div className={`${styles.handleRow} ${styles.skeletonHandleRow}`}>
-              <span className={`${styles.skeletonBlock} ${styles.skeletonHandle}`} />
-              <span className={`${styles.skeletonBlock} ${styles.skeletonRoleBadge}`} />
+                <div className={`${styles.handleRow} ${styles.skeletonHandleRow}`}>
+                  <span className={`${styles.skeletonBlock} ${styles.skeletonHandle}`} />
+                  <span className={`${styles.skeletonBlock} ${styles.skeletonRoleBadge}`} />
+                </div>
+              </div>
             </div>
 
             <div className={`${styles.metaRow} ${styles.skeletonMetaRow}`}>

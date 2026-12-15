@@ -377,7 +377,7 @@ const CubeIcon = () => (
   </svg>
 )
 
-const MUTED = "var(--muted, #8a8a8a)"
+const MUTED = "var(--color-muted)"
 
 function Stat({
   label,
@@ -1226,9 +1226,9 @@ export default function ContributionSkyline({
 
   const { stats } = model
   const range = (a: string | null, b: string | null, withYear = false) => {
-    if (!a || !b) return "—"
+    if (!a || !b) return "N/A"
     const f = withYear ? dfy : df
-    return f.format(dayMs(a)) + " — " + f.format(dayMs(b))
+    return f.format(dayMs(a)) + " to " + f.format(dayMs(b))
   }
   const is3d = view === "3d"
   const corners = showStats && width >= 560
@@ -1236,7 +1236,7 @@ export default function ContributionSkyline({
   const stackSize = width > 0 && width < 400 ? 22 : 28
   const statBlocks = [
     { label: "1 year total", value: nf.format(stats.total), unit: noun(stats.total), sub: range(stats.first, stats.last, true) },
-    { label: "Busiest day", value: nf.format(stats.busiest.count), unit: noun(stats.busiest.count), sub: stats.busiest.date ? df.format(dayMs(stats.busiest.date)) : "—" },
+    { label: "Busiest day", value: nf.format(stats.busiest.count), unit: noun(stats.busiest.count), sub: stats.busiest.date ? df.format(dayMs(stats.busiest.date)) : "None" },
     { label: "Longest streak", value: nf.format(stats.longest.days), unit: stats.longest.days === 1 ? "day" : "days", sub: range(stats.longest.start, stats.longest.end) },
     { label: "Current streak", value: nf.format(stats.current.days), unit: stats.current.days === 1 ? "day" : "days", sub: range(stats.current.start, stats.current.end) },
   ]
@@ -1244,23 +1244,23 @@ export default function ContributionSkyline({
   const ease = "cubic-bezier(0.65, 0, 0.35, 1)"
   const levelNames = ["No " + plural, "Light", "Moderate", "Heavy", "Heaviest"]
 
-  const hints = ["Hover a day for details · arrow keys to explore", "Drag to orbit · double-click to reset"]
+  const hints = ["Hover a day for details, or use arrow keys to explore", "Drag to orbit, double-click to reset"]
   const hint = hints[is3d && orbit ? 1 : 0]
 
   const wrapperClass = embedded
     ? `relative w-full ${className}`
-    : `relative w-full rounded-2xl border p-4 sm:p-5 ${className}`
+    : `relative w-full rounded-xl border p-4 sm:p-5 ${className}`
 
   const wrapperStyle: React.CSSProperties = embedded
     ? {
         background: "transparent",
-        color: "var(--ink, #ffffff)",
+        color: "var(--color-ink)",
         fontFamily: "var(--sans)",
       }
     : {
-        background: "var(--bg-surface, #090909)",
-        color: "var(--ink, #ffffff)",
-        borderColor: "var(--line-subtle, #1e1e1e)",
+        background: "var(--color-paper-2)",
+        color: "var(--color-ink)",
+        borderColor: "var(--color-rule)",
         fontFamily: "var(--sans)",
       }
 
@@ -1280,13 +1280,13 @@ export default function ContributionSkyline({
               role="group"
               aria-label="Chart view"
               className="relative ml-auto inline-flex rounded-lg border p-0.5"
-              style={{ borderColor: "var(--line-strong, #2e2e2e)", background: "var(--bg-surface, #090909)" }}
+              style={{ borderColor: "var(--color-rule-2)", background: "var(--color-paper-2)" }}
             >
               <span
                 aria-hidden="true"
                 className="absolute top-0.5 bottom-0.5 left-0.5 w-8 rounded-md transition-transform duration-500 motion-reduce:transition-none"
                 style={{
-                  background: "var(--green, #39d353)",
+                  background: "var(--color-accent)",
                   transform: is3d ? "translateX(100%)" : "translateX(0)",
                   transitionTimingFunction: ease,
                 }}
@@ -1301,8 +1301,8 @@ export default function ContributionSkyline({
                   onClick={() => setView(v)}
                   className="relative z-10 grid h-7 w-8 cursor-pointer place-items-center rounded-md border-0 bg-transparent p-0 transition-colors duration-500 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
                   style={{
-                    color: view === v ? "var(--bg-void, #000000)" : MUTED,
-                    outlineColor: "var(--green, #39d353)",
+                    color: view === v ? "var(--color-accent-ink)" : MUTED,
+                    outlineColor: "var(--color-accent)",
                   }}
                 >
                   {v === "2d" ? <GridIcon /> : <CubeIcon />}
@@ -1318,7 +1318,7 @@ export default function ContributionSkyline({
         style={
           borderless && embedded
             ? { background: "transparent" }
-            : { borderColor: "var(--line-subtle, #1e1e1e)", background: "var(--bg-surface, #090909)" }
+            : { borderColor: "var(--color-rule)", background: "var(--color-paper-2)" }
         }
       >
         <div className={borderless && embedded ? "relative" : "relative px-3 pt-3 sm:px-4 sm:pt-4"}>
@@ -1326,7 +1326,7 @@ export default function ContributionSkyline({
             ref={stageRef}
             data-skyline-stage=""
             className="relative w-full overflow-hidden rounded-md outline-offset-4 has-[:focus-visible]:outline-2"
-            style={{ height: 134, outlineColor: "var(--green, #39d353)" }}
+            style={{ height: 134, outlineColor: "var(--color-accent)" }}
           >
             <canvas
               ref={canvasRef}
@@ -1381,8 +1381,8 @@ export default function ContributionSkyline({
             className="pointer-events-none absolute top-3 left-3 z-20 whitespace-nowrap rounded-md px-2.5 py-1.5 text-[12px] leading-none shadow-lg transition-opacity duration-150 sm:top-4 sm:left-4 motion-reduce:transition-none"
             style={{
               opacity: active >= 0 ? 1 : 0,
-              background: "var(--ink, #ffffff)",
-              color: "var(--bg-void, #000000)",
+              background: "var(--color-ink)",
+              color: "var(--color-paper)",
             }}
           >
             {active >= 0 && model.cells[active] ? (
@@ -1403,7 +1403,7 @@ export default function ContributionSkyline({
                 marginLeft: -5,
                 borderLeft: "5px solid transparent",
                 borderRight: "5px solid transparent",
-                borderTop: "5px solid var(--ink, #ffffff)",
+                borderTop: "5px solid var(--color-ink)",
               }}
             />
           </div>
@@ -1471,10 +1471,10 @@ export default function ContributionSkyline({
                   className="h-[11px] w-[11px] cursor-pointer rounded-[2px] border-0 p-0 transition-[background-color,transform] duration-500 hover:scale-125 focus-visible:outline-2 focus-visible:outline-offset-1 motion-reduce:transition-none"
                   style={{
                     background: c,
-                    outlineColor: "var(--green, #39d353)",
-                    outline: legendPin === i ? "2px solid var(--green, #39d353)" : undefined,
+                    outlineColor: "var(--color-accent)",
+                    outline: legendPin === i ? "2px solid var(--color-accent)" : undefined,
                     outlineOffset: legendPin === i ? "1px" : undefined,
-                    boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.1)",
+                    boxShadow: "inset 0 0 0 1px var(--color-rule)",
                   }}
                 />
               ))}

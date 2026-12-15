@@ -12,7 +12,6 @@ import {
   PullRequestIcon,
   SearchIcon,
   ShareIcon,
-  ShowcaseCardsIcon,
   StarIcon,
 } from "@/components/icons";
 import { type ContributionDay } from "@/components/ui/contribution-skyline";
@@ -217,27 +216,32 @@ export function ProfileView({
 
       <main className={styles.content} id="workspace-content" tabIndex={-1}>
         <section className={styles.hero} aria-label="Contributor identity">
-          <div className={styles.avatarFrame}>
-            <Image
-              className={styles.avatar}
-              src={`https://avatars.githubusercontent.com/u/${user.id}?s=160`}
-              alt=""
-              width={96}
-              height={96}
-              loading="eager"
-            />
+          <div className={styles.heroHeader}>
+            <div className={styles.avatarFrame}>
+              <Image
+                className={styles.avatar}
+                src={`https://avatars.githubusercontent.com/u/${user.id}?s=160`}
+                alt=""
+                width={96}
+                height={96}
+                loading="eager"
+                fetchPriority="high"
+              />
+            </div>
+
+            <div className={styles.identityMeta}>
+              <h1 className={styles.displayName}>{displayName}</h1>
+
+              <div className={styles.handleRow}>
+                <a className={styles.handle} href={githubUrl} rel="noreferrer">
+                  @{user.login}
+                </a>
+                {roleLabel && <span className={styles.roleBadge}>{roleLabel}</span>}
+              </div>
+
+              {user.bio && <p className={styles.bio}>{user.bio}</p>}
+            </div>
           </div>
-
-          <h1 className={styles.displayName}>{displayName}</h1>
-
-          <div className={styles.handleRow}>
-            <a className={styles.handle} href={githubUrl} rel="noreferrer">
-              @{user.login}
-            </a>
-            {roleLabel && <span className={styles.roleBadge}>{roleLabel}</span>}
-          </div>
-
-          {user.bio && <p className={styles.bio}>{user.bio}</p>}
 
           <ul className={styles.metaRow}>
             {user.company && <li>{user.company}</li>}
@@ -335,7 +339,7 @@ export function ProfileView({
               </>
             ) : trimmedQuery ? (
               <div className={styles.showcaseEmpty}>
-                <ShowcaseCardsIcon />
+                <PullRequestIcon />
                 <p className={styles.showcaseEmptyTitle}>
                   No repositories match &ldquo;{searchQuery.trim()}&rdquo;
                 </p>
@@ -349,7 +353,7 @@ export function ProfileView({
               </div>
             ) : (
               <div className={styles.showcaseEmpty}>
-                <ShowcaseCardsIcon />
+                <PullRequestIcon />
                 <p className={styles.showcaseEmptyTitle}>
                   {repositories
                     ? "Feature open-source repositories and scored PRs on your profile"
