@@ -20,8 +20,8 @@ type ScrollRevealGroupProps = {
 export function ScrollRevealGroup({
   children,
   className = "",
-  start = "top 82%",
-  stagger = 0.09,
+  start = "top 90%",
+  stagger = 0.05,
 }: ScrollRevealGroupProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
 
@@ -34,13 +34,11 @@ export function ScrollRevealGroup({
         if (items.length === 0) return;
 
         gsap.from(items, {
-          y: 34,
-          scale: 0.965,
-          opacity: 0,
-          duration: 0.72,
+          y: 12,
+          duration: 0.36,
           stagger,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
+          ease: "power2.out",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: scopeRef.current,
             start,

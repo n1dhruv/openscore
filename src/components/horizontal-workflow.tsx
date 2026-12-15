@@ -108,10 +108,10 @@ export function HorizontalWorkflow() {
         <div className="wrap hscroll-top">
           <div>
             <h2 id="workflow-heading" className="section-title">
-              From merged pull request to verified rank
+              From merged PR to <span className="text-green">verified rank</span>
             </h2>
             <p className="section-sub">
-              Four server-checked stages move every public PR into the all-time standings.
+              Scroll to move through the four stages of every OpenScore submission.
             </p>
           </div>
 
