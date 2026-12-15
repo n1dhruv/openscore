@@ -88,7 +88,7 @@ function WeeklyActivityBars({
               {activeBucket.count.toLocaleString("en-US")}{" "}
               {activeBucket.count === 1 ? "contribution" : "contributions"}
             </strong>{" "}
-            during {formatWeekDate(activeBucket.firstDay)} – {formatWeekDate(activeBucket.lastDay)}
+            during {formatWeekDate(activeBucket.firstDay)} to {formatWeekDate(activeBucket.lastDay)}
           </span>
         ) : (
           <span>Hover or select a week to inspect weekly totals</span>
@@ -102,14 +102,14 @@ function WeeklyActivityBars({
           const heightPct = bucket.count > 0 ? Math.max(12, Math.round(ratio * 100)) : 4;
           const background =
             bucket.count <= 0
-              ? "#222222"
+              ? "var(--color-heat-0)"
               : ratio >= 0.75
-                ? "#39d353"
+                ? "var(--color-heat-4)"
                 : ratio >= 0.45
-                  ? "#26a641"
+                  ? "var(--color-heat-3)"
                   : ratio >= 0.2
-                    ? "#006d32"
-                    : "#0e4429";
+                    ? "var(--color-heat-2)"
+                    : "var(--color-heat-1)";
           const delayMs = computeWeeklyBarDelayMs(index, weekly.length);
 
           return (
@@ -215,8 +215,7 @@ export function ProfileActivitySection({
     const activeButton = tabButtonRefs.current[mode];
     if (!tabs || !indicator || !activeButton) return;
 
-    indicator.style.transform = `translateX(${activeButton.offsetLeft}px)`;
-    indicator.style.width = `${activeButton.offsetWidth}px`;
+    indicator.style.transform = `translateX(${activeButton.offsetLeft}px) scaleX(${activeButton.offsetWidth})`;
 
     if (indicator.dataset.ready !== "true") {
       void indicator.offsetWidth;
@@ -446,6 +445,7 @@ export function ProfileActivitySection({
             ref={viewportRef}
             className={styles.activityViewport}
             data-transitioning={isTransitioning}
+            data-js-active={isTransitioning ? "true" : undefined}
             data-clip={mountedLayers.skyline && mountedLayers.weekly}
           >
             {mountedLayers.skyline && (

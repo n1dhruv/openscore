@@ -26,21 +26,20 @@ export default function Home({ searchParams }: PageProps<"/">) {
 
       <HeroIntroInteractive>
         <div className="wrap hero-center">
-          <h1 id="landing-title" className="hero-wordmark hero-enter" style={{ animationDelay: "0ms" }}>
+          <p className="hero-wordmark hero-wordmark-intro" aria-hidden="true">
             <BrandWordmark />
+          </p>
+
+          <h1 id="landing-title" className="hero-headline hero-headline-intro">
+            Global rankings for <span className="text-green no-break">open-source</span> contributors.
           </h1>
 
-          <p className="hero-headline hero-enter" style={{ animationDelay: "70ms" }}>
-            Global rankings for <span className="text-green no-break">open-source</span> contributors.
+          <p className="hero-lead">
+            Submit any merged GitHub PR URL to earn up to{" "}
+            <strong className="text-green tabular-nums no-break">10.0 verified points</strong>.
           </p>
 
-          <p className="hero-lead hero-enter" style={{ animationDelay: "140ms" }}>
-            Submit any merged GitHub pull request URL. Earn up to{" "}
-            <strong className="text-green tabular-nums">10.0 verified points</strong>{" "}
-            from real merge, repository, issue, test, and review evidence.
-          </p>
-
-          <div className="hero-actions hero-enter" style={{ animationDelay: "210ms" }}>
+          <div className="hero-actions">
             <Link className="btn btn-primary btn-lg" href="/app">
               <PullRequestIcon />
               <span>Score my PR</span>
@@ -48,8 +47,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
           </div>
 
           <a
-            className="hero-scroll-mouse hero-enter"
-            style={{ animationDelay: "300ms" }}
+            className="hero-scroll-mouse"
             href="#workflow"
             aria-label="Scroll to workflow"
           >
@@ -69,7 +67,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <p className="section-sub">
               No self-merges, no duplicate credits, and no black-box numbers. Every rule is enforced deterministically on the server.
             </p>
-            <div style={{ marginTop: "1.5rem" }}>
+            <div className="integrity-action">
               <Link className="btn btn-secondary" href="/how-it-works#scoring">
                 Inspect scoring rules
               </Link>
@@ -79,8 +77,8 @@ export default function Home({ searchParams }: PageProps<"/">) {
           <div className="integrity-grid">
             {integrityRules.map(({ id, title, detail }) => (
               <article key={id} className="surface-card pop-item">
-                <div style={{ display: "flex", alignItems: "flex-start", gap: "0.65rem" }}>
-                  <CheckShieldIcon style={{ color: "var(--green)", flexShrink: 0, marginTop: "0.2rem" }} />
+                <div className="surface-card-head">
+                  <CheckShieldIcon className="surface-card-icon" />
                   <h3>{title}</h3>
                 </div>
                 <p>{detail}</p>
@@ -96,7 +94,7 @@ export default function Home({ searchParams }: PageProps<"/">) {
             <span className="text-white">Ship code. </span>
             <span className="text-green">Prove it.</span>
           </h2>
-          <p className="section-sub pop-item" style={{ marginTop: 0 }}>
+          <p className="section-sub closing-sub pop-item">
             One global all-time scoreboard grounded in independent, reproducible open-source pull request evidence.
           </p>
           <div className="hero-actions pop-item">

@@ -53,6 +53,7 @@ export function AccountCta({
           width={22}
           height={22}
           loading="eager"
+          fetchPriority="high"
         />
         <span>My profile</span>
       </Link>

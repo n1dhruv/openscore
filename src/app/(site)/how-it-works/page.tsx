@@ -17,29 +17,28 @@ export default function HowItWorksPage() {
       <section className="hero-section" aria-labelledby="how-it-works-title">
         <div className="wrap hero-grid">
           <div className="hero-copy-col">
-            <h1 id="how-it-works-title" className="hero-headline" style={{ maxWidth: "16ch" }}>
-              See how every <span className="text-green">PR score</span> is earned.
+            <h1 id="how-it-works-title" className="hero-headline">
+              See how every PR score is earned
             </h1>
 
             <p className="hero-lead">
-              Every submitted GitHub pull request URL is verified server-side across six deterministic signals up to{" "}
-              <strong className="text-green tabular-nums">10.0 points</strong>. Toggle the eligibility gates and evidence weights to preview the breakdown.
+              Test the six server-verified signals and eligibility gates up to 10.0 points.
             </p>
 
             <div className="hero-actions">
-              <a className="btn btn-primary btn-lg" href="#scoring">
+              <Link className="btn btn-primary btn-lg" href="/app">
                 <PullRequestIcon />
-                <span>Scoring breakdown</span>
-              </a>
-              <Link className="btn btn-secondary btn-lg" href="/">
-                Back to home
+                <span>Score a real PR</span>
               </Link>
+              <a className="btn btn-secondary btn-lg" href="#scoring">
+                Scoring formula
+              </a>
             </div>
 
             <dl className="hero-specs">
               <div className="hero-spec-cell">
                 <dt>Base gate</dt>
-                <dd className="tabular-nums text-green">4.0 PTS</dd>
+                <dd className="tabular-nums text-green">4.0 pts</dd>
               </div>
               <div className="hero-spec-cell">
                 <dt>Evidence bonuses</dt>
@@ -47,7 +46,7 @@ export default function HowItWorksPage() {
               </div>
               <div className="hero-spec-cell">
                 <dt>Formula cap</dt>
-                <dd className="text-green tabular-nums">10.0 PTS</dd>
+                <dd className="text-green tabular-nums">10.0 pts</dd>
               </div>
             </dl>
           </div>

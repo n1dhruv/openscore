@@ -4,26 +4,16 @@ import SiteLayout from "./(site)/layout";
 export default function NotFound() {
   return (
     <SiteLayout>
-      <div className="wrap" style={{ paddingBlock: "clamp(4rem, 10vw, 7rem)" }}>
-        <div className="bezel-frame" style={{ maxWidth: "40rem" }}>
-          <div className="bezel-frame-inner" style={{ padding: "2rem", display: "grid", gap: "1rem", justifyItems: "start" }}>
-            <span
-              style={{
-                fontFamily: "var(--pixel)",
-                fontSize: "clamp(2.5rem, 6vw, 4rem)",
-                lineHeight: 1,
-                color: "var(--green)",
-              }}
-            >
-              404
-            </span>
-            <h1 style={{ margin: 0, fontSize: "clamp(1.75rem, 3.5vw, 2.5rem)", fontWeight: 650, letterSpacing: "-0.03em" }}>
-              Page not found
-            </h1>
-            <p style={{ margin: 0, color: "var(--ink-soft)" }}>
-              This preview contains the OpenScore landing experience. Head back to explore the verification console and scoreboard preview.
-            </p>
-            <Link className="btn btn-primary" href="/">Return to landing page</Link>
+      <div className="wrap account-section">
+        <div className="account-card account-card-narrow">
+          <span className="specimen-score tabular-nums">404</span>
+          <h1 className="section-title">Page not found</h1>
+          <p className="section-sub">
+            The route you requested does not exist. Return to the overview or open the PR workspace.
+          </p>
+          <div className="hero-actions">
+            <Link className="btn btn-primary" href="/">Return home</Link>
+            <Link className="btn btn-secondary" href="/app">Open workspace</Link>
           </div>
         </div>
       </div>

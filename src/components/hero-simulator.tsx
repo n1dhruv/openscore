@@ -52,126 +52,121 @@ export function HeroSimulator() {
   }
 
   return (
-    <div id="simulator" className="bezel-frame">
-      <div className="bezel-frame-inner console-shell">
-        <div className="console-header">
-          <div>
-            <div className="console-pr-ref">PR Scoring Engine</div>
-            <p className="console-pr-title">Toggle eligibility gates &amp; evidence weights</p>
-          </div>
-          <span className={`status-chip ${result.eligible ? "status-chip-scored" : "status-chip-pending"}`}>
-            {result.eligible ? <CheckShieldIcon /> : <IneligibleSlashIcon />}
-            <span>{result.eligible ? "Eligible" : "Ineligible"}</span>
+    <div id="simulator" className="console-shell">
+      <div className="console-header">
+        <div>
+          <div className="console-pr-ref">PR scoring simulator</div>
+          <p className="console-pr-title">Toggle eligibility gates and evidence weights</p>
+        </div>
+        <span className={`status-chip ${result.eligible ? "status-chip-scored" : "status-chip-ineligible"}`}>
+          {result.eligible ? <CheckShieldIcon /> : <IneligibleSlashIcon />}
+          <span>{result.eligible ? "Eligible" : "Ineligible"}</span>
+        </span>
+      </div>
+
+      <div className="console-score-row">
+        <div>
+          <span className="console-score-big tabular-nums" data-eligible={result.eligible}>
+            {formatPoints(result.totalTenths)}
           </span>
+          <span className="console-score-cap tabular-nums">/ 10.0 pts</span>
         </div>
+        <span className="demo-note tabular-nums">
+          {result.eligible
+            ? `4.0 base + ${formatPoints(evidencePoints)} bonus`
+            : "0.0 credited"}
+        </span>
+      </div>
 
-        <div className="console-score-row">
-          <div>
-            <span
-              className="console-score-big tabular-nums"
-              style={{ color: result.eligible ? "var(--green)" : "var(--muted)" }}
-            >
-              {formatPoints(result.totalTenths)}
-            </span>
-            <span className="console-score-cap tabular-nums">/ 10.0 PTS</span>
-          </div>
-          <span className="demo-note tabular-nums">
-            {result.eligible
-              ? `4.0 base + ${formatPoints(evidencePoints)} bonus`
-              : "0.0 credited"}
-          </span>
-        </div>
+      <div className="sim-gates" role="group" aria-label="Eligibility gates">
+        <button
+          type="button"
+          className="sim-gate-btn whitespace-nowrap"
+          aria-pressed={independentMerger}
+          onClick={() => setIndependentMerger((prev) => !prev)}
+        >
+          <span className="sim-gate-dot" data-on={independentMerger} aria-hidden="true" />
+          <span>Independent merger</span>
+        </button>
 
-        <div className="sim-gates" role="group" aria-label="Eligibility gates">
-          <button
-            type="button"
-            className="sim-gate-btn"
-            aria-pressed={independentMerger}
-            onClick={() => setIndependentMerger((prev) => !prev)}
-          >
-            <span className="sim-gate-dot" data-on={independentMerger} aria-hidden="true" />
-            <span>Merger &ne; Author</span>
-          </button>
+        <button
+          type="button"
+          className="sim-gate-btn whitespace-nowrap"
+          aria-pressed={publicExternalRepo}
+          onClick={() => setPublicExternalRepo((prev) => !prev)}
+        >
+          <span className="sim-gate-dot" data-on={publicExternalRepo} aria-hidden="true" />
+          <span>External public repo</span>
+        </button>
+      </div>
 
-          <button
-            type="button"
-            className="sim-gate-btn"
-            aria-pressed={publicExternalRepo}
-            onClick={() => setPublicExternalRepo((prev) => !prev)}
-          >
-            <span className="sim-gate-dot" data-on={publicExternalRepo} aria-hidden="true" />
-            <span>External public repo</span>
-          </button>
-        </div>
+      {!result.eligible && (
+        <p className="demo-note" style={{ margin: 0, color: "var(--color-bad-ink)" }}>
+          {!independentMerger
+            ? "Self-merged PRs score 0.0 points, even when maintainer approval is present."
+            : "Contributions to repositories inside your control score 0.0 points."}
+        </p>
+      )}
 
-        {!result.eligible && (
-          <p className="demo-note" style={{ margin: 0, color: "var(--ink-soft)" }}>
-            {!independentMerger
-              ? "Self-merged PRs score 0.0 points — even when maintainer approval is present."
-              : "Contributions to repositories inside your control score 0.0 points."}
-          </p>
-        )}
+      <div className="console-factors" aria-label="Interactive evidence controls">
+        {scoreFactors.map((factor) => {
+          const earned = result.breakdown[factor.key];
+          const isBase = factor.key === "merge";
 
-        <div className="console-factors" aria-label="Interactive evidence controls">
-          {scoreFactors.map((factor) => {
-            const earned = result.breakdown[factor.key];
-            const isBase = factor.key === "merge";
-
-            return (
-              <div key={factor.key} className="sim-factor-block">
-                <div className="console-factor-row">
-                  <span className="console-factor-label">{factor.label}</span>
-                  <FactorMeter value={earned} maximum={factor.maximum} />
-                  <span className="console-factor-value tabular-nums" data-zero={earned === 0}>
-                    {formatPoints(earned)} / {formatPoints(factor.maximum)}
-                  </span>
-                </div>
-
-                {!isBase && (
-                  <div className="sim-step-group" role="group" aria-label={`${factor.label} weight`}>
-                    {factor.steps.map((stepValue) => {
-                      const active = evidence[factor.key] === stepValue;
-                      return (
-                        <button
-                          key={stepValue}
-                          type="button"
-                          className="sim-step-btn tabular-nums"
-                          aria-pressed={active}
-                          disabled={!result.eligible}
-                          onClick={() =>
-                            setEvidence((prev) => ({
-                              ...prev,
-                              [factor.key]: stepValue,
-                            }))
-                          }
-                        >
-                          {formatPoints(stepValue)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+          return (
+            <div key={factor.key} className="sim-factor-block">
+              <div className="console-factor-row">
+                <span className="console-factor-label">{factor.label}</span>
+                <FactorMeter value={earned} maximum={factor.maximum} />
+                <span className="console-factor-value tabular-nums" data-zero={earned === 0}>
+                  {formatPoints(earned)} / {formatPoints(factor.maximum)}
+                </span>
               </div>
-            );
-          })}
-        </div>
 
-        <div className="console-footer">
-          <div className="console-switcher" style={{ paddingBottom: 0, borderBottom: 0 }}>
-            <button type="button" className="console-tab" onClick={() => applyPreset("max")}>
-              Max 10.0
-            </button>
-            <button type="button" className="console-tab" onClick={() => applyPreset("base-review")}>
-              Base + review
-            </button>
-            <button type="button" className="console-tab" onClick={() => applyPreset("self-merge")}>
-              Self-merge gate
-            </button>
-          </div>
-          <div className="console-footer-meta">
-            <span>Proposed MVP weights</span>
-            <span>Deterministic calculator</span>
-          </div>
+              {!isBase && (
+                <div className="sim-step-group" role="group" aria-label={`${factor.label} weight`}>
+                  {factor.steps.map((stepValue) => {
+                    const active = evidence[factor.key] === stepValue;
+                    return (
+                      <button
+                        key={stepValue}
+                        type="button"
+                        className="sim-step-btn tabular-nums"
+                        aria-pressed={active}
+                        disabled={!result.eligible}
+                        onClick={() =>
+                          setEvidence((prev) => ({
+                            ...prev,
+                            [factor.key]: stepValue,
+                          }))
+                        }
+                      >
+                        {formatPoints(stepValue)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="console-footer">
+        <div className="console-switcher">
+          <button type="button" className="console-tab" onClick={() => applyPreset("max")}>
+            Max 10.0
+          </button>
+          <button type="button" className="console-tab" onClick={() => applyPreset("base-review")}>
+            Base + review
+          </button>
+          <button type="button" className="console-tab" onClick={() => applyPreset("self-merge")}>
+            Self-merge gate
+          </button>
+        </div>
+        <div className="console-footer-meta">
+          <span>Scoring version 1</span>
+          <span>Deterministic calculator</span>
         </div>
       </div>
     </div>

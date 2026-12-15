@@ -1,0 +1,152 @@
+:root {
+  color-scheme: dark;
+
+  /* Carbon-graphite surface ladder tinted toward phosphor green (H 152) */
+  --color-paper: oklch(12.2% 0.006 152);
+  --color-paper-2: oklch(15.6% 0.007 152);
+  --color-paper-3: oklch(19.5% 0.009 152);
+  --color-paper-4: oklch(23.8% 0.011 152);
+
+  /* Neutral hairlines and accessible input boundaries */
+  --color-rule: oklch(25.5% 0.009 152);
+  --color-rule-2: oklch(34.5% 0.011 152);
+  --color-rule-field: oklch(44% 0.013 152);
+
+  /* Ink ramp (tinted warm-white, >= 4.6:1 contrast across all surfaces) */
+  --color-ink: oklch(95.2% 0.006 145);
+  --color-ink-2: oklch(80% 0.009 148);
+  --color-muted: oklch(66.5% 0.012 150);
+  --color-muted-2: oklch(58% 0.012 150);
+
+  /* Phosphor contribution green accent */
+  --color-accent: oklch(76.2% 0.192 145);
+  --color-accent-hover: oklch(80.8% 0.188 145);
+  --color-accent-bright: oklch(85.5% 0.175 145);
+  --color-accent-ink: oklch(13.5% 0.025 148);
+  --color-accent-mid: oklch(48% 0.125 146);
+  --color-accent-soft: oklch(22.5% 0.052 148);
+  --color-accent-line: oklch(49% 0.115 146);
+  --color-accent-tint: oklch(33% 0.085 147);
+  --color-focus: oklch(82% 0.19 145);
+
+  /* Semantic status ramp harmonized to palette */
+  --color-ok: oklch(78% 0.17 145);
+  --color-ok-soft: oklch(22.5% 0.052 148);
+  --color-ok-line: oklch(49% 0.115 146);
+  --color-ok-ink: oklch(88% 0.135 145);
+
+  --color-warn: oklch(80% 0.145 78);
+  --color-warn-soft: oklch(23.5% 0.045 78);
+  --color-warn-line: oklch(49% 0.10 78);
+  --color-warn-ink: oklch(88% 0.105 78);
+
+  --color-bad: oklch(72% 0.175 24);
+  --color-bad-soft: oklch(23.5% 0.052 24);
+  --color-bad-line: oklch(49% 0.11 24);
+  --color-bad-ink: oklch(88% 0.095 24);
+
+  --color-diff-hunk: oklch(78% 0.065 198);
+
+  /* Alpha overlays & chart neutrals */
+  --color-avatar-border: oklch(95.2% 0.006 145 / 0.14);
+  --color-backdrop: oklch(8% 0.005 152 / 0.78);
+  --color-grid-line: oklch(95.2% 0.006 145 / 0.032);
+  --color-grid-tick: oklch(95.2% 0.006 145 / 0.065);
+  --color-grid-flipped-bg: oklch(48% 0.125 146 / 0.34);
+  --color-grid-flipped-line: oklch(76.2% 0.192 145 / 0.72);
+  --color-rail-track: oklch(95.2% 0.006 145 / 0.1);
+  --color-link-underline: oklch(76.2% 0.192 145 / 0.38);
+  --color-ink-underline: oklch(95.2% 0.006 145 / 0.24);
+  --color-skeleton-line: oklch(95.2% 0.006 145 / 0.06);
+  --color-shadow-panel: 0 12px 32px oklch(5% 0.005 152 / 0.6);
+
+  /* Contribution chart series ramp (fixed L/C progression in phosphor green) */
+  --color-heat-0: oklch(24% 0.008 152);
+  --color-heat-1: oklch(34% 0.078 148);
+  --color-heat-2: oklch(46% 0.125 147);
+  --color-heat-3: oklch(61% 0.165 146);
+  --color-heat-4: oklch(76.2% 0.192 145);
+
+  /* Backwards-compatible aliases for existing components */
+  --bg-void: var(--color-paper);
+  --bg-base: var(--color-paper);
+  --bg-surface: var(--color-paper-2);
+  --bg-elevated: var(--color-paper-3);
+  --bg-active: var(--color-paper-4);
+
+  --line-subtle: var(--color-rule);
+  --line-strong: var(--color-rule-2);
+
+  --ink: var(--color-ink);
+  --ink-soft: var(--color-ink-2);
+  --muted: var(--color-muted);
+
+  --green: var(--color-accent);
+  --green-hover: var(--color-accent-hover);
+  --green-bright: var(--color-accent-bright);
+  --green-mid: var(--color-accent-mid);
+  --green-deep: var(--color-accent-soft);
+
+  /* Font stacks */
+  --font-display: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-body: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  --font-outlier: var(--font-geist-pixel), ui-monospace, monospace;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --sans: var(--font-body);
+  --mono: var(--font-mono);
+  --pixel: var(--font-outlier);
+
+  /* Type scale */
+  --text-display: clamp(2.35rem, 4.2vw, 3.625rem);
+  --text-display-s: clamp(1.95rem, 3.2vw, 2.85rem);
+  --text-section: clamp(2rem, 3.2vw, 2.75rem);
+  --text-title: 1.1875rem;
+  --text-lead: 1.125rem;
+  --text-md: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
+  /* Spacing scale (4px rhythm) */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+  --space-3xl: 4rem;
+  --space-4xl: 6rem;
+  --section-gap-s: 4.5rem;
+  --section-gap: 6.5rem;
+  --section-gap-l: 8rem;
+
+  /* Architectural geometry */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+  --rule-hair: 1px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+  --dur-long: 320ms;
+
+  /* Canvas & chrome */
+  --container: 82rem;
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --nav-height: 4.25rem;
+
+  /* Z-index hierarchy */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+}

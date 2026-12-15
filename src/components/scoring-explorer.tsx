@@ -16,43 +16,35 @@ export function ScoringExplorer() {
         <div className="section-header">
           <div>
             <h2 id="scoring-matrix-heading" className="section-title">
-              How every <span className="text-green">point</span> is earned
+              How every point is earned
             </h2>
             <p className="section-sub">
               Each eligible pull request is scored deterministically up to 10.0 points across six verifiable GitHub signals.
             </p>
           </div>
-          <span className="demo-note tabular-nums">Proposed MVP weights · Max 10.0 PTS</span>
+          <span className="demo-note tabular-nums">Scoring v1 cap: 10.0 points</span>
         </div>
 
-        <div className="jet-panel" style={{ padding: "1.15rem 1.25rem", marginBottom: "1.5rem" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "baseline", gap: "0.75rem", marginBottom: "0.85rem" }}>
-            <span style={{ fontWeight: 620, color: "var(--ink)" }}>10.0-point formula allocation</span>
+        <div className="ledger-panel formula-strip">
+          <div className="formula-strip-top">
+            <span className="formula-strip-title">10.0-point formula allocation</span>
             <span className="demo-note tabular-nums">4.0 + 1.5 + 1.0 + 1.5 + 1.0 + 1.0 = 10.0</span>
           </div>
-          <div style={{ display: "flex", gap: "4px", height: "0.85rem", width: "100%" }} aria-hidden="true">
+          <div className="formula-bar" aria-hidden="true">
             {scoreFactors.map(({ key, maximum }, index) => (
               <div
                 key={key}
-                style={{
-                  flex: maximum,
-                  background: key === activeFactor.key
-                    ? "var(--green-bright)"
-                    : index === 0
-                      ? "var(--green)"
-                      : index % 2 === 0
-                        ? "var(--green-mid)"
-                        : "#124220",
-                  border: "1px solid var(--line-strong)",
-                  transition: "background-color 150ms var(--ease-out)",
-                }}
+                className="formula-bar-seg"
+                data-tier={index === 0 ? "base" : "bonus"}
+                data-active={key === activeFactor.key}
+                style={{ flex: maximum }}
               />
             ))}
           </div>
         </div>
 
         <div className="scoring-bento">
-          <div style={{ display: "grid", gap: "1rem" }}>
+          <div className="scoring-left">
             <div className="factor-cards-grid" role="group" aria-label="Scoring components">
               {scoreFactors.map((factor) => {
                 const isSelected = factor.key === activeFactor.key;
@@ -75,24 +67,24 @@ export function ScoringExplorer() {
               })}
             </div>
 
-            <div className="jet-panel" style={{ padding: "1.1rem 1.25rem", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+            <div className="ledger-panel factor-detail-bar">
               <div>
-                <div style={{ fontWeight: 620, color: "var(--ink)" }}>{activeFactor.label}</div>
-                <p className="demo-note" style={{ margin: "0.2rem 0 0" }}>{activeFactor.description}</p>
+                <div className="formula-strip-title">{activeFactor.label}</div>
+                <p className="demo-note" style={{ margin: "var(--space-2xs) 0 0" }}>{activeFactor.description}</p>
               </div>
               <span className="status-chip status-chip-scored tabular-nums">
-                {formatPoints(activeFactor.maximum)} / 10.0 PTS ({sharePercent}% weight)
+                {formatPoints(activeFactor.maximum)} / 10.0 pts ({sharePercent}% weight)
               </span>
             </div>
           </div>
 
-          <aside className="bezel-frame guardrail-panel" aria-labelledby="guardrails-heading">
-            <div style={{ display: "grid", gap: "1rem" }}>
+          <aside className="ledger-panel-strong guardrail-panel" aria-labelledby="guardrails-heading">
+            <div className="scoring-left">
               <div>
-                <h3 id="guardrails-heading" style={{ margin: 0, fontSize: "1.35rem", fontWeight: 640, letterSpacing: "-0.025em", color: "var(--ink)" }}>
+                <h3 id="guardrails-heading" className="guardrail-head">
                   Verification boundaries
                 </h3>
-                <p className="demo-note" style={{ margin: "0.35rem 0 0" }}>
+                <p className="demo-note" style={{ margin: "var(--space-2xs) 0 0" }}>
                   Server checks run against GitHub before any score counts.
                 </p>
               </div>
@@ -100,7 +92,7 @@ export function ScoringExplorer() {
               <div className="guardrail-stack">
                 <div className="guardrail-item">
                   <h3>
-                    <CheckShieldIcon style={{ color: "var(--green)" }} />
+                    <CheckShieldIcon style={{ color: "var(--color-accent)" }} />
                     <span>Independent merger required</span>
                   </h3>
                   <p>
@@ -110,7 +102,7 @@ export function ScoringExplorer() {
 
                 <div className="guardrail-item">
                   <h3>
-                    <IneligibleSlashIcon style={{ color: "var(--ink)" }} />
+                    <IneligibleSlashIcon style={{ color: "var(--color-ink)" }} />
                     <span>Public repo outside your control</span>
                   </h3>
                   <p>
@@ -120,7 +112,7 @@ export function ScoringExplorer() {
 
                 <div className="guardrail-item">
                   <h3>
-                    <PendingClockIcon style={{ color: "var(--green)" }} />
+                    <PendingClockIcon style={{ color: "var(--color-accent)" }} />
                     <span>Partial evidence without penalty</span>
                   </h3>
                   <p>
@@ -130,7 +122,7 @@ export function ScoringExplorer() {
               </div>
             </div>
 
-            <a className="btn btn-primary" href="#simulator" style={{ justifySelf: "start" }}>
+            <a className="btn btn-secondary" href="#simulator" style={{ justifySelf: "start" }}>
               Simulate in console
             </a>
           </aside>

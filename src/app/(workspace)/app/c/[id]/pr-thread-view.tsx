@@ -60,7 +60,7 @@ function ActorLink({ actor }: { actor: PrActor }) {
     <a className={styles.actorInline} href={actor.url} target="_blank" rel="noreferrer">
       {actor.avatarUrl && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img className={styles.miniAvatar} src={actor.avatarUrl} alt="" width={20} height={20} loading="lazy" referrerPolicy="no-referrer" />
+        <img className={styles.miniAvatar} src={actor.avatarUrl} alt="" width={20} height={20} referrerPolicy="no-referrer" />
       )}
       <span>@{actor.login}</span>
     </a>
@@ -113,7 +113,6 @@ function GitHubCommentBox({
               alt=""
               width={28}
               height={28}
-              loading="lazy"
               referrerPolicy="no-referrer"
             />
           )}
@@ -186,7 +185,6 @@ function ReviewBox({ review }: { review: PrReviewItem }) {
               alt=""
               width={28}
               height={28}
-              loading="lazy"
               referrerPolicy="no-referrer"
             />
           )}
@@ -277,6 +275,15 @@ const emptySubscribe = () => () => {};
 const getClientTrue = () => true;
 const getServerFalse = () => false;
 
+const LANG_SWATCHES = [
+  "var(--color-accent)",
+  "var(--color-accent-mid)",
+  "var(--color-accent-tint)",
+  "var(--color-ink-2)",
+  "var(--color-muted)",
+  "var(--color-rule-2)",
+] as const;
+
 export function PrThreadView() {
   const params = useParams<{ id: string }>();
   const hydrated = useSyncExternalStore(emptySubscribe, getClientTrue, getServerFalse);
@@ -299,7 +306,7 @@ export function PrThreadView() {
         </div>
         <main className={styles.main} id="workspace-content" tabIndex={-1}>
           <div className={styles.emptyStateCard} role="status" aria-busy="true">
-            Loading PR chat…
+            Loading PR inspection…
           </div>
         </main>
       </div>
@@ -316,9 +323,9 @@ export function PrThreadView() {
         </div>
         <main className={styles.main} id="workspace-content" tabIndex={-1}>
           <div className={styles.notFoundCard}>
-            <h1>PR chat not found</h1>
+            <h1>PR inspection not found</h1>
             <p>
-              PR chats are saved in the browser where you opened them.
+              Inspected PRs are stored in the browser where you opened them.
             </p>
             <div>
               <Link href="/app" className="btn btn-primary">
@@ -383,13 +390,11 @@ export function PrThreadView() {
     reactions: pr.reactions,
   };
 
-  const langColors = ["#39d353", "#60a5fa", "#f59e0b", "#a855f7", "#f472b6", "#94a3b8"];
-
   return (
     <div className={styles.shell}>
       <div className={styles.topBar}>
         <div className={styles.topBarLeft}>
-          <WorkspaceSidebarTrigger />
+          <WorkspaceSidebarTrigger showMobileBrand />
           <a className={styles.topRef} href={pr.url} target="_blank" rel="noreferrer">
             {repository.nameWithOwner} #{pr.number}
           </a>
@@ -419,16 +424,14 @@ export function PrThreadView() {
       </div>
 
       <main className={styles.main} id="workspace-content" tabIndex={-1}>
-        <div className={styles.userBubbleRow}>
-          <div className={styles.userBubble}>
-            <a className={styles.userBubbleUrl} href={thread.canonicalUrl} target="_blank" rel="noreferrer">
-              {thread.canonicalUrl}
-            </a>
-            <span className={styles.userBubbleMeta}>
-              Fetched {formatDateTime(payload.fetchedAt)} · {thread.history.length}{" "}
-              {thread.history.length === 1 ? "snapshot" : "snapshots"} saved locally
-            </span>
-          </div>
+        <div className={styles.submissionStrip}>
+          <a className={styles.submissionUrl} href={thread.canonicalUrl} target="_blank" rel="noreferrer">
+            {thread.canonicalUrl}
+          </a>
+          <span className={styles.submissionMeta}>
+            Fetched {formatDateTime(payload.fetchedAt)} ({thread.history.length}{" "}
+            {thread.history.length === 1 ? "snapshot" : "snapshots"} saved)
+          </span>
         </div>
 
         {refreshError && (
@@ -444,8 +447,8 @@ export function PrThreadView() {
         )}
 
         {snapshot && (
-          <div className={styles.statusBanner}>
-            Viewing the snapshot from {formatDateTime(snapshot.fetchedAt)}.{" "}
+          <div className={`${styles.statusBanner} ${styles.statusBannerInline}`}>
+            <span>Viewing the snapshot from {formatDateTime(snapshot.fetchedAt)}.</span>
             <button type="button" className={styles.actionBtn} onClick={() => setSnapshotAt(null)}>
               View latest
             </button>
@@ -477,7 +480,7 @@ export function PrThreadView() {
                   ? `${pr.headRepoFullName.split("/")[0]}:${pr.headRef}`
                   : pr.headRef}
               </span>
-              <span aria-hidden="true">→</span>
+              <span aria-hidden="true">to</span>
               <span className={styles.branchPill}>{pr.baseRef}</span>
             </span>
           </div>
@@ -526,7 +529,7 @@ export function PrThreadView() {
           )}
 
           <p className={styles.localStorageNote}>
-            Fetched via {payload.authenticatedFetch ? "authenticated GitHub API" : "public GitHub REST API"} · Saved in this browser.
+            Fetched via {payload.authenticatedFetch ? "authenticated GitHub API" : "public GitHub REST API"}, saved in this browser.
           </p>
         </section>
 
@@ -536,7 +539,7 @@ export function PrThreadView() {
           <div className={styles.linkedIssuesHeader}>
             <h2 className={styles.linkedIssuesHeading}>
               <IssueCircleIcon />
-              <span>Linked Issues ({linkedIssues.length})</span>
+              <span>Linked issues ({linkedIssues.length})</span>
             </h2>
             {linkedIssues.length > 0 && (
               <button
@@ -544,7 +547,7 @@ export function PrThreadView() {
                 className={styles.actionBtn}
                 onClick={() => setActiveTab("issues")}
               >
-                Inspect full issue details
+                View details
               </button>
             )}
           </div>
@@ -556,7 +559,7 @@ export function PrThreadView() {
                   <div className={styles.linkedIssueTitleWrap}>
                     <span className={styles.issueStateDot} data-state={issue.state.toLowerCase()} aria-hidden="true" />
                     <a className={styles.linkedIssueLink} href={issue.url} target="_blank" rel="noreferrer">
-                      {issue.owner}/{issue.repo} #{issue.number} — {issue.title}
+                      {issue.owner}/{issue.repo} #{issue.number}: {issue.title}
                     </a>
                   </div>
                   <div className={styles.linkedIssueMeta}>
@@ -578,10 +581,10 @@ export function PrThreadView() {
           {(
             [
               ["conversation", "Conversation", timeline.length + 1, MessageSquareIcon],
-              ["issues", "Linked Issues", linkedIssues.length, IssueCircleIcon],
+              ["issues", "Issues", linkedIssues.length, IssueCircleIcon],
               ["commits", "Commits", commits.length, GitCommitIcon],
               ["checks", "Checks", checkRuns.length, CheckShieldIcon],
-              ["files", "Files changed", pr.changedFilesCount, FileDiffIcon],
+              ["files", "Files", pr.changedFilesCount, FileDiffIcon],
               ["repo", "Repository", null, PullRequestIcon],
             ] as const
           ).map(([tabKey, label, count, Icon]) => (
@@ -670,7 +673,7 @@ export function PrThreadView() {
                             </div>
                             <div className={styles.commentAuthorGroup}>
                               <a
-                                className={styles.shaBadge}
+                                className={styles.shaCode}
                                 href={item.commit.url}
                                 target="_blank"
                                 rel="noreferrer"
@@ -706,13 +709,13 @@ export function PrThreadView() {
                           )}
                           {item.targetName &&
                             (item.targetUrl ? (
-                              <a className={styles.shaBadge} href={item.targetUrl} target="_blank" rel="noreferrer">
+                              <a className={styles.shaCode} href={item.targetUrl} target="_blank" rel="noreferrer">
                                 {item.targetName}
                               </a>
                             ) : (
-                              <span className={styles.shaBadge}>{item.targetName}</span>
+                              <span className={styles.shaCode}>{item.targetName}</span>
                             ))}
-                          {item.commitSha && <span className={styles.shaBadge}>{item.commitSha}</span>}
+                          {item.commitSha && <span className={styles.shaCode}>{item.commitSha}</span>}
                           <span>on {formatDateTime(item.createdAt)}</span>
                         </div>
                       </div>
@@ -720,7 +723,7 @@ export function PrThreadView() {
                   })}
                 </div>
               ) : (
-                <div className={styles.emptyStateCard} style={{ marginTop: "1rem" }}>
+                <div className={styles.emptyStateCard} style={{ marginTop: "var(--space-md)" }}>
                   No additional comments, commits, reviews, or timeline events on this pull request.
                 </div>
               )}
@@ -752,9 +755,9 @@ export function PrThreadView() {
                             <span>{issue.state}</span>
                           </span>
                           <span className={styles.sourceChip}>{sourceLabel(issue.source)}</span>
-                          <span className={styles.userBubbleMeta}>
+                          <span className={styles.submissionMeta}>
                             Opened by @{issue.author.login} on {formatShortDate(issue.createdAt)}
-                            {issue.closedAt ? ` · Closed ${formatShortDate(issue.closedAt)}` : ""}
+                            {issue.closedAt ? `, closed ${formatShortDate(issue.closedAt)}` : ""}
                           </span>
                         </div>
                       </div>
@@ -775,10 +778,8 @@ export function PrThreadView() {
                       </div>
                     )}
 
-                    <div className={styles.commentBox}>
-                      <div className={styles.commentBoxBody}>
-                        <GitHubMarkdown content={issue.body} emptyLabel="Issue has no description." />
-                      </div>
+                    <div className={styles.issueBodyBlock}>
+                      <GitHubMarkdown content={issue.body} emptyLabel="Issue has no description." />
                     </div>
 
                     {issue.comments.length > 0 && (
@@ -806,16 +807,16 @@ export function PrThreadView() {
                         <ActorLink actor={commit.author} />
                         <span>committed on {formatDateTime(commit.authoredAt)}</span>
                       </div>
-                      <a className={styles.shaBadge} href={commit.url} target="_blank" rel="noreferrer">
+                      <a className={styles.shaCode} href={commit.url} target="_blank" rel="noreferrer">
                         {commit.shortSha}
                       </a>
                     </header>
                     <div className={styles.commentBoxBody}>
-                      <p className="gh-md-p" style={{ fontWeight: 600, color: "#ffffff", margin: 0 }}>
+                      <p className={styles.commitMessageTitle}>
                         {commit.messageHeadline}
                       </p>
                       {commit.messageBody && (
-                        <pre className="gh-md-pre" style={{ marginTop: "0.6rem" }}>
+                        <pre className="gh-md-pre" style={{ marginTop: "var(--space-sm)" }}>
                           <code>{commit.messageBody}</code>
                         </pre>
                       )}
@@ -836,13 +837,13 @@ export function PrThreadView() {
                 checkRuns.map((run) => (
                   <div key={run.id} className={styles.checkRow}>
                     <div>
-                      <div style={{ fontWeight: 600, fontSize: "0.875rem", color: "#ffffff" }}>
+                      <div className={styles.checkName}>
                         {run.name}
                       </div>
-                      <div className={styles.userBubbleMeta}>
-                        {run.appName ? `${run.appName} · ` : ""}
+                      <div className={styles.submissionMeta}>
+                        {run.appName ? `${run.appName}, ` : ""}
                         Status: {run.status}
-                        {run.completedAt ? ` · Completed ${formatDateTime(run.completedAt)}` : ""}
+                        {run.completedAt ? `, completed ${formatDateTime(run.completedAt)}` : ""}
                       </div>
                     </div>
                     <div className={styles.commentAuthorGroup}>
@@ -879,7 +880,7 @@ export function PrThreadView() {
                   <details key={file.filename} className={styles.fileCard} open={idx < 4}>
                     <summary className={styles.fileSummary}>
                       <span className={styles.fileName}>
-                        {file.previousFilename ? `${file.previousFilename} → ${file.filename}` : file.filename}
+                        {file.previousFilename ? `${file.previousFilename} to ${file.filename}` : file.filename}
                       </span>
                       <span className={styles.fileMeta}>
                         <span className={styles.sourceChip}>{file.status}</span>
@@ -913,7 +914,7 @@ export function PrThreadView() {
                       </a>
                     </h3>
                     {repository.description && (
-                      <p style={{ margin: "0.4rem 0 0", fontSize: "0.875rem", color: "#b5b5b5" }}>
+                      <p className={styles.repoDesc}>
                         {repository.description}
                       </p>
                     )}
@@ -924,7 +925,7 @@ export function PrThreadView() {
                   </a>
                 </div>
 
-                <dl className={styles.repoStatsGrid} style={{ marginTop: "1rem" }}>
+                <dl className={styles.repoStatsGrid}>
                   <div className={styles.repoStatBox}>
                     <dt>Stars</dt>
                     <dd>{repository.stargazersCount.toLocaleString("en-US")}</dd>
@@ -946,7 +947,7 @@ export function PrThreadView() {
                     <dd>
                       {repository.contributorsCount !== null
                         ? repository.contributorsCount.toLocaleString("en-US")
-                        : "—"}
+                        : "Unavailable"}
                     </dd>
                   </div>
                   <div className={styles.repoStatBox}>
@@ -959,13 +960,13 @@ export function PrThreadView() {
                   </div>
                   <div className={styles.repoStatBox}>
                     <dt>Last pushed</dt>
-                    <dd>{repository.pushedAt ? formatShortDate(repository.pushedAt) : "—"}</dd>
+                    <dd>{repository.pushedAt ? formatShortDate(repository.pushedAt) : "Unavailable"}</dd>
                   </div>
                 </dl>
 
                 {repository.languages.length > 0 && (
-                  <div style={{ marginTop: "1.15rem" }}>
-                    <p style={{ margin: "0 0 0.5rem", fontSize: "0.8125rem", color: "#8a8a8a" }}>
+                  <div className={styles.langSection}>
+                    <p className={styles.langHeading}>
                       Languages
                     </p>
                     <div className={styles.langBar} aria-hidden="true">
@@ -974,7 +975,7 @@ export function PrThreadView() {
                           key={lang.name}
                           style={{
                             width: `${Math.max(lang.percent, 2)}%`,
-                            background: langColors[i % langColors.length],
+                            backgroundColor: LANG_SWATCHES[i % LANG_SWATCHES.length],
                           }}
                         />
                       ))}
@@ -984,7 +985,7 @@ export function PrThreadView() {
                         <li key={lang.name} className={styles.commentAuthorGroup}>
                           <span
                             className={styles.labelDot}
-                            style={{ backgroundColor: langColors[i % langColors.length] }}
+                            style={{ backgroundColor: LANG_SWATCHES[i % LANG_SWATCHES.length] }}
                           />
                           <span>
                             {lang.name} ({lang.percent}%)
@@ -996,7 +997,7 @@ export function PrThreadView() {
                 )}
 
                 {repository.topics.length > 0 && (
-                  <div className={styles.prTagsRow} style={{ marginTop: "1rem" }}>
+                  <div className={styles.prTagsRow} style={{ marginTop: "var(--space-md)" }}>
                     {repository.topics.map((topic) => (
                       <span key={topic} className={styles.labelChip}>
                         {topic}
@@ -1007,18 +1008,18 @@ export function PrThreadView() {
               </section>
 
               <section className={styles.prHeaderCard} aria-label="Fetch history">
-                <h3 className={styles.issueFullTitle} style={{ marginBottom: "0.75rem" }}>
+                <h3 className={styles.issueFullTitle} style={{ marginBottom: "var(--space-sm)" }}>
                   Fetch history ({thread.history.length})
                 </h3>
                 <div className={styles.stackList}>
                   {thread.history.map((entry, idx) => (
                     <div key={`${entry.evaluatedAt}-${idx}`} className={styles.checkRow}>
                       <div>
-                        <div style={{ fontSize: "0.8125rem", fontWeight: 550, color: "#ffffff" }}>
+                        <div className={styles.checkName}>
                           {formatDateTime(entry.evaluatedAt)}
                         </div>
-                        <div className={styles.userBubbleMeta}>
-                          {entry.commitsCount} commits · {entry.changedFilesCount} files · {entry.commentsCount} comments · {entry.reviewsCount} reviews · {entry.linkedIssuesCount} linked issues
+                        <div className={styles.submissionMeta}>
+                          {entry.commitsCount} commits, {entry.changedFilesCount} files, {entry.commentsCount} comments, {entry.reviewsCount} reviews, {entry.linkedIssuesCount} linked issues
                         </div>
                       </div>
                       {entry.payload ? (
@@ -1033,7 +1034,9 @@ export function PrThreadView() {
                           View snapshot
                         </button>
                       ) : (
-                        <span className={styles.statePill} data-state={entry.state.toLowerCase()}>{entry.state}</span>
+                        <span className={styles.statePill} data-state={entry.state.toLowerCase()}>
+                          {entry.state.charAt(0).toUpperCase() + entry.state.slice(1).toLowerCase()}
+                        </span>
                       )}
                     </div>
                   ))}

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function PrThreadPage() {
   return (
-    <Suspense fallback={<div style={{ padding: "2rem", color: "#8a8a8a" }}>Loading PR chat…</div>}>
+    <Suspense fallback={<div style={{ padding: "var(--space-xl)", color: "var(--color-muted)" }}>Loading PR inspection…</div>}>
       <PrThreadView />
     </Suspense>
   );
