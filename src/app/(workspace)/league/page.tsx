@@ -24,7 +24,7 @@ export default function LeaguePage() {
             <h1>League</h1>
             <p>All-time standings for verified open-source contributions.</p>
           </div>
-          <Link href="/app" className="btn btn-secondary">Score a PR</Link>
+          <Link href="/app" className="btn btn-primary">Score a PR</Link>
         </div>
         <Suspense fallback={<p className={styles.notice} role="status">Loading standings…</p>}>
           <LeagueContent />

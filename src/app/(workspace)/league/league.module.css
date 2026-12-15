@@ -1,11 +1,14 @@
+/* Hallmark · genre: modern-minimal · theme: custom (OpenScore Ledger) */
+
 .topBar {
   display: none;
 }
 
 .content {
-  width: min(100%, 64rem);
+  width: min(100%, 62rem);
   margin-inline: auto;
-  padding: clamp(2rem, 6vw, 4.75rem) clamp(1rem, 4vw, 3rem) 4rem;
+  padding: clamp(2rem, 6vw, 4.25rem) clamp(1rem, 4vw, 3rem) 4rem;
+  color: var(--color-ink);
 }
 
 .heading {
@@ -13,73 +16,99 @@
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 1.25rem;
-  margin-bottom: 2rem;
+  gap: var(--space-md);
+  margin-bottom: var(--space-xl);
 }
 
 .heading h1 {
   margin: 0;
-  font-size: clamp(2.25rem, 5vw, 3.5rem);
-  font-weight: 620;
-  letter-spacing: -0.055em;
+  font-size: clamp(2.125rem, 4.5vw, 3.25rem);
+  font-weight: 580;
+  letter-spacing: -0.04em;
   line-height: 1.05;
+  text-wrap: balance;
+  color: var(--color-ink);
 }
 
 .heading p,
 .signIn p,
 .submission p,
 .notice {
-  margin: 0.65rem 0 0;
-  color: var(--muted);
+  margin: var(--space-xs) 0 0;
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
 .personal {
-  padding: 1.25rem clamp(1rem, 3vw, 1.75rem);
-  border: 1px solid var(--line-subtle);
-  border-radius: 14px;
-  background: var(--bg-surface);
+  padding-block: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 
 .personal h2,
 .section h2 {
   margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-  letter-spacing: -0.025em;
+  font-size: var(--text-title);
+  font-weight: 580;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  text-wrap: balance;
 }
 
 .metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 1rem 0 0;
+  margin: var(--space-md) 0 0;
+}
+
+.metrics > div {
+  padding-inline-end: var(--space-lg);
+}
+
+.metrics > div + div {
+  padding-inline-start: var(--space-lg);
+  border-inline-start: var(--rule-hair) solid var(--color-rule);
 }
 
 .metrics dt,
 .standings th {
-  color: var(--muted);
-  font-size: 0.8125rem;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
 }
 
 .metrics dd {
-  margin: 0.2rem 0 0;
-  font-size: clamp(1.1rem, 3vw, 1.85rem);
-  font-weight: 600;
+  margin: var(--space-2xs) 0 0;
+  font-size: clamp(1.25rem, 3vw, 1.875rem);
+  font-weight: 580;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
+  color: var(--color-ink);
 }
 
 .metrics > div:first-child dd,
 .submissionStatus[data-status="scored"] {
-  color: var(--green-bright);
+  color: var(--color-accent-bright);
+}
+
+.submissionStatus[data-status="pending"] {
+  color: var(--color-warn-ink);
+}
+
+.submissionStatus[data-status="rejected"] {
+  color: var(--color-bad-ink);
 }
 
 .signIn {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
-  gap: 0.85rem 1.25rem;
+  gap: var(--space-sm) var(--space-md);
+  padding-block: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 
 .signIn p {
@@ -87,21 +116,31 @@
 }
 
 .section {
-  margin-top: 2.25rem;
+  margin-top: var(--space-2xl);
 }
 
 .standings {
   width: 100%;
-  margin-top: 0.75rem;
+  margin-top: var(--space-sm);
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
 
 .standings td,
 .standings th {
-  padding: 0.7rem clamp(0.4rem, 2vw, 1rem);
-  border-bottom: 1px solid var(--line-subtle);
+  padding: var(--space-sm) clamp(0.4rem, 1.5vw, 0.875rem);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
   text-align: left;
+}
+
+.standings th:first-child,
+.standings td:first-child {
+  padding-inline-start: 0;
+}
+
+.standings th:last-child,
+.standings td:last-child {
+  padding-inline-end: 0;
 }
 
 .standings th:last-child,
@@ -117,91 +156,126 @@
 }
 
 .standings td:last-child {
+  font-family: var(--font-mono);
   font-weight: 600;
 }
 
+.standings tbody tr:hover {
+  background-color: var(--color-paper-2);
+}
+
 .standings tr[data-viewer="true"] {
-  background: var(--bg-elevated);
+  background-color: var(--color-paper-2);
 }
 
 .you {
-  margin-inline-start: 0.45rem;
-  color: var(--muted);
-  font-size: 0.75rem;
+  margin-inline-start: var(--space-xs);
+  padding: 1px var(--space-xs);
+  border-radius: var(--radius-xs);
+  border: var(--rule-hair) solid var(--color-ok-line);
+  background-color: var(--color-ok-soft);
+  color: var(--color-ok-ink);
+  font-size: var(--text-xs);
+  font-weight: 500;
   white-space: nowrap;
 }
 
 .standings a,
 .submission a {
   text-decoration: underline;
-  text-decoration-color: var(--line-strong);
+  text-decoration-color: var(--color-rule-2);
   text-underline-offset: 0.22em;
 }
 
 .standings a:hover,
 .submission a:hover {
+  color: var(--color-accent);
   text-decoration-color: currentColor;
 }
 
 .submissions {
   padding: 0;
-  margin: 0.75rem 0 0;
+  margin: var(--space-sm) 0 0;
   list-style: none;
-  border-top: 1px solid var(--line-subtle);
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
 
 .submission {
-  padding: 0.85rem 0;
-  border-bottom: 1px solid var(--line-subtle);
+  padding: var(--space-sm) 0;
+  border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 
 .submissionHeader {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
+  gap: var(--space-md);
   overflow-wrap: anywhere;
 }
 
 .submissionStatus {
   flex-shrink: 0;
-  color: var(--ink-soft);
-  font-size: 0.875rem;
+  color: var(--color-ink-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 }
 
 .submission p,
 .breakdown {
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
 }
 
 .breakdown summary {
   display: list-item;
   width: fit-content;
-  margin-top: 0.45rem;
-  color: var(--ink-soft);
+  margin-top: var(--space-xs);
+  color: var(--color-ink-2);
   cursor: pointer;
 }
 
 .breakdown dl {
   max-width: 24rem;
-  margin: 0.55rem 0 0;
+  margin: var(--space-xs) 0 0;
 }
 
 .breakdown dl > div {
   display: flex;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding-block: 0.2rem;
-  color: var(--ink-soft);
+  gap: var(--space-sm);
+  padding-block: var(--space-2xs);
+  color: var(--color-ink-2);
+}
+
+.breakdown dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-width: 48rem) {
   .topBar {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: var(--space-xs);
     min-height: 3.75rem;
-    padding-inline: 1rem;
+    padding-inline: var(--space-md);
+    border-bottom: var(--rule-hair) solid var(--color-rule);
+  }
+}
+
+@media (max-width: 36rem) {
+  .metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .metrics > div {
+    padding: var(--space-sm) 0;
+  }
+
+  .metrics > div + div {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    border-top: var(--rule-hair) solid var(--color-rule);
   }
 }

@@ -78,7 +78,7 @@ function PrThreadsList({ onNavigate }: { onNavigate: () => void }) {
   if (threads.length === 0) {
     return (
       <Link href="/app" onClick={onNavigate} className={styles.sidebarEmptyItem}>
-        <span>No PR chats yet</span>
+        <span>No inspected PRs yet</span>
       </Link>
     );
   }
@@ -244,11 +244,11 @@ export function WorkspaceShell({
           </nav>
 
           <div className={styles.sidebarSection}>
-            <p className={styles.sidebarSectionLabel}>PR Chats</p>
+            <p className={styles.sidebarSectionLabel}>Inspected PRs</p>
             <Suspense
               fallback={
                 <Link href="/app" className={styles.sidebarEmptyItem}>
-                  <span>No PR chats yet</span>
+                  <span>No inspected PRs yet</span>
                 </Link>
               }
             >
@@ -295,6 +295,7 @@ export function WorkspaceProfileLink({
         width={32}
         height={32}
         loading="eager"
+        fetchPriority="high"
       />
       <span className={styles.profilePillMeta}>
         <span className={styles.profilePillName}>{displayName}</span>
