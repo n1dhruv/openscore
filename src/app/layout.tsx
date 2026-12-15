@@ -28,11 +28,16 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { themeColor: "#000000" };
+export const viewport: Viewport = { themeColor: "#060907" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-type="software" className={`${sans.variable} ${mono.variable} ${pixel.variable}`}>
+    <html
+      lang="en"
+      data-type="software"
+      data-scroll-behavior="smooth"
+      className={`${sans.variable} ${mono.variable} ${pixel.variable}`}
+    >
       <head>
         <meta name="page-type" content="software" />
         <meta name="site-kind" content="software" />
