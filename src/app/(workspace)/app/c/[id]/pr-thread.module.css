@@ -196,6 +196,12 @@
   font-size: 0.8125rem;
 }
 
+.scoreNote a {
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .scoreBreakdown {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));

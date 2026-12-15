@@ -530,7 +530,7 @@ export function PrThreadView() {
           </p>
         </section>
 
-        <PrScorePreviewCard preview={payload.scorePreview} authenticated={payload.authenticatedFetch} />
+        <PrScorePreviewCard preview={payload.scorePreview} authenticated={payload.authenticatedFetch} credit={payload.leagueCredit} />
 
         <section className={styles.linkedIssuesBox} aria-label="Linked issues">
           <div className={styles.linkedIssuesHeader}>

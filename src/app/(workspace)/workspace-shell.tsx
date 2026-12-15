@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, Suspense, useContext, useEffect, useId, useState, type ReactNode } from "react";
 import { BrandLockup } from "@/components/brand-wordmark";
-import { CloseIcon, MergeForkIcon, PlusIcon, SidebarToggleIcon } from "@/components/icons";
+import { CloseIcon, MergeForkIcon, PlusIcon, SidebarToggleIcon, StarIcon } from "@/components/icons";
 import { deletePrThread, usePrThreads } from "@/lib/pr-threads";
 import styles from "./workspace.module.css";
 
@@ -41,19 +41,32 @@ export function WorkspaceSidebarTrigger({ showMobileBrand = false }: { showMobil
   );
 }
 
-function NewChatLink({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: () => void }) {
+function WorkspaceNavLinks({ collapsed, onNavigate }: { collapsed: boolean; onNavigate: () => void }) {
   const pathname = usePathname();
   return (
-    <Link
-      href="/app"
-      onClick={onNavigate}
-      aria-current={pathname === "/app" ? "page" : undefined}
-      aria-label="New"
-      title={collapsed ? "New" : undefined}
-    >
-      <PlusIcon />
-      <span>New</span>
-    </Link>
+    <>
+      <Link
+        href="/app"
+        onClick={onNavigate}
+        aria-current={pathname === "/app" ? "page" : undefined}
+        aria-label="New"
+        title={collapsed ? "New" : undefined}
+      >
+        <PlusIcon />
+        <span>New</span>
+      </Link>
+      <Link
+        href="/league"
+        prefetch={false}
+        onClick={onNavigate}
+        aria-current={pathname === "/league" ? "page" : undefined}
+        aria-label="League"
+        title={collapsed ? "League" : undefined}
+      >
+        <StarIcon />
+        <span>League</span>
+      </Link>
+    </>
   );
 }
 
@@ -214,13 +227,19 @@ export function WorkspaceShell({
           <nav className={styles.nav} aria-label="Workspace">
             <Suspense
               fallback={
-                <Link href="/app" aria-label="New" title={collapsed ? "New" : undefined}>
-                  <PlusIcon />
-                  <span>New</span>
-                </Link>
+                <>
+                  <Link href="/app" aria-label="New" title={collapsed ? "New" : undefined}>
+                    <PlusIcon />
+                    <span>New</span>
+                  </Link>
+                  <Link href="/league" prefetch={false} aria-label="League" title={collapsed ? "League" : undefined}>
+                    <StarIcon />
+                    <span>League</span>
+                  </Link>
+                </>
               }
             >
-              <NewChatLink collapsed={collapsed} onNavigate={closeMobile} />
+              <WorkspaceNavLinks collapsed={collapsed} onNavigate={closeMobile} />
             </Suspense>
           </nav>
 

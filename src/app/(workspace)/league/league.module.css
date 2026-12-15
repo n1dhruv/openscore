@@ -1,0 +1,207 @@
+.topBar {
+  display: none;
+}
+
+.content {
+  width: min(100%, 64rem);
+  margin-inline: auto;
+  padding: clamp(2rem, 6vw, 4.75rem) clamp(1rem, 4vw, 3rem) 4rem;
+}
+
+.heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.heading h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 620;
+  letter-spacing: -0.055em;
+  line-height: 1.05;
+}
+
+.heading p,
+.signIn p,
+.submission p,
+.notice {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.personal {
+  padding: 1.25rem clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--line-subtle);
+  border-radius: 14px;
+  background: var(--bg-surface);
+}
+
+.personal h2,
+.section h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0 0;
+}
+
+.metrics dt,
+.standings th {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.metrics dd {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.1rem, 3vw, 1.85rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.metrics > div:first-child dd,
+.submissionStatus[data-status="scored"] {
+  color: var(--green-bright);
+}
+
+.signIn {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.25rem;
+}
+
+.signIn p {
+  margin: 0;
+}
+
+.section {
+  margin-top: 2.25rem;
+}
+
+.standings {
+  width: 100%;
+  margin-top: 0.75rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.standings td,
+.standings th {
+  padding: 0.7rem clamp(0.4rem, 2vw, 1rem);
+  border-bottom: 1px solid var(--line-subtle);
+  text-align: left;
+}
+
+.standings th:last-child,
+.standings th:nth-last-child(2),
+.standings td:last-child,
+.standings td:nth-last-child(2) {
+  text-align: right;
+}
+
+.standings td:nth-child(2) {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.standings td:last-child {
+  font-weight: 600;
+}
+
+.standings tr[data-viewer="true"] {
+  background: var(--bg-elevated);
+}
+
+.you {
+  margin-inline-start: 0.45rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.standings a,
+.submission a {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.22em;
+}
+
+.standings a:hover,
+.submission a:hover {
+  text-decoration-color: currentColor;
+}
+
+.submissions {
+  padding: 0;
+  margin: 0.75rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--line-subtle);
+}
+
+.submission {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.submissionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.submissionStatus {
+  flex-shrink: 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.submission p,
+.breakdown {
+  font-size: 0.875rem;
+}
+
+.breakdown summary {
+  display: list-item;
+  width: fit-content;
+  margin-top: 0.45rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.breakdown dl {
+  max-width: 24rem;
+  margin: 0.55rem 0 0;
+}
+
+.breakdown dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.2rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 48rem) {
+  .topBar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 3.75rem;
+    padding-inline: 1rem;
+  }
+}

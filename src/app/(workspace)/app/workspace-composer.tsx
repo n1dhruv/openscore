@@ -11,9 +11,9 @@ import styles from "../workspace.module.css";
 
 const EXAMPLE_PR_URL = "https://github.com/prettier/prettier/pull/20716";
 
-export function WorkspaceComposer() {
+export function WorkspaceComposer({ initialUrl = "" }: { initialUrl?: string }) {
   const router = useRouter();
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initialUrl);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
