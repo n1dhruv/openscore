@@ -97,6 +97,8 @@ test("the inspector scores an independently merged PR, withholds unverified bonu
   let hasAdmin = false;
   let closingPrId = prId;
   let truncateFiles = false;
+  let activityPageCount = 1;
+  let failedActivityPage = 0;
   const fetchFixture = async (url, init) => {
     const { pathname } = new URL(url);
     if (pathname === prPath) {
@@ -122,9 +124,16 @@ test("the inspector scores an independently merged PR, withholds unverified bonu
       return Response.json([{ id: 11 }], { headers: { Link: `<https://api.github.com${repoPath}/contributors?per_page=1&page=5>; rel="last"` } });
     }
     if (pathname === `${repoPath}/commits`) {
-      assert.equal(new URL(url).searchParams.get("sha"), "main");
-      assert.equal(new URL(url).searchParams.get("until"), "2020-12-01T10:00:00.000Z");
-      return Response.json(["2020-11-22T10:00:00Z", "2020-11-28T10:00:00Z"].map((date) => ({ commit: { committer: { date } } })));
+      const next = new URL(url);
+      assert.equal(next.searchParams.get("sha"), "main");
+      assert.equal(next.searchParams.get("until"), "2020-12-01T10:00:00.000Z");
+      const page = Number(next.searchParams.get("page") ?? "1");
+      if (page === failedActivityPage) return new Response(null, { status: 503 });
+      next.searchParams.set("page", String(page + 1));
+      const headers = page < activityPageCount ? { Link: `<${next}>; rel="next"` } : undefined;
+      const dates = page > 3 ? ["2020-11-12T10:00:00Z", "2020-11-06T10:00:00Z"]
+        : ["2020-11-22T10:00:00Z", "2020-11-28T10:00:00Z"];
+      return Response.json(dates.map((date) => ({ commit: { committer: { date } } })), { headers });
     }
     if (pathname === `${prPath}/files`) {
       const files = [
@@ -176,6 +185,20 @@ test("the inspector scores an independently merged PR, withholds unverified bonu
 
   const authored = await inspectGitHubPr(parsed, "session-fixture", 11);
   assert.deepEqual(scorePullRequest(authored.evidence), authenticated.score);
+
+  activityPageCount = 5;
+  assert.equal((await read()).repositoryIncomplete, true);
+  const busyRepository = await inspectGitHubPr(parsed, "session-fixture", 11);
+  assert.equal(busyRepository.payload.scorePreview.repositoryIncomplete, false);
+  const busyRepositoryScore = scorePullRequest(busyRepository.evidence);
+  assert.equal(busyRepositoryScore.status, "scored");
+  assert.equal(busyRepositoryScore.breakdown.repository.activeWeeks, 4);
+
+  failedActivityPage = 4;
+  const interrupted = await inspectGitHubPr(parsed, "session-fixture", 11);
+  assert.equal(scorePullRequest(interrupted.evidence).reason, "incomplete_repository_metrics");
+  failedActivityPage = 0;
+  activityPageCount = 1;
 
   const otherAccount = await inspectGitHubPr(parsed, "session-fixture", 22);
   assert.equal(otherAccount.evidence, null);

@@ -52,7 +52,7 @@ async function githubFetchRaw(pathOrUrl: string, token: string | null, init: Req
     ...init,
     cache: "no-store",
     redirect: "manual",
-    signal: AbortSignal.timeout(10_000),
+    signal: init.signal ?? AbortSignal.timeout(10_000),
     headers: {
       ...apiHeaders(token),
       ...(init.headers as Record<string, string> | undefined),
@@ -72,8 +72,8 @@ async function githubFetchRaw(pathOrUrl: string, token: string | null, init: Req
   return response;
 }
 
-async function githubRestResponse(path: string, token: string | null): Promise<Response> {
-  const response = await githubFetchRaw(path, token);
+async function githubRestResponse(path: string, token: string | null, signal?: AbortSignal): Promise<Response> {
+  const response = await githubFetchRaw(path, token, { signal });
   if (!response.ok) {
     if (response.status === 404) {
       throw new GitHubPrFetchError(404, "Pull request not found or belongs to a private repository.");
@@ -99,13 +99,18 @@ async function githubRestJson<T>(path: string, token: string | null): Promise<T>
   return response.json() as Promise<T>;
 }
 
-async function githubRestList<T>(path: string, token: string | null, warnings: string[], label: string): Promise<T[]> {
+async function githubRestList<T>(
+  path: string,
+  token: string | null,
+  warnings: string[],
+  label: string,
+  { maxPages = 3, signal }: { maxPages?: number; signal?: AbortSignal } = {},
+): Promise<T[]> {
   const items: T[] = [];
   let next: string | undefined = path;
-  // shortcut: cap each list at three pages until the inspector can load more on demand.
-  for (let page = 0; next && page < 3; page++) {
+  for (let page = 0; next && page < maxPages; page++) {
     try {
-      const response = await githubRestResponse(next, token);
+      const response = await githubRestResponse(next, token, signal);
       const data = await response.json() as T[];
       if (!Array.isArray(data)) throw new Error("Expected a list from GitHub.");
       items.push(...data);
@@ -236,6 +241,7 @@ async function fetchDefaultBranchActivity(
   defaultBranch: string,
   mergedAt: number,
   token: string | null,
+  verifyForCredit: boolean,
 ) {
   const params = new URLSearchParams({
     sha: defaultBranch,
@@ -246,6 +252,7 @@ async function fetchDefaultBranchActivity(
   const warnings: string[] = [];
   const commits = await githubRestList<{ commit?: { committer?: { date?: string } } }>(
     `${repoBase}/commits?${params}`, token, warnings, "Default branch activity",
+    verifyForCredit ? { maxPages: Infinity, signal: AbortSignal.timeout(10_000) } : undefined,
   );
   const timestamps = commits.map((item) => Date.parse(item.commit?.committer?.date ?? ""));
   const validTimes = timestamps.filter(Number.isFinite);
@@ -810,7 +817,7 @@ export async function inspectGitHubPr(
     fetchCheckRuns(canonicalOwner, canonicalRepo, headSha, token, warnings),
     pr.merged && visibility === "public" && mergerKind === "user" && pr.author.id !== pr.mergedBy?.id &&
       pr.author.id !== repository.ownerId && authorControl !== true && rawRepo.default_branch && Number.isFinite(mergedAt)
-      ? fetchDefaultBranchActivity(repoBase, rawRepo.default_branch, mergedAt, token)
+      ? fetchDefaultBranchActivity(repoBase, rawRepo.default_branch, mergedAt, token, contributorId !== undefined)
       : { timestamps: [], complete: false },
   ]);
   const linkedIssues = linkedIssueResults.filter((item): item is PrLinkedIssue => item !== null);
