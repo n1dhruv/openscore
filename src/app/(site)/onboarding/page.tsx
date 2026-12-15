@@ -12,7 +12,7 @@ export default function OnboardingPage({ searchParams }: PageProps<"/onboarding"
   return (
     <section className="band-section account-section" aria-labelledby="onboarding-heading">
       <div className="wrap">
-        <div className="surface-card account-card account-card-narrow">
+        <div className="account-card account-card-narrow">
           <h1 className="section-title" id="onboarding-heading">Set up your account</h1>
           <Suspense fallback={<p role="status">Loading setup…</p>}>
             <OnboardingForm searchParams={searchParams} />

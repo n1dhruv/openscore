@@ -2,30 +2,41 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AccountCta, SessionAccountCta } from "@/components/auth-buttons";
 import { BrandLockup } from "@/components/brand-wordmark";
-import { GitHubIcon } from "@/components/icons";
+import { GitHubIcon, StarIcon } from "@/components/icons";
+import { SiteHeaderMenu } from "@/components/site-header-menu";
 
 const repository = "n1dhruv/oss_competitor";
+const repositoryUrl = `https://github.com/${repository}`;
 
 export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="wrap site-header-inner">
-        <div className="header-actions">
+        <div className="header-left">
           <Link className="site-brand" href="/#top">
             <BrandLockup />
           </Link>
-          <Suspense fallback={<RepositoryLink />}>
-            <RepositoryNavigation />
-          </Suspense>
+          <nav className="site-nav" aria-label="Primary">
+            <Link className="site-nav-link" href="/app">
+              Workspace
+            </Link>
+            <Link className="site-nav-link" href="/league" prefetch={false}>
+              League
+            </Link>
+            <Link className="site-nav-link" href="/how-it-works">
+              How it works
+            </Link>
+          </nav>
         </div>
 
         <div className="header-actions">
-          <Link className="btn btn-secondary" href="/app">
-            Workspace
-          </Link>
-          <Suspense fallback={<AccountCta githubUserId={null} configured className="btn btn-primary header-signin-cta" />}>
-            <SessionAccountCta className="btn btn-primary header-signin-cta" />
+          <Suspense fallback={<RepositoryLink />}>
+            <RepositoryNavigation />
           </Suspense>
+          <Suspense fallback={<AccountCta githubUserId={null} configured className="btn btn-secondary" />}>
+            <SessionAccountCta className="btn btn-secondary" />
+          </Suspense>
+          <SiteHeaderMenu repositoryUrl={repositoryUrl} />
         </div>
       </div>
     </header>
@@ -48,12 +59,19 @@ function RepositoryLink({ stars }: { stars?: number }) {
 
   return (
     <a
-      className="btn btn-secondary"
-      href={`https://github.com/${repository}`}
-      aria-label={count ? `GitHub, ${count} ${stars === 1 ? "star" : "stars"}` : undefined}
+      className="header-repo-link header-repo-desktop"
+      href={repositoryUrl}
+      aria-label={count ? `GitHub repository, ${count} ${stars === 1 ? "star" : "stars"}` : "GitHub repository"}
     >
       <GitHubIcon />
-      <span>{count ? `⭐ ${count}` : "GitHub"}</span>
+      {count ? (
+        <>
+          <StarIcon />
+          <span className="tabular-nums">{count}</span>
+        </>
+      ) : (
+        <span>GitHub</span>
+      )}
     </a>
   );
 }

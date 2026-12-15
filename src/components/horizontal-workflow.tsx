@@ -5,14 +5,13 @@ import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { PullRequestIcon } from "@/components/icons";
 import { workflowSteps } from "@/lib/scoring-spec";
 
 if (typeof document !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
-/** Pinned GSAP ScrollTrigger section that translates vertical scrolling into smooth horizontal panels. */
+/** Pinned GSAP ScrollTrigger section that translates vertical scrolling into horizontal panels. */
 export function HorizontalWorkflow() {
   const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -23,23 +22,6 @@ export function HorizontalWorkflow() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.from(".hscroll-pop", {
-          y: 34,
-          scale: 0.97,
-          opacity: 0,
-          duration: 0.75,
-          stagger: 0.08,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 84%",
-            once: true,
-          },
-        });
-      });
 
       mm.add(
         {
@@ -61,7 +43,7 @@ export function HorizontalWorkflow() {
 
           const getNavHeight = () => {
             const header = document.querySelector(".site-header");
-            return header ? Math.round(header.getBoundingClientRect().height) : 76;
+            return header ? Math.round(header.getBoundingClientRect().height) : 68;
           };
 
           const getScrollDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
@@ -105,7 +87,7 @@ export function HorizontalWorkflow() {
     }
 
     const header = document.querySelector(".site-header");
-    const navH = header ? header.getBoundingClientRect().height : 76;
+    const navH = header ? header.getBoundingClientRect().height : 68;
     const sectionTop = section.getBoundingClientRect().top + window.scrollY - navH;
     const maxScroll = Math.max(1, section.offsetHeight - (window.innerHeight - navH));
     const ratio = workflowSteps.length > 1 ? index / (workflowSteps.length - 1) : 0;
@@ -123,13 +105,13 @@ export function HorizontalWorkflow() {
       aria-labelledby="workflow-heading"
     >
       <div className="hscroll-pin">
-        <div className="wrap hscroll-top hscroll-pop">
+        <div className="wrap hscroll-top">
           <div>
             <h2 id="workflow-heading" className="section-title">
-              From merged PR to <span className="text-green">verified rank</span>
+              From merged pull request to verified rank
             </h2>
             <p className="section-sub">
-              Scroll to move through the four stages of every OpenScore submission.
+              Four server-checked stages move every public PR into the all-time standings.
             </p>
           </div>
 
@@ -143,7 +125,7 @@ export function HorizontalWorkflow() {
                   aria-selected={index === activeIndex}
                   className="hscroll-dot-btn tabular-nums"
                   onClick={() => jumpToStage(index)}
-                  title={`${step} · ${tag}`}
+                  title={`Stage ${step}: ${tag}`}
                 >
                   {step}
                 </button>
@@ -152,7 +134,7 @@ export function HorizontalWorkflow() {
           </div>
         </div>
 
-        <div ref={viewportRef} className="hscroll-viewport hscroll-pop">
+        <div ref={viewportRef} className="hscroll-viewport">
           <div ref={trackRef} className="hscroll-track">
             {workflowSteps.map(({ step, tag, title, description, previewLabel, previewValue }, index) => (
               <article
@@ -161,9 +143,7 @@ export function HorizontalWorkflow() {
                 data-active={index === activeIndex}
               >
                 <div className="hscroll-card-top">
-                  <span className="rank-badge" data-leader={index === activeIndex}>
-                    {step}
-                  </span>
+                  <span className="hscroll-card-step tabular-nums">Stage {step}</span>
                   <span className="hscroll-card-tag">{tag}</span>
                 </div>
 
@@ -181,13 +161,12 @@ export function HorizontalWorkflow() {
           </div>
         </div>
 
-        <div className="wrap hscroll-footer hscroll-pop">
+        <div className="wrap hscroll-footer">
           <div className="hscroll-rail" aria-hidden="true">
             <span ref={progressRef} className="hscroll-rail-fill" />
           </div>
           <Link className="text-link" href="/how-it-works">
-            <PullRequestIcon />
-            <span>See how verification works</span>
+            See how verification works
           </Link>
         </div>
       </div>

@@ -64,36 +64,36 @@ export const workflowSteps = [
     tag: "Identity",
     title: "Sign in with GitHub",
     description:
-      "Connect your GitHub identity once. OpenScore tracks your stable GitHub account ID so username changes never split your record.",
-    previewLabel: "GitHub OAuth · Stable ID",
-    previewValue: "account_id #849201 · Bound across handle renames",
+      "Connect your GitHub account once. OpenScore keys your record to your numeric GitHub ID so username changes stay unified.",
+    previewLabel: "Account binding",
+    previewValue: "Numeric GitHub account ID preserved across handle renames",
   },
   {
     step: "02",
     tag: "Submission",
     title: "Submit a merged PR URL",
     description:
-      "Paste any merged GitHub pull request link. The engine validates the URL and fetches merge, diff, issue, test, and review evidence directly from GitHub.",
-    previewLabel: "Server Verification",
-    previewValue: "github.com/org/repo/pull/482 · Merger != Author",
+      "Paste any public GitHub pull request link. The verifier checks authorship, merge status, and repository ownership on the server.",
+    previewLabel: "Eligibility check",
+    previewValue: "PR author matches contributor, merged by a different account",
   },
   {
     step: "03",
-    tag: "Scoring Engine",
-    title: "Earn deterministic points",
+    tag: "Scoring engine",
+    title: "Score six verified signals",
     description:
-      "Each verified PR scores up to 10.0 reproducible points across merge validity, repo context, effective diff scope, linked issue, regression tests, and review.",
-    previewLabel: "6 Signals · Max 10.0 PTS",
-    previewValue: "4.0 base + 1.5 repo + 1.0 scope + 1.5 issue + 1.0 tests + 1.0 review",
+      "Each eligible PR scores up to 10.0 reproducible points across base validity, repository context, scope, issue closure, tests, and approval.",
+    previewLabel: "Deterministic cap",
+    previewValue: "4.0 base + 1.5 repo + 1.0 scope + 1.5 issue + 1.0 tests + 1.0 approval",
   },
   {
     step: "04",
-    tag: "Global Rank",
-    title: "Climb the tied scoreboard",
+    tag: "Standings",
+    title: "Climb the tied league table",
     description:
-      "Credited PR scores sum on one all-time global scoreboard where equal totals share the exact same rank and every score breakdown remains inspectable.",
-    previewLabel: "All-Time Standings",
-    previewValue: "#01 48.6 pts  ·  #01 48.6 pts  ·  #03 41.2 pts",
+      "Credited PR scores sum on one all-time scoreboard where equal totals share the exact same rank and breakdowns stay inspectable.",
+    previewLabel: "All-time ranking",
+    previewValue: "Equal cumulative totals share the exact rank without tie-breakers",
   },
 ] as const;
 

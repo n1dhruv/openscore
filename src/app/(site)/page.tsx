@@ -2,10 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AccountCta, GitHubSignInButton, SessionAccountCta, SignOutButton } from "@/components/auth-buttons";
 import { BrandWordmark } from "@/components/brand-wordmark";
-import { HeroIntroInteractive } from "@/components/hero-intro-interactive";
+import { HeroLedgerPreview } from "@/components/hero-ledger-preview";
 import { HorizontalWorkflowLazy } from "@/components/horizontal-workflow-lazy";
-import { CheckShieldIcon, MouseScrollIcon, PullRequestIcon } from "@/components/icons";
-import { ScrollRevealLazy } from "@/components/scroll-reveal-lazy";
+import { PullRequestIcon } from "@/components/icons";
 import { authConfigured } from "@/lib/auth/config";
 import { integrityRules } from "@/lib/scoring-spec";
 
@@ -24,87 +23,87 @@ export default function Home({ searchParams }: PageProps<"/">) {
         <AuthErrorBanner searchParams={searchParams} />
       </Suspense>
 
-      <HeroIntroInteractive>
-        <div className="wrap hero-center">
-          <h1 id="landing-title" className="hero-wordmark hero-enter" style={{ animationDelay: "0ms" }}>
-            <BrandWordmark />
-          </h1>
+      <section id="top" className="hero-stage" aria-labelledby="landing-title">
+        <div className="wrap hero-grid">
+          <div className="hero-copy-col">
+            <p className="hero-wordmark" aria-hidden="true">
+              <BrandWordmark />
+            </p>
 
-          <p className="hero-headline hero-enter" style={{ animationDelay: "70ms" }}>
-            Global rankings for <span className="text-green no-break">open-source</span> contributors.
-          </p>
+            <h1 id="landing-title" className="hero-headline">
+              Verified rankings for open-source pull requests
+            </h1>
 
-          <p className="hero-lead hero-enter" style={{ animationDelay: "140ms" }}>
-            Submit any merged GitHub pull request URL. Earn up to{" "}
-            <strong className="text-green tabular-nums">10.0 verified points</strong>{" "}
-            from real merge, repository, issue, test, and review evidence.
-          </p>
+            <p className="hero-lead">
+              Score any merged GitHub PR up to 10.0 verified points.
+            </p>
 
-          <div className="hero-actions hero-enter" style={{ animationDelay: "210ms" }}>
-            <Link className="btn btn-primary btn-lg" href="/app">
-              <PullRequestIcon />
-              <span>Score my PR</span>
-            </Link>
+            <div className="hero-actions">
+              <Link className="btn btn-primary btn-lg" href="/app">
+                <PullRequestIcon />
+                <span>Score my PR</span>
+              </Link>
+              <Link className="btn btn-ghost btn-lg" href="/how-it-works">
+                How scoring works
+              </Link>
+            </div>
           </div>
 
-          <a
-            className="hero-scroll-mouse hero-enter"
-            style={{ animationDelay: "300ms" }}
-            href="#workflow"
-            aria-label="Scroll to workflow"
-          >
-            <MouseScrollIcon />
-          </a>
+          <HeroLedgerPreview />
         </div>
-      </HeroIntroInteractive>
+      </section>
 
       <HorizontalWorkflowLazy />
 
       <section id="integrity" className="band-section" aria-labelledby="integrity-heading">
-        <ScrollRevealLazy className="wrap integrity-editorial">
-          <div className="integrity-lead pop-item">
+        <div className="wrap integrity-editorial">
+          <div className="integrity-lead">
             <h2 id="integrity-heading" className="section-title">
-              Built for <span className="text-green">verifiable</span> fairness
+              Built for verifiable fairness
             </h2>
             <p className="section-sub">
-              No self-merges, no duplicate credits, and no black-box numbers. Every rule is enforced deterministically on the server.
+              Every eligibility boundary and score calculation is enforced deterministically on the server before credit counts.
             </p>
-            <div style={{ marginTop: "1.5rem" }}>
+            <div className="integrity-action">
               <Link className="btn btn-secondary" href="/how-it-works#scoring">
                 Inspect scoring rules
               </Link>
             </div>
           </div>
 
-          <div className="integrity-grid">
-            {integrityRules.map(({ id, title, detail }) => (
-              <article key={id} className="surface-card pop-item">
-                <div style={{ display: "flex", alignItems: "flex-start", gap: "0.65rem" }}>
-                  <CheckShieldIcon style={{ color: "var(--green)", flexShrink: 0, marginTop: "0.2rem" }} />
+          <ol className="integrity-ledger">
+            {integrityRules.map(({ id, title, detail }, index) => (
+              <li key={id} className="integrity-row">
+                <span className="integrity-row-num tabular-nums">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <div className="integrity-row-body">
                   <h3>{title}</h3>
+                  <p>{detail}</p>
                 </div>
-                <p>{detail}</p>
-              </article>
+              </li>
             ))}
-          </div>
-        </ScrollRevealLazy>
+          </ol>
+        </div>
       </section>
 
       <section className="closing-band" aria-labelledby="closing-heading">
-        <ScrollRevealLazy className="wrap closing-inner">
-          <h2 id="closing-heading" className="closing-display pop-item">
-            <span className="text-white">Ship code. </span>
-            <span className="text-green">Prove it.</span>
+        <div className="wrap closing-inner">
+          <h2 id="closing-heading" className="closing-display">
+            Every merged PR counts once worldwide
           </h2>
-          <p className="section-sub pop-item" style={{ marginTop: 0 }}>
-            One global all-time scoreboard grounded in independent, reproducible open-source pull request evidence.
+          <p className="closing-sub">
+            Connect GitHub to inspect your own pull requests, verify evidence on the server, and join the all-time standings.
           </p>
-          <div className="hero-actions pop-item">
+          <div className="hero-actions">
             <Suspense fallback={<AccountCta githubUserId={null} configured />}>
               <SessionAccountCta />
             </Suspense>
+            <Link className="btn btn-ghost btn-lg" href="/league" prefetch={false}>
+              View league standings
+            </Link>
           </div>
-        </ScrollRevealLazy>
+        </div>
       </section>
     </>
   );
