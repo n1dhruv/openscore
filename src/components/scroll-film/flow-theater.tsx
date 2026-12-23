@@ -161,19 +161,19 @@ export function FlowTheater({
             headDotRef.current.style.opacity = pProg > 0.01 && pProg < 0.995 ? "1" : "0";
           }
 
-          // Smooth camera tracking down the tall world canvas so the active milestone sits framed cleanly
+          // Lock camera directly to the glowing SVG ribbon tip's REAL vertical position so
+          // every milestone (01, 02, 03, 04) sits centered at ~48% viewport height right as the tip touches it!
           const vp = viewportRef.current;
           const world = worldRef.current;
-          if (cameraRef.current && vp && world) {
+          if (cameraRef.current && vp && world && pathRef.current) {
             const vpH = vp.clientHeight || window.innerHeight - 68;
             const worldH = world.offsetHeight || 1600;
             const maxPan = Math.max(0, worldH - vpH + 40);
-            // Hold camY=0 until the ribbon reaches Node 01 so the full headline stays visible,
-            // then glide smoothly past 02 -> 03 -> 04 -> bottom center exit stem!
-            const panU = clamp((pProg - 0.14) / 0.84);
-            const focusY = lerp(0, maxPan, panU);
+            const pt = pathRef.current.getPointAtLength(len * pProg);
+            const tipScreenY = (pt.y / 2140) * worldH;
+            const targetCamY = tipScreenY - vpH * 0.48;
             const exitLift = retract * 42;
-            const camY = -Math.max(0, Math.min(maxPan, focusY)) - exitLift;
+            const camY = -Math.max(0, Math.min(maxPan, targetCamY)) - exitLift;
             cameraRef.current.style.transform = `translate3d(0, ${camY.toFixed(1)}px, 0)`;
           }
 

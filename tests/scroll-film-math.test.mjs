@@ -57,16 +57,22 @@ test("beam travels monotonically across all four nodes and seals draw in sequenc
   assert.ok(b0 < b1 && b1 < b2 && b2 < b3, "beam progress should strictly increase");
   assert.equal(b3, 1);
 
-  // Roadmap path & step reveals
-  const ft0 = computeFilmState(0.20).flowTheater;
-  const ft1 = computeFilmState(0.315).flowTheater;
-  const ft2 = computeFilmState(0.415).flowTheater;
-  const ft3 = computeFilmState(0.49).flowTheater;
+  // Roadmap path & step reveals locked to exact SVG arc-length fractions (0.2365, 0.5155, 0.7015, 0.8842)
+  const ft0 = computeFilmState(0.145 + 0.345 * 0.24).flowTheater;
+  const ft1 = computeFilmState(0.145 + 0.345 * 0.53).flowTheater;
+  const ft2 = computeFilmState(0.145 + 0.345 * 0.73).flowTheater;
+  const ft3 = computeFilmState(0.145 + 0.345 * 0.94).flowTheater;
   assert.equal(ft0.activeStep, 0);
-  assert.ok(ft1.urlType > 0.5, "PR URL should type across step 02");
-  assert.ok(ft2.passedCount >= 2, "scanline should pass verification gates");
+  assert.equal(ft0.nodeReveals[0], 1);
+  assert.equal(ft1.activeStep, 1);
+  assert.equal(ft1.nodeReveals[1], 1);
+  assert.ok(ft1.urlType > 0.5, "PR URL should type while step 02 is focused");
+  assert.equal(ft2.activeStep, 2);
+  assert.equal(ft2.nodeReveals[2], 1);
+  assert.ok(ft2.passedCount >= 2, "scanline should pass verification gates while step 03 is focused");
   assert.equal(ft3.activeStep, 3);
-  assert.ok(ft3.leagueBars > 0.8 && ft3.tieLock > 0.8, "league bars and #1 tie bracket lock");
+  assert.equal(ft3.nodeReveals[3], 1);
+  assert.ok(ft3.leagueBars > 0.8 && ft3.tieLock > 0.8, "league bars and #1 tie bracket lock at step 04");
 
   const midSeal = computeFilmState(0.585);
   assert.ok(midSeal.sealDraws[0] > midSeal.sealDraws[1], "first seal leads second");

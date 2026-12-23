@@ -78,6 +78,8 @@ export const FILM_SEALS = [
   },
 ] as const;
 
+export const ROADMAP_NODE_FRACS = [0.2365, 0.5155, 0.7015, 0.8842] as const;
+
 export const TIMELINE = {
   heroRippleEnd: 0.13,
   heroExitStart: 0.065,
@@ -89,8 +91,13 @@ export const TIMELINE = {
   flowEnterEnd: 0.175,
   beamStart: 0.145,
   beamEnd: 0.49,
-  /** Approximate ribbon path fractions where nodes 01..04 sit on the looping S-curve. */
-  nodeHits: [0.195, 0.295, 0.39, 0.468] as const,
+  /** Derived directly from ROADMAP_NODE_FRACS so jump links & node states match the SVG tip exactly. */
+  nodeHits: [
+    0.145 + (0.49 - 0.145) * 0.2365,
+    0.145 + (0.49 - 0.145) * 0.5155,
+    0.145 + (0.49 - 0.145) * 0.7015,
+    0.145 + (0.49 - 0.145) * 0.8842,
+  ] as const,
   flowExitStart: 0.492,
   flowExitEnd: 0.535,
 
@@ -379,16 +386,32 @@ export function computeFilmState(rawProgress: number): FilmState {
   else if (p >= 0.51) activeChapterIndex = 2;
   else if (p >= 0.13) activeChapterIndex = 1;
 
-  // Seamless winding S-curve roadmap state (100% pure function of p, reversible on scroll up)
-  const pathProgress = easeInOutCubic(seg(p, TIMELINE.beamStart, TIMELINE.beamEnd));
-  const stepFloat = clamp((p - TIMELINE.nodeHits[0]) / (TIMELINE.nodeHits[3] - TIMELINE.nodeHits[0]), 0, 1) * 3;
+  // Seamless winding S-curve roadmap state: linear path progress keeps the camera & every node
+  // locked 1:1 to the glowing SVG ribbon tip (no premature/late triggers across the curl loop).
+  const pathProgress = seg(p, TIMELINE.beamStart, TIMELINE.beamEnd);
+
+  // Continuous step index in [0, 3] interpolated strictly across the measured node arc fractions
+  let stepFloat = 0;
+  if (pathProgress >= ROADMAP_NODE_FRACS[3]) {
+    stepFloat = 3;
+  } else if (pathProgress <= ROADMAP_NODE_FRACS[0]) {
+    stepFloat = 0;
+  } else {
+    for (let i = 0; i < 3; i += 1) {
+      if (pathProgress >= ROADMAP_NODE_FRACS[i] && pathProgress <= ROADMAP_NODE_FRACS[i + 1]) {
+        stepFloat = i + (pathProgress - ROADMAP_NODE_FRACS[i]) / (ROADMAP_NODE_FRACS[i + 1] - ROADMAP_NODE_FRACS[i]);
+        break;
+      }
+    }
+  }
   const activeStep = Math.round(stepFloat);
 
-  const nodeReveals = TIMELINE.nodeHits.map((hit) =>
-    easeOutExpo(seg(p, hit - 0.032, hit + 0.025))
+  // Each node & screen begins fading in slightly before the ribbon tip touches it and hits 1.0 right on contact
+  const nodeReveals = ROADMAP_NODE_FRACS.map((frac) =>
+    easeOutCubic(clamp((pathProgress - (frac - 0.085)) / 0.085))
   ) as [number, number, number, number];
-  const nodePulses = TIMELINE.nodeHits.map((hit) =>
-    seg(p, hit - 0.01, hit + 0.055)
+  const nodePulses = ROADMAP_NODE_FRACS.map((frac) =>
+    clamp((pathProgress - (frac - 0.015)) / 0.095)
   ) as [number, number, number, number];
 
   const windows = [0, 1, 2, 3].map((idx): FlowWindowPose => ({
@@ -402,18 +425,19 @@ export function computeFilmState(rawProgress: number): FilmState {
     activeGlow: idx === activeStep ? 1 : 0,
   })) as [FlowWindowPose, FlowWindowPose, FlowWindowPose, FlowWindowPose];
 
-  const idMorph = easeInOutCubic(seg(p, 0.19, 0.245));
-  const urlType = easeOutCubic(seg(p, 0.275, 0.325));
-  const inspectPress = Math.sin(seg(p, 0.325, 0.345) * Math.PI);
-  const tabsReveal = easeOutExpo(seg(p, 0.295, 0.342));
-  const scanlineY = easeInOutCubic(seg(p, 0.37, 0.432));
+  // Internal micro-animations keyed directly to pathProgress while each node is dead-center on screen!
+  const idMorph = easeInOutCubic(seg(pathProgress, 0.21, 0.36));
+  const urlType = easeOutCubic(seg(pathProgress, 0.45, 0.56));
+  const inspectPress = Math.sin(seg(pathProgress, 0.56, 0.60) * Math.PI);
+  const tabsReveal = easeOutExpo(seg(pathProgress, 0.50, 0.61));
+  const scanlineY = easeInOutCubic(seg(pathProgress, 0.64, 0.80));
   const gateThresholds = [0.16, 0.38, 0.62, 0.84] as const;
   const gatePasses = gateThresholds.map((th) =>
     easeOutCubic(clamp((scanlineY - th + 0.08) / 0.14))
   ) as [number, number, number, number];
   const passedCount = gatePasses.reduce((sum, v) => sum + (v >= 0.75 ? 1 : 0), 0);
-  const leagueBars = easeOutExpo(seg(p, 0.448, 0.486));
-  const tieLock = easeOutBack(seg(p, 0.464, 0.495), 1.0);
+  const leagueBars = easeOutExpo(seg(pathProgress, 0.82, 0.94));
+  const tieLock = easeOutBack(seg(pathProgress, 0.88, 0.97), 1.0);
 
   const flowTheater: FlowTheaterState = {
     pathProgress,
