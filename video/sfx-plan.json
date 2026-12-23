@@ -1,0 +1,29 @@
+{
+  "fps": 60,
+  "frames": 900,
+  "bpm": 128,
+  "beatZeroS": 0,
+  "beatsPerBar": 4,
+  "key": "E",
+  "seed": 5309,
+  "snap": "none",
+  "ceilingDb": -1.2,
+  "cues": [
+    { "kind": "tick", "variant": "ui", "frame": 1, "gainDb": 5, "duckDb": 2, "label": "commit wall opens" },
+    { "kind": "swish", "variant": "out", "frame": 56, "gainDb": 1, "label": "commit noise fades" },
+    { "kind": "press", "variant": "confirm", "frame": 113, "gainDb": 2, "label": "OpenScore reveal" },
+    { "kind": "whoosh", "variant": "fast", "frame": 225, "gainDb": 0, "label": "profile view enter" },
+    { "kind": "pop", "variant": "cork", "frame": 253, "gainDb": 1, "label": "onboarding role pills" },
+    { "kind": "swish", "variant": "in", "frame": 290, "gainDb": 1, "label": "daily to weekly morph" },
+    { "kind": "whoosh", "variant": "fast", "frame": 366, "gainDb": 0, "label": "/app workspace enter" },
+    { "kind": "press", "variant": "confirm", "frame": 400, "gainDb": 1, "label": "PR URL submitted" },
+    { "kind": "chime", "variant": "glint", "frame": 422, "gainDb": 1, "label": "6-tab inspector unfolds" },
+    { "kind": "press", "variant": "thock", "frame": 506, "gainDb": 4, "duckDb": 3, "label": "NO SELF-MERGES slam" },
+    { "kind": "pop", "variant": "cork", "frame": 534, "gainDb": 2, "duckDb": 2, "label": "NO DUPLICATES snap" },
+    { "kind": "riser", "variant": "soft", "frame": 563, "beats": 4, "bpm": 128, "gainDb": -1, "label": "4-beat build into VERIFIED drop" },
+    { "kind": "impact", "variant": "boom", "frame": 563, "gainDb": 2, "label": "VERIFIED full-green DROP" },
+    { "kind": "swish", "variant": "out", "frame": 619, "gainDb": 1, "label": "global league enter" },
+    { "kind": "pop", "variant": "cork", "frame": 703, "gainDb": 1, "label": "#1 = #1 tie lock" },
+    { "kind": "chime", "variant": "bell", "frame": 788, "gainDb": 1, "label": "end card Bar 8 bell" }
+  ]
+}
