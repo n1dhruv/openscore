@@ -11,9 +11,13 @@ function validGitHubUserId(id: string | null | undefined) {
 export function GitHubSignInButton({
   disabled = false,
   className = "btn btn-primary btn-lg",
+  label = "Sign in with GitHub",
+  compactLabel,
 }: {
   disabled?: boolean;
   className?: string;
+  label?: string;
+  compactLabel?: string;
 }) {
   return (
     <form action="/api/auth/github" method="post">
@@ -21,11 +25,18 @@ export function GitHubSignInButton({
         type="submit"
         className={className}
         disabled={disabled}
-        aria-label="Sign in with GitHub"
-        title="Sign in with GitHub"
+        aria-label={label}
+        title={label}
       >
         <GitHubIcon />
-        <span>Sign in with GitHub</span>
+        {compactLabel ? (
+          <span>
+            <span className="cta-label-full">{label}</span>
+            <span className="cta-label-compact">{compactLabel}</span>
+          </span>
+        ) : (
+          <span>{label}</span>
+        )}
       </button>
     </form>
   );
@@ -36,16 +47,24 @@ export function AccountCta({
   configured,
   className = "btn btn-primary btn-lg",
   avatarClassName = "header-avatar",
+  label = "Sign in with GitHub",
+  compactLabel,
+  signedInLabel = "My profile",
+  signedInHref = "/profile",
 }: {
   githubUserId: string | null;
   configured: boolean;
   className?: string;
   avatarClassName?: string;
+  label?: string;
+  compactLabel?: string;
+  signedInLabel?: string;
+  signedInHref?: string;
 }) {
   const validId = validGitHubUserId(githubUserId);
   if (validId) {
     return (
-      <Link href="/profile" prefetch={false} className={className}>
+      <Link href={signedInHref} prefetch={false} className={className}>
         <Image
           className={avatarClassName}
           src={`https://avatars.githubusercontent.com/u/${validId}?s=160`}
@@ -55,20 +74,43 @@ export function AccountCta({
           loading="eager"
           fetchPriority="high"
         />
-        <span>My profile</span>
+        <span>{signedInLabel}</span>
       </Link>
     );
   }
-  return <GitHubSignInButton disabled={!configured} className={className} />;
+  return (
+    <GitHubSignInButton
+      disabled={!configured}
+      className={className}
+      label={label}
+      compactLabel={compactLabel}
+    />
+  );
 }
 
-export async function SessionAccountCta({ className }: { className?: string }) {
+export async function SessionAccountCta({
+  className,
+  label,
+  compactLabel,
+  signedInLabel,
+  signedInHref,
+}: {
+  className?: string;
+  label?: string;
+  compactLabel?: string;
+  signedInLabel?: string;
+  signedInHref?: string;
+}) {
   const session = await getSession().catch(() => null);
   return (
     <AccountCta
       githubUserId={session?.github_user_id ?? null}
       configured={authConfigured()}
       className={className}
+      label={label}
+      compactLabel={compactLabel}
+      signedInLabel={signedInLabel}
+      signedInHref={signedInHref}
     />
   );
 }

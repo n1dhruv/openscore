@@ -306,7 +306,19 @@
   }
 }
 
+.cta-label-compact {
+  display: none;
+}
+
 @media (max-width: 30rem) {
+  .cta-label-full {
+    display: none;
+  }
+
+  .cta-label-compact {
+    display: inline;
+  }
+
   .site-brand {
     gap: var(--space-xs);
     font-size: 0.9375rem;
