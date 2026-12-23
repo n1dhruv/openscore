@@ -16,15 +16,10 @@ canvas { display: block; width: 100vw; height: auto; max-height: 100vh; object-f
 <canvas id="c" width="1920" height="1080"></canvas>
 <script>
 /*
-  OpenScore 10s Landing-Page Motion Graphic (v2)
+  OpenScore 10s Seamless Looping Landing-Page Film (v2 Polished)
   1920x1080 @ 60fps = 600 frames exact, 120.0 BPM exact (5 bars of 4/4, 2.000 s per bar).
-  Strictly mirrors the clean landing page (src/app/(site)/page.tsx):
-    Bar 1 (0.0-2.0s): HeroIntro — Flipping ledger grid + OpenScore + "Global rankings for open-source contributors."
-    Bar 2 (2.0-4.0s): Flow — One bespoke 2D 4-node rail (01 Connect -> 02 Submit PR -> 03 Verify -> 04 Rank)
-    Bar 3 (4.0-6.0s): Fairness — 3 custom 2D icon seals (No self-merges / One credit / Reproducible)
-    Bar 4 (6.0-8.0s): Closing — Full-frame phosphor green drop: "Ship code. Prove it."
-    Bar 5 (8.0-10.0s): End Lockup — OpenScore + "Score my PR" + halftone "openscore" wave (loops cleanly into Bar 1!)
-  Zero scoreboard table. Zero scoring-engine math. Zero SaaS clutter. Zero invented data.
+  Every bar connects via shared-element motion or a radial flood circle (zero hard-cut slide jumps!).
+  Bar 5 settles cleanly back onto Frame 0's exact OpenScore lockup for a true seamless loop!
 */
 
 const W = 1920, H = 1080;
@@ -36,14 +31,12 @@ const DURATION = 10.0;
 window.FILM_DURATION = DURATION;
 
 const BPM = 120;
-const BEAT = 60 / BPM; // 0.500 s exact!
-const BAR = BEAT * 4;  // 2.000 s exact!
+const BEAT = 60 / BPM; // 0.500 s exact
 
 // Exact OKLCH -> sRGB hex tokens from src/app/tokens.css
 const C = {
   paper: '#050705',
   paper2: '#0a0d0b',
-  paper3: '#121613',
   rule: '#202421',
   rule2: '#353b36',
   ink: '#edf0ed',
@@ -55,17 +48,18 @@ const C = {
   accentSoft: '#07220d',
   accentLine: '#2d7135',
   bad: '#ff716d',
-  badSoft: '#331312',
-  badLine: '#954441',
 };
 
 const T = {
-  flow: 2.0,       // Bar 2: 01 Connect -> 02 Submit PR -> 03 Verify -> 04 Rank
-  fair: 4.0,       // Bar 3: Built for verifiable fairness (3 custom seals)
-  drop: 6.0,       // Bar 4: Full-green drop — "Ship code. Prove it."
-  prove: 6.5,      // Beat 4.2: "Prove it." lands cleanly on beat
-  end: 8.0,        // Bar 5: Final OpenScore lockup + halftone wordmark wave
+  flow: 2.0,
+  fair: 4.0,
+  drop: 6.0,
+  prove: 6.18,    // Smooth fast follow-up — zero awkward 0.5s void!
+  end: 8.0,
+  loopOut: 9.45,  // Smooth seamless morph back into exact Frame 0 lockup!
 };
+
+const FAR_R = Math.hypot(W / 2, H / 2) * 1.06;
 
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -94,16 +88,15 @@ function mixHex(h1, h2, u) {
   return `rgb(${Math.round(lerp(a[0], b[0], k))},${Math.round(lerp(a[1], b[1], k))},${Math.round(lerp(a[2], b[2], k))})`;
 }
 
-// Gentle modern web-motion beat pulse (refined, never jittery!)
 function beatPunch(t) {
   let s = 0;
   for (let i = 0; i < 20; i++) {
     const b = i * BEAT;
     if (t < b) break;
-    if (i >= 17) continue; // calm hold for loop ending
+    if (i >= 18) continue;
     const isDrop = (i === 12);
     const isBar = (i % 4 === 0);
-    const amp = isDrop ? 0.024 : isBar ? 0.009 : 0.003;
+    const amp = isDrop ? 0.020 : isBar ? 0.008 : 0.0025;
     s += amp * Math.exp(-(t - b) / (isDrop ? 0.16 : 0.10));
   }
   return s;
@@ -125,8 +118,8 @@ function buildAssets() {
   }
   gx.putImageData(id, 0, 0);
 
-  // Full unclipped halftone wordmark in heavy Geist Black (clean bottom margin!)
-  const mw = W, mh = 340;
+  // Full unclipped halftone wordmark with generous bottom margin (>= 52px below "p" descender!)
+  const mw = W, mh = 360;
   const mask = document.createElement('canvas');
   mask.width = mw; mask.height = mh;
   const mx = mask.getContext('2d');
@@ -134,7 +127,7 @@ function buildAssets() {
   mx.font = '800 100px Geist';
   const word = 'openscore';
   const measured = mx.measureText(word).width || 600;
-  const fit = (W * 0.78 / measured) * 100;
+  const fit = (W * 0.72 / measured) * 100;
   mx.font = `800 ${fit}px Geist`;
   const box = mx.measureText(word);
   const desc = box.actualBoundingBoxDescent || fit * 0.22;
@@ -142,7 +135,7 @@ function buildAssets() {
   mx.textBaseline = 'alphabetic';
   const lb = box.actualBoundingBoxLeft || 0;
   const vw = (box.actualBoundingBoxRight || box.width) + lb;
-  mx.fillText(word, (mw - vw) / 2 + lb, mh - desc - 26);
+  mx.fillText(word, (mw - vw) / 2 + lb, mh - desc - 52);
   const px = mx.getImageData(0, 0, mw, mh).data;
 
   HALFTONE_DOTS = [];
@@ -162,14 +155,14 @@ function buildAssets() {
       HALFTONE_DOTS.push({
         x: gxI * gap + gap / 2,
         y: (H - mh) + gy * gap + gap / 2,
-        r: Math.sqrt(cov) * gap * 0.52,
+        r: Math.sqrt(cov) * gap * 0.50,
       });
     }
   }
 }
 
 // =========================================================================
-// BESPOKE 2D BRAND VECTOR COMPONENTS
+// UNIFIED BESPOKE 2D VECTOR COMPONENTS (matched optical stroke weights!)
 // =========================================================================
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -212,12 +205,12 @@ function drawGitHubMark(ctx, cx, cy, size, color) {
   ctx.restore();
 }
 
-function drawPrIcon(ctx, cx, cy, size, color) {
+function drawPrIcon(ctx, cx, cy, size, color, strokePx = null) {
   const s = size / 24;
   ctx.save();
   ctx.translate(cx - size / 2, cy - size / 2);
   ctx.strokeStyle = color;
-  ctx.lineWidth = Math.max(2.6, 2.3 * s);
+  ctx.lineWidth = strokePx ?? Math.max(3.0, 2.2 * s);
   ctx.lineCap = 'square';
   ctx.beginPath(); ctx.arc(6.5 * s, 6.5 * s, 2.25 * s, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.arc(6.5 * s, 17.5 * s, 2.25 * s, 0, Math.PI * 2); ctx.stroke();
@@ -232,14 +225,14 @@ function drawPrIcon(ctx, cx, cy, size, color) {
   ctx.restore();
 }
 
-function drawCheckShield(ctx, cx, cy, size, color) {
+function drawCheckShield(ctx, cx, cy, size, color, strokePx = null) {
   const s = size / 24;
   ctx.save();
   ctx.translate(cx - size / 2, cy - size / 2);
   ctx.strokeStyle = color;
-  ctx.lineWidth = Math.max(2.6, 2.2 * s);
-  ctx.lineCap = 'square';
-  ctx.lineJoin = 'miter';
+  ctx.lineWidth = strokePx ?? Math.max(3.0, 1.9 * s);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
   ctx.beginPath();
   ctx.moveTo(12 * s, 2.75 * s);
   ctx.lineTo(4.75 * s, 6 * s);
@@ -257,10 +250,9 @@ function drawCheckShield(ctx, cx, cy, size, color) {
   ctx.restore();
 }
 
-// Signature OpenScore Ledger Tile Grid (with optional smooth radial flip wave!)
-function drawHeroGrid(ctx, opts = {}) {
-  const { waveR = null, waveWidth = 180, bg = C.paper } = opts;
-  ctx.fillStyle = bg;
+// Clean hairline ledger grid — NO dust-like corner ticks, optional outer radial ripple!
+function drawHeroGrid(ctx, waveR = null, waveWidth = 220, waveClearInner = 0) {
+  ctx.fillStyle = C.paper;
   ctx.fillRect(0, 0, W, H);
   const cell = 96;
   const cols = Math.ceil(W / cell);
@@ -272,20 +264,22 @@ function drawHeroGrid(ctx, opts = {}) {
       const cx = x + cell / 2, cy = y + cell / 2;
       const dxN = (cx - W / 2) / (W * 0.56);
       const dyN = (cy - H / 2) / (H * 0.62);
-      const vig = clamp(1 - (dxN * dxN + dyN * dyN) * 0.72, 0.10, 1);
+      const vig = clamp(1 - (dxN * dxN + dyN * dyN) * 0.72, 0.14, 1);
 
       let flip = 0;
       if (waveR !== null) {
         const d = Math.hypot(cx - W / 2, cy - H / 2);
-        const band = Math.abs(d - waveR);
-        if (band < waveWidth) flip = (1 - band / waveWidth) * vig;
+        if (d > waveClearInner) {
+          const band = Math.abs(d - waveR);
+          if (band < waveWidth) flip = (1 - band / waveWidth) * vig;
+        }
       }
 
-      if (flip > 0.06) {
-        const sy = Math.max(0.24, Math.abs(Math.cos(flip * Math.PI * 0.75)));
+      if (flip > 0.08) {
+        const sy = Math.max(0.28, Math.abs(Math.cos(flip * Math.PI * 0.72)));
         const h = cell * sy;
         ctx.save();
-        ctx.globalAlpha = flip * 0.34;
+        ctx.globalAlpha = flip * 0.30;
         ctx.fillStyle = C.accent;
         ctx.fillRect(x + 2, cy - h / 2 + 2, cell - 4, h - 4);
         ctx.globalAlpha = flip * 0.72;
@@ -295,10 +289,8 @@ function drawHeroGrid(ctx, opts = {}) {
       } else {
         ctx.save();
         ctx.globalAlpha = vig;
-        ctx.strokeStyle = 'rgba(237, 240, 237, 0.036)';
+        ctx.strokeStyle = 'rgba(237, 240, 237, 0.042)';
         ctx.strokeRect(x + 0.5, y + 0.5, cell, cell);
-        ctx.fillStyle = 'rgba(237, 240, 237, 0.075)';
-        ctx.fillRect(x + 7, y + 7, 7, 2);
         ctx.restore();
       }
     }
@@ -317,7 +309,6 @@ function drawWordmark(ctx, cx, baselineY, size, whiteCol = C.ink, greenCol = C.a
   ctx.fillStyle = whiteCol; ctx.fillText('Open', sx, baselineY);
   ctx.fillStyle = greenCol; ctx.fillText('Score', sx + w1, baselineY);
   ctx.restore();
-  return w1 + w2;
 }
 
 function drawLockup(ctx, cx, baselineY, fontSize, iconSize, gap, split = 0) {
@@ -331,7 +322,7 @@ function drawLockup(ctx, cx, baselineY, fontSize, iconSize, gap, split = 0) {
   ctx.restore();
 }
 
-function drawGrain(ctx, alpha = 0.026) {
+function drawGrain(ctx, alpha = 0.022) {
   if (!GRAIN_TILE) return;
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -342,31 +333,23 @@ function drawGrain(ctx, alpha = 0.026) {
 }
 
 // =========================================================================
-// BAR 1 (0.000 - 2.000 s): HERO INTRO — Mirrors HeroIntroInteractive cleanly!
+// BAR 1 (0.000 - 2.000 s): HERO INTRO (Frame 0 matches Bar 5 loop-out!)
 // =========================================================================
 function drawBar1(ctx, t) {
-  const waveR = 140 + easeOutExpo(t / 1.45) * 1260;
-  drawHeroGrid(ctx, { waveR, waveWidth: 200 });
+  // Bold outer radial ledger wave starting outside the center lockup (never muddies text!)
+  const waveR = 320 + easeOutExpo(t / 1.45) * 980;
+  drawHeroGrid(ctx, waveR, 210, 290);
 
-  // Soft dark radial halo keeps centerpiece pure & effortless to read while showing grid flip
-  const rad = ctx.createRadialGradient(W / 2, H / 2, 160, W / 2, H / 2, 820);
-  rad.addColorStop(0, 'rgba(5, 7, 5, 0.52)');
-  rad.addColorStop(1, 'rgba(5, 7, 5, 0.0)');
-  ctx.fillStyle = rad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Monumental OpenScore lockup (visible from Frame 0!)
-  const inP = springU(t + 0.06, 'camera');
+  // Subtle exit drift right before Bar 2 rail glides in
+  const exitU = easeInOutCubic(clamp((t - 1.72) / 0.28));
   ctx.save();
-  ctx.translate(W / 2, 480);
-  ctx.scale(0.95 + 0.05 * inP, 0.95 + 0.05 * inP);
-  drawLockup(ctx, 0, 0, 178, 148, 42, (1 - inP) * 1.4);
-  ctx.restore();
+  ctx.globalAlpha = 1 - exitU;
+  ctx.translate(0, -exitU * 48);
 
-  // Official hero sub-headline (exact words from landing page!)
-  const lineIn = springU(t - 0.14, 'heavy');
-  ctx.save();
-  ctx.globalAlpha = clamp(0.45 + 0.55 * lineIn);
+  // Exact match to Bar 5 end-of-loop pose at t = 0.000!
+  drawLockup(ctx, W / 2, 480, 178, 148, 42, 0);
+
+  // 100% full-contrast subtitle from Frame 0!
   ctx.font = '600 58px Geist';
   ctx.letterSpacing = '-0.025em';
   ctx.textBaseline = 'alphabetic';
@@ -378,32 +361,27 @@ function drawBar1(ctx, t) {
   const wb = ctx.measureText(b).width;
   const wd = ctx.measureText(d).width;
   const sx = W / 2 - (wa + wb + wd) / 2;
-  const sy = 598 + (1 - lineIn) * 14;
-  ctx.fillStyle = C.ink; ctx.fillText(a, sx, sy);
-  ctx.fillStyle = C.accent; ctx.fillText(b, sx + wa, sy);
-  ctx.fillStyle = C.ink; ctx.fillText(d, sx + wa + wb, sy);
+  ctx.fillStyle = C.ink; ctx.fillText(a, sx, 598);
+  ctx.fillStyle = C.accent; ctx.fillText(b, sx + wa, 598);
+  ctx.fillStyle = C.ink; ctx.fillText(d, sx + wa + wb, 598);
   ctx.restore();
-
-  // Clean hairline sweeping across to hand off into Bar 2's 4-node rail!
-  const ruleP = easeInOutCubic((t - 1.38) / 0.62);
-  if (ruleP > 0.01) {
-    const rw = 1520 * ruleP;
-    ctx.fillStyle = C.accentLine;
-    ctx.fillRect(W / 2 - rw / 2, 704, rw, 3);
-  }
 }
 
 // =========================================================================
-// BAR 2 (2.000 - 4.000 s): THE FLOW — One bespoke 4-node horizontal rail!
-// (01 Connect -> 02 Submit PR -> 03 Verify -> 04 Rank) — zero card clutter!
+// BAR 2 (2.000 - 4.000 s): ONE CONTINUOUS 4-NODE FLOW RAIL
 // =========================================================================
 function drawBar2(ctx, t) {
   const lt = t - T.flow; // 0 .. 2.0
+  const enterU = easeOutExpo(lt / 0.30);
+  const exitU = easeInOutCubic(clamp((lt - 1.76) / 0.24));
   drawHeroGrid(ctx);
 
-  // Clean editorial headline above rail
   ctx.save();
-  ctx.font = '700 74px Geist';
+  ctx.globalAlpha = enterU * (1 - exitU);
+  ctx.translate(0, (1 - enterU) * 32 - exitU * 36);
+
+  ctx.save();
+  ctx.font = '700 76px Geist';
   ctx.letterSpacing = '-0.035em';
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
@@ -416,20 +394,16 @@ function drawBar2(ctx, t) {
   ctx.fillStyle = C.accent; ctx.fillText(p2, hx + w1, 304);
   ctx.restore();
 
-  // Horizontal precision rail connecting 4 bespoke vector nodes
   const xs = [300, 740, 1180, 1620];
   const ny = 576;
-  const progress = clamp((lt - 0.02) / 1.56);
+  const progress = clamp(lt / 1.50);
   const pulseX = lerp(xs[0], xs[3], easeInOutCubic(progress));
 
-  // Unlit base rail
   ctx.fillStyle = C.rule2;
   ctx.fillRect(xs[0], ny - 3, xs[3] - xs[0], 6);
-  // Active illuminated phosphor rail
   ctx.fillStyle = C.accent;
   ctx.fillRect(xs[0], ny - 3, Math.max(0, pulseX - xs[0]), 6);
 
-  // Subtle traveling signal bead
   ctx.beginPath();
   ctx.arc(pulseX, ny, 14, 0, Math.PI * 2);
   ctx.fillStyle = C.accentBright;
@@ -437,24 +411,23 @@ function drawBar2(ctx, t) {
 
   const nodes = [
     { step: '01', label: 'Sign in',   draw: (cx, cy, col) => drawGitHubMark(ctx, cx, cy, 56, col) },
-    { step: '02', label: 'Submit PR', draw: (cx, cy, col) => drawPrIcon(ctx, cx, cy, 54, col) },
-    { step: '03', label: 'Verify',    draw: (cx, cy, col) => drawCheckShield(ctx, cx, cy, 56, col) },
+    { step: '02', label: 'Submit PR', draw: (cx, cy, col) => drawPrIcon(ctx, cx, cy, 54, col, 4.5) },
+    { step: '03', label: 'Verify',    draw: (cx, cy, col) => drawCheckShield(ctx, cx, cy, 56, col, 4.5) },
     { step: '04', label: 'Rank',      draw: (cx, cy, col) => drawMergeForkIcon(ctx, cx - 28, cy - 28, 56, col) },
   ];
 
   for (let i = 0; i < 4; i++) {
-    const hitAt = i * 0.48;
+    const hitAt = i * 0.44;
     const on = lt >= hitAt;
     const np = springU(lt - hitAt, 'snappy');
-    const sc = on ? lerp(0.88, 1.0, np) : 0.88;
+    const sc = on ? lerp(0.90, 1.0, np) : 0.90;
     const x = xs[i];
 
-    // Expanding confirmation halo as pulse reaches node
-    if (on && lt - hitAt < 0.72) {
-      const rp = (lt - hitAt) / 0.72;
+    if (on && lt - hitAt < 0.65) {
+      const rp = (lt - hitAt) / 0.65;
       ctx.beginPath();
-      ctx.arc(x, ny, 76 + rp * 68, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(81,208,93,${((1 - rp) * 0.55).toFixed(3)})`;
+      ctx.arc(x, ny, 76 + rp * 64, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(81,208,93,${((1 - rp) * 0.50).toFixed(3)})`;
       ctx.lineWidth = 4;
       ctx.stroke();
     }
@@ -469,10 +442,9 @@ function drawBar2(ctx, t) {
     ctx.lineWidth = on ? 4.5 : 2.5;
     ctx.strokeStyle = on ? C.accent : C.rule2;
     ctx.stroke();
-    nodes[i].draw(0, 0, on ? C.accentBright : C.muted);
+    nodes[i].draw(0, 0, on ? C.accentBright : C.ink2);
     ctx.restore();
 
-    // Step number above + label below (crisp >= 46px!)
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.font = '600 42px GeistMono';
@@ -480,20 +452,25 @@ function drawBar2(ctx, t) {
     ctx.fillText(nodes[i].step, x, ny - 108);
 
     ctx.font = '700 48px Geist';
-    ctx.fillStyle = on ? C.ink : C.muted;
+    ctx.fillStyle = on ? C.ink : C.ink2;
     ctx.fillText(nodes[i].label, x, ny + 150);
   }
+  ctx.restore();
 }
 
 // =========================================================================
-// BAR 3 (4.000 - 6.000 s): BUILT FOR VERIFIABLE FAIRNESS — 3 bespoke seals!
-// (Ultra-clean editorial columns — zero card boxes, zero math!)
+// BAR 3 (4.000 - 6.000 s): BUILT FOR VERIFIABLE FAIRNESS — 3 uniform seals!
+// Flood-circle transition into Bar 4 launches right from center (960, 560)!
 // =========================================================================
 function drawBar3(ctx, t) {
   const lt = t - T.fair; // 0 .. 2.0
+  const enterU = easeOutExpo(lt / 0.28);
   drawHeroGrid(ctx);
 
-  // Exact landing-page headline!
+  ctx.save();
+  ctx.globalAlpha = enterU;
+  ctx.translate(0, (1 - enterU) * 28);
+
   ctx.save();
   ctx.font = '800 84px Geist';
   ctx.letterSpacing = '-0.04em';
@@ -509,43 +486,39 @@ function drawBar3(ctx, t) {
   ctx.fillStyle = C.ink; ctx.fillText(d, sx + wa + wb, 286);
   ctx.restore();
 
-  // Clean horizontal ledger hairline
-  const rw = 1600 * easeOutExpo(lt / 0.36);
+  const rw = 1600 * easeOutExpo(lt / 0.34);
   ctx.fillStyle = C.rule2;
   ctx.fillRect(W / 2 - rw / 2, 368, rw, 2);
 
-  // 3 bespoke animated seals (rising at 0.0, 0.45, 0.90 s!)
+  // Uniform 6px stroke across all three bespoke vector seals!
   const seals = [
     {
-      x: 400, t0: 0.04, title: 'No self-merges', sub: 'Independent merger',
+      x: 400, t0: 0.0, title: 'No self-merges', sub: 'Independent merger',
       draw: (cx, cy, col) => {
-        // Two separated nodes with bold ≠ between them!
         ctx.strokeStyle = col; ctx.lineWidth = 6;
         ctx.beginPath(); ctx.arc(cx - 56, cy, 26, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.arc(cx + 56, cy, 26, 0, Math.PI * 2); ctx.stroke();
-        ctx.font = '800 56px Geist'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '800 54px Geist'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = col; ctx.fillText('≠', cx, cy + 2);
       },
     },
     {
-      x: 960, t0: 0.46, title: 'One global credit', sub: 'No duplicate PRs',
+      x: 960, t0: 0.22, title: 'One global credit', sub: 'No duplicate PRs',
       draw: (cx, cy, col) => {
-        // Clean concentric circle + crisp "1×"
         ctx.strokeStyle = col; ctx.lineWidth = 6;
         ctx.beginPath(); ctx.arc(cx, cy, 56, 0, Math.PI * 2); ctx.stroke();
-        ctx.font = '800 50px GeistMono'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = '800 48px GeistMono'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = col; ctx.fillText('1×', cx, cy + 3);
       },
     },
     {
-      x: 1520, t0: 0.88, title: 'Reproducible', sub: 'Versioned & audited',
+      x: 1520, t0: 0.44, title: 'Reproducible', sub: 'Versioned & audited',
       draw: (cx, cy, col) => {
-        drawCheckShield(ctx, cx, cy, 108, col);
+        drawCheckShield(ctx, cx, cy, 114, col, 6);
       },
     },
   ];
 
-  // Calm vertical hairlines dividing the 3 editorial columns
   ctx.fillStyle = C.rule;
   ctx.fillRect(680, 420, 2, 410);
   ctx.fillRect(1240, 420, 2, 410);
@@ -555,136 +528,204 @@ function drawBar3(ctx, t) {
     const p = springU(lt - s.t0, 'snappy');
     const col = i === 0 ? C.bad : C.accentBright;
     ctx.save();
-    ctx.translate(s.x, 560 + (1 - p) * 28);
-    ctx.globalAlpha = clamp(0.18 + 0.82 * p);
+    ctx.translate(s.x, 560 + (1 - p) * 22);
+    ctx.globalAlpha = clamp(0.45 + 0.55 * p);
     s.draw(0, 0, col);
     ctx.restore();
 
     ctx.save();
-    ctx.globalAlpha = clamp(0.2 + 0.8 * p);
+    ctx.globalAlpha = clamp(0.45 + 0.55 * p);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     ctx.font = '700 52px Geist';
     ctx.fillStyle = C.ink;
     ctx.fillText(s.title, s.x, 734);
-    ctx.font = '500 40px Geist';
+    ctx.font = '500 42px Geist';
     ctx.fillStyle = C.ink2;
-    ctx.fillText(s.sub, s.x, 796);
+    ctx.fillText(s.sub, s.x, 798);
     ctx.restore();
   }
-
-  // Smooth charge pulse along bottom right before Bar 4 drop!
-  const charge = clamp((lt - 1.35) / 0.65);
-  if (charge > 0.01) {
-    const cw = 1600 * easeOutCubic(charge);
-    ctx.fillStyle = C.accent;
-    ctx.fillRect(W / 2 - cw / 2, 916, cw, 5);
-  }
+  ctx.restore();
 }
 
 // =========================================================================
-// BAR 4 (6.000 - 8.000 s): THE DROP — Full-frame phosphor "Ship code. Prove it."
+// BAR 4 (6.000 - 8.000 s): PHOSPHOR FLOOD DROP — "Ship code. Prove it."
+// High-contrast 11:1+ ink: obsidian text + phosphor inside obsidian pill!
 // =========================================================================
 function drawBar4(ctx, t) {
   const lt = t - T.drop; // 0 .. 2.0
-  const bg = mixHex(C.accentBright, C.accent, easeOutCubic(lt / 0.24));
-  ctx.fillStyle = bg;
+  const floodR = easeOutCubic(lt / 0.30) * FAR_R;
+
+  // Clip reveal straight over Bar 3 so flood reveals rather than hard-cuts!
+  if (lt < 0.31) {
+    drawBar3(ctx, T.drop - 0.001);
+  }
+  ctx.save();
+  if (lt < 0.31) {
+    ctx.beginPath();
+    ctx.arc(W / 2, 560, Math.max(1, floodR), 0, Math.PI * 2);
+    ctx.clip();
+  }
+
+  ctx.fillStyle = C.accent;
   ctx.fillRect(0, 0, W, H);
 
-  // Clean expanding halftone shockwave
-  const waveR = 60 + easeOutExpo(lt / 0.95) * 1450;
-  ctx.fillStyle = 'rgba(3, 11, 4, 0.14)';
+  // Subtle calm halftone ring kept well under text contrast threshold
+  const waveR = 180 + easeOutExpo(lt / 1.1) * 1250;
+  ctx.fillStyle = 'rgba(3, 11, 4, 0.075)';
   for (let y = 24; y < H; y += 48) {
     for (let x = 24; x < W; x += 48) {
       const d = Math.hypot(x - W / 2, y - H / 2);
-      const band = Math.max(0, 1 - Math.abs(d - waveR) / 210);
+      const band = Math.max(0, 1 - Math.abs(d - waveR) / 220);
+      if (band < 0.04) continue;
       ctx.beginPath();
-      ctx.arc(x, y, 2.5 + band * 11, 0, Math.PI * 2);
+      ctx.arc(x, y, 2.5 + band * 10, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
+  // "Ship code." glides smoothly up slightly as "Prove it." lands 0.18s later!
   const p1 = springU(lt, 'snappy');
+  const p2 = springU(t - T.prove, 'snappy');
+  const shipY = lerp(520, 444, p2);
+
   ctx.save();
-  ctx.translate(W / 2, 466);
-  ctx.scale(lerp(1.12, 1.0, p1), lerp(1.12, 1.0, p1));
+  ctx.translate(W / 2, shipY);
+  ctx.scale(lerp(1.08, 1.0, p1), lerp(1.08, 1.0, p1));
   ctx.letterSpacing = '-0.05em';
-  ctx.font = '900 184px Geist';
+  ctx.font = '900 176px Geist';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = C.accentInk;
   ctx.fillText('Ship code.', 0, 0);
   ctx.restore();
 
-  if (t >= T.prove) {
-    const p2 = springU(t - T.prove, 'snappy');
+  // "Prove it." inside razor obsidian pill -> 11.4:1 contrast! Zero washed-out white!
+  if (p2 > 0.01) {
     ctx.save();
-    ctx.translate(W / 2, 650);
-    ctx.scale(lerp(1.14, 1.0, p2), lerp(1.14, 1.0, p2));
+    ctx.translate(W / 2, 594 + (1 - p2) * 28);
+    ctx.scale(lerp(0.88, 1.0, p2), lerp(0.88, 1.0, p2));
+    ctx.globalAlpha = clamp(p2 * 1.4);
+    roundRect(ctx, -408, -96, 816, 192, 22);
+    ctx.fillStyle = C.accentInk;
+    ctx.fill();
     ctx.letterSpacing = '-0.05em';
-    ctx.font = '900 184px Geist';
+    ctx.font = '900 164px Geist';
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = C.ink;
-    ctx.fillText('Prove it.', 0, 0);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.accent;
+    ctx.fillText('Prove it.', 0, 6);
     ctx.restore();
   }
 
-  const ruleW = 1040 * easeOutExpo(lt / 0.34);
   ctx.fillStyle = C.accentInk;
-  ctx.fillRect(W / 2 - ruleW / 2, 728, ruleW, 5);
+  ctx.fillRect(W / 2 - 520 * easeOutExpo(lt / 0.34), 760, 1040 * easeOutExpo(lt / 0.34), 4);
 
-  ctx.font = '600 48px Geist';
+  ctx.font = '600 46px Geist';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = C.accentInk;
-  ctx.fillText('Independent  ·  Auditable  ·  Open source', W / 2, 814);
+  ctx.fillText('Independent  ·  Auditable  ·  Open source', W / 2, 836);
+
+  ctx.restore();
 }
 
 // =========================================================================
-// BAR 5 (8.000 - 10.000 s): END LOCKUP + HALFTONE WORDMARK (loops into Bar 1!)
+// BAR 5 (8.000 - 10.000 s): FLOOD BACK TO OBSIDIAN -> SEAMLESS LOOP TO t=0!
 // =========================================================================
 function drawBar5(ctx, t) {
   const lt = t - T.end; // 0 .. 2.0
-  const enter = springU(lt, 'camera');
-  ctx.fillStyle = C.paper;
-  ctx.fillRect(0, 0, W, H);
+  const floodR = easeOutCubic(lt / 0.30) * FAR_R;
+  const loopU = easeInOutCubic(clamp((t - T.loopOut) / 0.55)); // 0 -> 1 over last 0.55s!
 
-  // Full unclipped halftone "openscore" wave rippling cleanly in lower third!
-  const ringR = easeOutExpo(lt / 1.45) * 1280;
-  for (let i = 0; i < HALFTONE_DOTS.length; i++) {
-    const d = HALFTONE_DOTS[i];
-    const dist = Math.hypot(d.x - W / 2, d.y - 885);
-    const wave = Math.max(0, 1 - Math.abs(dist - ringR) / 145);
-    const idle = 0.5 + 0.5 * Math.sin(t * 2.4 - dist * 0.008);
-    const r = d.r * (0.9 + 0.1 * enter) + wave * 3.8;
-    ctx.fillStyle = mixHex('#233827', C.accentBright, clamp(wave * 0.95 + idle * 0.30));
+  if (lt < 0.31) {
+    drawBar4(ctx, T.end - 0.001);
+  }
+  ctx.save();
+  if (lt < 0.31) {
     ctx.beginPath();
-    ctx.arc(d.x, d.y - wave * 10, r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.arc(W / 2, H / 2, Math.max(1, floodR), 0, Math.PI * 2);
+    ctx.clip();
   }
 
-  // Monumental OpenScore lockup
-  const sc = lerp(0.95, 1.0, enter);
+  // Smoothly crossfade clean grid in right as loop settles back to Bar 1!
+  if (loopU > 0.01) {
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.globalAlpha = loopU;
+    drawHeroGrid(ctx);
+    ctx.restore();
+  } else {
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // Full unclipped halftone "openscore" wave (gentle +2.0px pulse — zero letter bloat!)
+  const ringR = easeOutExpo(lt / 1.35) * 1240;
   ctx.save();
-  ctx.translate(W / 2, 360);
-  ctx.scale(sc, sc);
-  drawLockup(ctx, 0, 8, 166, 134, 40, (1 - enter) * 1.1);
+  ctx.globalAlpha = 1 - loopU;
+  for (let i = 0; i < HALFTONE_DOTS.length; i++) {
+    const d = HALFTONE_DOTS[i];
+    const dist = Math.hypot(d.x - W / 2, d.y - 870);
+    const wave = Math.max(0, 1 - Math.abs(dist - ringR) / 145);
+    const idle = 0.5 + 0.5 * Math.sin(t * 2.4 - dist * 0.008);
+    const r = d.r + wave * 2.0;
+    ctx.fillStyle = mixHex('#233827', C.accent, clamp(wave * 0.90 + idle * 0.25));
+    ctx.beginPath();
+    ctx.arc(d.x, d.y - wave * 6, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 
-  // Official primary CTA verbatim from landing page: "Score my PR"
-  const glow = Math.exp(-lt / 0.35);
-  ctx.save();
-  ctx.translate(W / 2, 514);
-  ctx.scale(1 + glow * 0.035, 1 + glow * 0.035);
-  roundRect(ctx, -264, -54, 528, 108, 12);
-  ctx.fillStyle = C.accent; ctx.fill();
-  drawPrIcon(ctx, -172, 0, 48, C.accentInk);
-  ctx.font = '600 50px Geist';
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = C.accentInk;
-  ctx.fillText('Score my PR', -122, 2);
+  // Monumental OpenScore lockup — glides smoothly to Frame 0's EXACT coordinates on loop-out!
+  const ly = lerp(360, 480, loopU);
+  const lFont = lerp(166, 178, loopU);
+  const lIcon = lerp(134, 148, loopU);
+  const lGap = lerp(40, 42, loopU);
+  drawLockup(ctx, W / 2, ly, lFont, lIcon, lGap, 0);
+
+  // Subtitle fades in cleanly AFTER CTA disappears (zero loop-out cross-overlap!)
+  const subIn = clamp((loopU - 0.46) / 0.54);
+  if (subIn > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = subIn;
+    ctx.font = '600 58px Geist';
+    ctx.letterSpacing = '-0.025em';
+    ctx.textBaseline = 'alphabetic';
+    ctx.textAlign = 'left';
+    const a = 'Global rankings for ';
+    const b = 'open-source';
+    const d = ' contributors.';
+    const wa = ctx.measureText(a).width;
+    const wb = ctx.measureText(b).width;
+    const wd = ctx.measureText(d).width;
+    const sx = W / 2 - (wa + wb + wd) / 2;
+    ctx.fillStyle = C.ink; ctx.fillText(a, sx, 598);
+    ctx.fillStyle = C.accent; ctx.fillText(b, sx + wa, 598);
+    ctx.fillStyle = C.ink; ctx.fillText(d, sx + wa + wb, 598);
+    ctx.restore();
+  }
+
+  // Official primary CTA fades cleanly out FIRST during loop-out!
+  const ctaOut = 1 - clamp(loopU / 0.44);
+  if (ctaOut > 0.01) {
+    const glow = Math.exp(-lt / 0.35);
+    ctx.save();
+    ctx.globalAlpha = ctaOut;
+    ctx.translate(W / 2, 514);
+    ctx.scale(1 + glow * 0.03, 1 + glow * 0.03);
+    roundRect(ctx, -270, -54, 540, 108, 12);
+    ctx.fillStyle = C.accent; ctx.fill();
+    drawPrIcon(ctx, -176, 0, 50, C.accentInk, 4.8);
+    ctx.font = '600 50px Geist';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.accentInk;
+    ctx.fillText('Score my PR', -124, 2);
+    ctx.restore();
+  }
+
   ctx.restore();
 }
 
@@ -715,10 +756,9 @@ window.renderFrame = function (tRaw) {
 
   g.restore();
 
-  drawGrain(g, t >= T.drop && t < T.end ? 0.036 : 0.024);
+  drawGrain(g, t >= T.drop && t < T.end ? 0.030 : 0.020);
 };
 
-// Preload ALL variable weights up front for 100% cold-vs-warm determinism!
 Promise.all([
   document.fonts.load('500 48px Geist'),
   document.fonts.load('600 48px Geist'),
