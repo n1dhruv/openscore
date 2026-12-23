@@ -50,29 +50,40 @@ test("beam travels monotonically across all four nodes and seals draw in sequenc
   assert.equal(FILM_NODES.length, 4);
   assert.equal(FILM_SEALS.length, 3);
 
-  const b0 = computeFilmState(0.20).beamProgress;
-  const b1 = computeFilmState(0.27).beamProgress;
-  const b2 = computeFilmState(0.34).beamProgress;
-  const b3 = computeFilmState(0.41).beamProgress;
+  const b0 = computeFilmState(0.18).beamProgress;
+  const b1 = computeFilmState(0.26).beamProgress;
+  const b2 = computeFilmState(0.35).beamProgress;
+  const b3 = computeFilmState(0.46).beamProgress;
   assert.ok(b0 < b1 && b1 < b2 && b2 < b3, "beam progress should strictly increase");
   assert.equal(b3, 1);
 
-  const midSeal = computeFilmState(0.55);
+  // Flow theater window progression
+  const ft0 = computeFilmState(0.19).flowTheater;
+  const ft1 = computeFilmState(0.285).flowTheater;
+  const ft2 = computeFilmState(0.38).flowTheater;
+  const ft3 = computeFilmState(0.468).flowTheater;
+  assert.equal(ft0.activeStep, 0);
+  assert.ok(ft1.urlType > 0.5, "PR URL should type across step 02");
+  assert.ok(ft2.passedCount >= 2, "scanline should pass verification gates");
+  assert.equal(ft3.activeStep, 3);
+  assert.ok(ft3.leagueBars > 0.8 && ft3.tieLock > 0.8, "league bars and #1 tie bracket lock");
+
+  const midSeal = computeFilmState(0.585);
   assert.ok(midSeal.sealDraws[0] > midSeal.sealDraws[1], "first seal leads second");
   assert.ok(midSeal.sealDraws[1] > midSeal.sealDraws[2], "second seal leads third");
 
-  const settledFair = computeFilmState(0.635);
+  const settledFair = computeFilmState(0.65);
   assert.deepEqual(settledFair.sealDraws, [1, 1, 1]);
 });
 
 test("header polarity inverts strictly during the full-bleed phosphor chapter", () => {
   assert.equal(computeFilmState(0.60).headerPolarity, "dark");
   assert.equal(computeFilmState(0.60).headerTransition, false);
-  assert.equal(computeFilmState(0.695).headerTransition, true);
-  assert.equal(computeFilmState(0.75).headerPolarity, "accent");
-  assert.equal(computeFilmState(0.78).headerPolarity, "accent");
-  assert.equal(computeFilmState(0.78).headerTransition, false);
-  assert.equal(computeFilmState(0.845).headerTransition, true);
+  assert.equal(computeFilmState(0.71).headerTransition, true);
+  assert.equal(computeFilmState(0.76).headerPolarity, "accent");
+  assert.equal(computeFilmState(0.79).headerPolarity, "accent");
+  assert.equal(computeFilmState(0.79).headerTransition, false);
+  assert.equal(computeFilmState(0.855).headerTransition, true);
   assert.equal(computeFilmState(0.92).headerPolarity, "dark");
   assert.equal(computeFilmState(0.92).headerTransition, false);
 });

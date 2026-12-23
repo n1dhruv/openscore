@@ -63,3 +63,17 @@ Independent fresh visual critic scored the prior capture **RETURN (4.5 / 10)** �
 3. **Conversion & honesty unification:** Unified landing-page CTA verb to `Request access with GitHub` (`Access` compact on `<= 30rem` header); hid GitHub `☆ 0` badge when stars are zero or unavailable; standardized secondary link styling; renamed `"Versioned & audited"` → `"Versioned & inspectable"`.
 4. **Mobile `360px` polish:** Swapped desktop mouse scroll icon for minimal downward chevron on mobile; spaced footer links into `>= 44px` tap targets; added subtle halftone texture inside the green manifesto slab.
 5. **Finale energy & reduced-motion parity:** Replaced redundant `OpenScore` lockup above the halftone wordmark with `"Ready to prove your PRs?"`; brightened settled halftone wordmark (`#366640 → #51d05d` ambient wave); moved right chapter rail to `top: 43%` clear of the footer hairline; brightened flow captions; balanced `○ ≠ ○` optical width; tightened `[Prove it.]` slab radius (`4–8px`); added static connecting line, all 4 captions, and `Back to top` to reduced-motion layout.
+
+## 7. Chapter 1 Upgrade — Verification Window Theater
+
+Replaced the plain 4-circle horizontal line in Chapter 1 (`From merged PR to verified rank.`) with `FlowTheater` (`flow-theater.tsx` + `flow-theater.module.css`), combining modern dev-tool motion-graphic techniques inspired by Linear, Magic UI, and Vercel within OpenScore's existing OKLCH token palette:
+
+- **3D perspective stacked window deck** (`perspective: 1200px`) with opaque `#080c09`–`#0d120e` surfaces and dimming scrims so background text never bleeds through.
+- **Rotating conic border beam** (`@property --os-beam-angle` + `conic-gradient`) hugging the active window perimeter, plus cursor-tracking radial spotlight glow.
+- **Curved bezier canvas conduits** launched cleanly from each step row's right edge (never crossing text) with glowing phosphor packets traveling into the active window edge.
+- **Four elaborated OpenScore micro-windows** driven strictly by scroll progress `p` (zero fake users/stats/formulas, 100% reversible):
+  1. `openscore / auth / github` (`PKCE · S256`) — handle rename morph locked to immutable `numeric ID`.
+  2. `openscore / app` — scroll-driven typewriter PR URL template (`https://github.com/<owner>/<repo>/pull/<id>`), `Inspect PR` press impulse, and 6-tab inspector reveal.
+  3. `verifier / eligibility-gates` (`Rules v1`) — CRT scanline texture + scroll-driven phosphor laser sweep flipping `author === signed_in_user`, `merged_by !== author`, `repo.visibility === public`, and `global_pr_id unique` (`0/4 → 4/4 gates passed`).
+  4. `openscore / league` (`Illustrative`) — `Member A–D` bars animating in with equal `#1 = #1` shared-rank badge.
+- Scroll track paced slowly at `980svh` desktop / `820svh` mobile; reduced motion renders a static 2×2 bento window showcase.

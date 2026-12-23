@@ -24,9 +24,9 @@ export const FILM_PALETTE = {
 
 export const FILM_CHAPTERS = [
   { id: "top", index: "00", label: "OpenScore", stop: 0 },
-  { id: "workflow", index: "01", label: "Flow", stop: 0.34 },
-  { id: "integrity", index: "02", label: "Fairness", stop: 0.61 },
-  { id: "proof", index: "03", label: "Prove it", stop: 0.77 },
+  { id: "workflow", index: "01", label: "Flow", stop: 0.285 },
+  { id: "integrity", index: "02", label: "Fairness", stop: 0.642 },
+  { id: "proof", index: "03", label: "Prove it", stop: 0.785 },
   { id: "access", index: "04", label: "Access", stop: 0.985 },
 ] as const;
 
@@ -79,47 +79,47 @@ export const FILM_SEALS = [
 ] as const;
 
 export const TIMELINE = {
-  heroRippleEnd: 0.14,
-  heroExitStart: 0.08,
-  heroExitEnd: 0.165,
-  gridToRailStart: 0.095,
-  gridToRailEnd: 0.205,
+  heroRippleEnd: 0.13,
+  heroExitStart: 0.075,
+  heroExitEnd: 0.155,
+  gridToRailStart: 0.09,
+  gridToRailEnd: 0.19,
 
-  flowEnterStart: 0.135,
-  flowEnterEnd: 0.21,
-  beamStart: 0.205,
-  beamEnd: 0.40,
-  nodeHits: [0.205, 0.27, 0.335, 0.399] as const,
-  flowExitStart: 0.415,
-  flowExitEnd: 0.468,
+  flowEnterStart: 0.13,
+  flowEnterEnd: 0.19,
+  beamStart: 0.18,
+  beamEnd: 0.46,
+  nodeHits: [0.18, 0.27, 0.36, 0.45] as const,
+  flowExitStart: 0.478,
+  flowExitEnd: 0.508,
 
-  railToRuleStart: 0.415,
-  railToRuleEnd: 0.50,
-  fairEnterStart: 0.44,
-  fairEnterEnd: 0.50,
-  dividerDrawStart: 0.465,
-  dividerDrawEnd: 0.535,
-  sealStarts: [0.49, 0.53, 0.57] as const,
-  sealDuration: 0.055,
-  anticipateStart: 0.625,
-  anticipateEnd: 0.652,
+  railToRuleStart: 0.478,
+  railToRuleEnd: 0.54,
+  fairEnterStart: 0.506,
+  fairEnterEnd: 0.55,
+  dividerDrawStart: 0.515,
+  dividerDrawEnd: 0.57,
+  sealStarts: [0.535, 0.568, 0.60] as const,
+  sealDuration: 0.045,
+  anticipateStart: 0.648,
+  anticipateEnd: 0.672,
 
-  phosphorOpenStart: 0.65,
-  phosphorOpenEnd: 0.725,
-  shipInStart: 0.675,
-  shipInEnd: 0.72,
-  proveInStart: 0.708,
-  proveInEnd: 0.752,
-  proofRuleStart: 0.72,
-  proofRuleEnd: 0.765,
-  proofWaveStart: 0.665,
-  proofWaveEnd: 0.825,
+  phosphorOpenStart: 0.67,
+  phosphorOpenEnd: 0.74,
+  shipInStart: 0.692,
+  shipInEnd: 0.735,
+  proveInStart: 0.722,
+  proveInEnd: 0.762,
+  proofRuleStart: 0.732,
+  proofRuleEnd: 0.775,
+  proofWaveStart: 0.682,
+  proofWaveEnd: 0.835,
 
-  obsidianOpenStart: 0.81,
-  obsidianOpenEnd: 0.885,
-  finaleEnterStart: 0.845,
-  finaleEnterEnd: 0.915,
-  halftoneAssembleStart: 0.835,
+  obsidianOpenStart: 0.82,
+  obsidianOpenEnd: 0.892,
+  finaleEnterStart: 0.85,
+  finaleEnterEnd: 0.918,
+  halftoneAssembleStart: 0.84,
   halftoneAssembleEnd: 0.945,
   halftoneInteractiveAt: 0.92,
 } as const;
@@ -192,6 +192,38 @@ export function halftoneDotRadius(coverage: number, gap: number, scale = 0.52): 
   return Math.sqrt(clamp(coverage)) * gap * scale;
 }
 
+export type FlowWindowPose = {
+  /** Signed distance from the currently focused step (0 = active, -1 = completed behind, +1 = queued ahead). */
+  offset: number;
+  opacity: number;
+  translateY: number;
+  translateZ: number;
+  scale: number;
+  rotateX: number;
+  zIndex: number;
+  activeGlow: number;
+};
+
+export type FlowTheaterState = {
+  /** Continuous step coordinate in [0, 3]. */
+  stepFloat: number;
+  activeStep: number;
+  windows: [FlowWindowPose, FlowWindowPose, FlowWindowPose, FlowWindowPose];
+  /** Window 01: handle rename morph progress (0 = old handle, 1 = new handle unified to same numeric ID). */
+  idMorph: number;
+  /** Window 02: PR URL typewriter progress (0..1) and button press impulse (0..1). */
+  urlType: number;
+  inspectPress: number;
+  tabsReveal: number;
+  /** Window 03: scanline vertical sweep (0..1) and per-gate pass progress. */
+  scanlineY: number;
+  gatePasses: [number, number, number, number];
+  passedCount: number;
+  /** Window 04: league bar fill (0..1) and shared #1 tie-bracket lock (0..1). */
+  leagueBars: number;
+  tieLock: number;
+};
+
 export type FilmState = {
   p: number;
   activeChapterIndex: number;
@@ -208,14 +240,15 @@ export type FilmState = {
   heroForkSplit: number; // 1 -> 0 arms converging together subtly on initial scroll
   heroInteractive: boolean;
 
-  // Chapter 1: 4-node flow rail
+  // Chapter 1: 4-window verification theater
   flowOpacity: number;
   flowShiftY: number;
-  beamProgress: number; // 0 -> 1 across node 01 -> node 04
+  beamProgress: number; // 0 -> 1 across step 01 -> step 04
   nodeActivations: [number, number, number, number];
   nodeHalos: [number, number, number, number]; // 0..1 ring pulse progress
   activeNodeIndex: number;
-  nodesRetract: number; // 0 -> 1 nodes shrink into the rising rule
+  nodesRetract: number; // 0 -> 1 windows fold up into the rising rule
+  flowTheater: FlowTheaterState;
 
   // Chapter 2: Fairness hairline rule & 3 uniform seals
   railToRule: number; // 0 = rail height, 1 = hairline header rule
@@ -333,10 +366,77 @@ export function computeFilmState(rawProgress: number): FilmState {
   const grainAlpha = headerPolarity === "accent" ? 0.032 : 0.022;
 
   let activeChapterIndex = 0;
-  if (p >= 0.83) activeChapterIndex = 4;
-  else if (p >= 0.655) activeChapterIndex = 3;
-  else if (p >= 0.455) activeChapterIndex = 2;
-  else if (p >= 0.165) activeChapterIndex = 1;
+  if (p >= 0.84) activeChapterIndex = 4;
+  else if (p >= 0.675) activeChapterIndex = 3;
+  else if (p >= 0.49) activeChapterIndex = 2;
+  else if (p >= 0.145) activeChapterIndex = 1;
+
+  // Rich 4-window scroll theater choreography (pure function of p, 100% reversible)
+  // Solid opaque deck stacking: the active front window stays opacity 1 while completed
+  // windows tuck up behind as crisp opaque stacked headers (zero text bleed-through!).
+  const stepFloat = clamp((p - TIMELINE.nodeHits[0]) / (TIMELINE.nodeHits[3] - TIMELINE.nodeHits[0]), 0, 1) * 3;
+  const activeStep = Math.round(stepFloat);
+
+  const windows = [0, 1, 2, 3].map((idx): FlowWindowPose => {
+    const offset = idx - stepFloat; // negative = passed behind above, 0 = front focus, positive = queued beneath
+    const abs = Math.abs(offset);
+    if (offset < 0) {
+      // Completed windows tuck smoothly up behind with crisp peeking header chrome
+      const u = clamp(abs, 0, 2.2);
+      const isImmediate = abs < 1.35;
+      return {
+        offset,
+        opacity: isImmediate ? 1 : clamp(1 - (abs - 1.35) / 0.65),
+        translateY: -Math.min(u, 1.5) * 36,
+        translateZ: -u * 70,
+        scale: lerp(1, 0.92, clamp(u / 1.5)),
+        rotateX: Math.min(8, u * 5),
+        zIndex: Math.round(20 - abs * 4),
+        activeGlow: clamp(1 - abs * 2.2),
+      };
+    }
+    // Upcoming windows enter smoothly from below: cross opacity strictly when rising to front!
+    const enterU = clamp(1 - offset / 0.55);
+    const u = clamp(offset, 0, 2.2);
+    return {
+      offset,
+      opacity: offset <= 0.08 ? 1 : offset <= 1.05 ? lerp(0.95, 0.0, clamp((offset - 0.55) / 0.5)) : 0,
+      translateY: u * 48 + (1 - enterU) * 18,
+      translateZ: -u * 80,
+      scale: lerp(1, 0.91, clamp(u / 1.4)),
+      rotateX: -Math.min(11, u * 7),
+      zIndex: Math.round(20 - abs * 4),
+      activeGlow: clamp(1 - abs * 2.2),
+    };
+  }) as [FlowWindowPose, FlowWindowPose, FlowWindowPose, FlowWindowPose];
+
+  const idMorph = easeInOutCubic(seg(p, 0.19, 0.235));
+  const urlType = easeOutCubic(seg(p, 0.245, 0.285));
+  const inspectPress = Math.sin(seg(p, 0.285, 0.305) * Math.PI);
+  const tabsReveal = easeOutExpo(seg(p, 0.268, 0.308));
+  const scanlineY = easeInOutCubic(seg(p, 0.335, 0.405));
+  const gateThresholds = [0.16, 0.38, 0.62, 0.84] as const;
+  const gatePasses = gateThresholds.map((th) =>
+    easeOutCubic(clamp((scanlineY - th + 0.08) / 0.14))
+  ) as [number, number, number, number];
+  const passedCount = gatePasses.reduce((sum, v) => sum + (v >= 0.75 ? 1 : 0), 0);
+  const leagueBars = easeOutExpo(seg(p, 0.422, 0.464));
+  const tieLock = easeOutBack(seg(p, 0.442, 0.474), 1.0);
+
+  const flowTheater: FlowTheaterState = {
+    stepFloat,
+    activeStep,
+    windows,
+    idMorph,
+    urlType,
+    inspectPress,
+    tabsReveal,
+    scanlineY,
+    gatePasses,
+    passedCount,
+    leagueBars,
+    tieLock,
+  };
 
   return {
     p,
@@ -356,6 +456,7 @@ export function computeFilmState(rawProgress: number): FilmState {
     nodeHalos,
     activeNodeIndex,
     nodesRetract,
+    flowTheater,
     railToRule,
     fairOpacity,
     fairShiftY,

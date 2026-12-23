@@ -111,10 +111,10 @@
   pointer-events: auto;
 }
 
-/* Outer scroll track (~7.4 screens beyond frame 0 on desktop) */
+/* Outer scroll track (~8.8 screens beyond frame 0 on desktop for unhurried window pacing) */
 .scrollTrack {
   position: relative;
-  height: 840svh;
+  height: 980svh;
   width: 100%;
   background-color: var(--color-paper);
 }
@@ -832,7 +832,7 @@
 
 @media (max-width: 48rem) {
   .scrollTrack {
-    height: 700svh;
+    height: 820svh;
   }
 
   .heroLockup {

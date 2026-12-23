@@ -1,0 +1,946 @@
+/* Verification Window Theater — Chapter 1
+ * Combines 3D perspective window stacking, conic border beams (@property),
+ * Linear-style cursor spotlight, CRT verification scanline, animated SVG/Canvas
+ * conduits, typewriter URL reveal, and live OpenScore UI micro-windows.
+ */
+
+@property --os-beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes os-beam-spin {
+  to {
+    --os-beam-angle: 360deg;
+  }
+}
+
+@keyframes os-caret-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes os-packet-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.22); opacity: 1; }
+}
+
+.theaterRoot {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(1.25rem, 3.4vh, 2.35rem);
+  width: min(100% - var(--gutter) * 2, 76rem);
+  pointer-events: auto;
+}
+
+.theaterHeader {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.5rem;
+}
+
+.theaterKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-accent-line);
+  background-color: var(--color-accent-soft);
+  color: var(--color-ok-ink);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 550;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.theaterKickerDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--color-accent-bright);
+  animation: os-packet-pulse 1.8s ease-in-out infinite;
+}
+
+/* Split stage: vertical step pipeline on left, 3D stacked product windows on right */
+.theaterGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(17rem, 0.88fr) minmax(0, 1.32fr);
+  gap: clamp(1.5rem, 4.2vw, 3.75rem);
+  align-items: center;
+  width: 100%;
+}
+
+/* Subtle cursor-tracking spotlight atmosphere behind the stage */
+.spotlight {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(
+    460px circle at var(--spot-x, 68%) var(--spot-y, 50%),
+    oklch(76.2% 0.192 145 / 0.10),
+    transparent 65%
+  );
+  opacity: 0.9;
+}
+
+/* LEFT: Pipeline steps with vertical phosphor spine */
+.stepList {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 0.35rem;
+  padding-left: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.stepSpineTrack {
+  position: absolute;
+  left: 1.5625rem;
+  top: 2rem;
+  bottom: 2rem;
+  width: 2px;
+  background-color: var(--color-rule);
+  overflow: hidden;
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.stepSpineFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, var(--color-accent), var(--color-accent-bright));
+  transform-origin: top center;
+  transform: scaleY(0);
+  will-change: transform;
+}
+
+.stepItem {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3.125rem minmax(0, 1fr);
+  gap: 0.95rem;
+  align-items: start;
+  padding: 0.85rem 1rem 0.85rem 0;
+  border-radius: var(--radius-md);
+  background: none;
+  border: 0;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+
+.stepItem:hover .stepBadge {
+  border-color: var(--color-accent-line);
+}
+
+.stepItem[data-state="upcoming"] {
+  opacity: 0.44;
+}
+
+.stepItem[data-state="done"] {
+  opacity: 0.72;
+}
+
+.stepItem[data-state="active"] {
+  opacity: 1;
+}
+
+.stepBadge {
+  position: relative;
+  z-index: 1;
+  width: 3.125rem;
+  height: 3.125rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: var(--color-paper-2);
+  border: 1.5px solid var(--color-rule-2);
+  color: var(--color-ink-2);
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+
+.stepBadge svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.stepItem[data-state="done"] .stepBadge {
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent-line);
+  color: var(--color-accent);
+}
+
+.stepItem[data-state="active"] .stepBadge {
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent-bright);
+  transform: scale(1.06);
+  box-shadow: 0 0 0 6px oklch(76.2% 0.192 145 / 0.11);
+}
+
+.stepCopy {
+  display: grid;
+  gap: 0.22rem;
+  padding-top: 0.15rem;
+  min-width: 0;
+}
+
+.stepTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stepNum {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stepItem[data-state="active"] .stepNum,
+.stepItem[data-state="done"] .stepNum {
+  color: var(--color-accent);
+}
+
+.stepLabel {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 1.45vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+}
+
+.stepDesc {
+  margin: 0;
+  font-size: clamp(0.84rem, 1.05vw, 0.92rem);
+  line-height: 1.45;
+  color: var(--color-ink-2);
+  max-width: 34ch;
+  text-wrap: pretty;
+}
+
+/* RIGHT: 3D-perspective stacked window deck */
+.deckOuter {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: clamp(22.5rem, 48vh, 27rem);
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.winCard {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  padding: 1.5px;
+  background: var(--color-rule-2);
+  transform-origin: center center;
+  will-change: transform, opacity;
+  box-shadow:
+    0 28px 64px -22px oklch(2% 0.005 152 / 0.9),
+    0 8px 20px -10px oklch(2% 0.005 152 / 0.7);
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+/* Magic UI rotating conic border beam hugging the active window perimeter */
+.winBeam {
+  position: absolute;
+  inset: -60%;
+  background: conic-gradient(
+    from var(--os-beam-angle),
+    transparent 0%,
+    transparent 70%,
+    oklch(76.2% 0.192 145 / 0.35) 84%,
+    var(--color-accent-bright) 95%,
+    transparent 100%
+  );
+  animation: os-beam-spin 4.6s linear infinite;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms var(--ease-out);
+}
+
+.winCard[data-active="true"] .winBeam {
+  opacity: 1;
+}
+
+.winInner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border-radius: 14.5px;
+  background-color: #080c09;
+  background-image: linear-gradient(180deg, #0d120e 0%, #070a08 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Dim inactive windows behind the active card so zero background text distracts */
+.winInner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: rgba(5, 7, 5, 0.62);
+  opacity: 1;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 220ms var(--ease-out);
+}
+
+.winCard[data-active="true"] .winInner::after {
+  opacity: 0;
+}
+
+/* Fine scanline texture across verification windows */
+.scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    transparent 50%,
+    oklch(0% 0 0 / 0.16) 50%,
+    oklch(0% 0 0 / 0.16)
+  );
+  background-size: 100% 4px;
+  opacity: 0.45;
+  z-index: 2;
+}
+
+.winChrome {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 1rem;
+  background-color: oklch(95.2% 0.006 145 / 0.025);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.winChromeLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.winDots {
+  display: inline-flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.winDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--color-rule-2);
+}
+
+.winDotGreen {
+  background-color: var(--color-accent);
+}
+
+.winRoute {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.winBadge {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.18rem 0.5rem;
+  border-radius: 4px;
+  border: 1px solid var(--color-rule-2);
+  background-color: var(--color-paper-2);
+  color: var(--color-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.winBadgeAccent {
+  border-color: var(--color-accent-line);
+  background-color: var(--color-accent-soft);
+  color: var(--color-ok-ink);
+}
+
+.winBody {
+  position: relative;
+  z-index: 3;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1rem, 2.4vw, 1.5rem);
+  min-height: 0;
+}
+
+.winFooter {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--color-rule);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  color: var(--color-muted);
+  background-color: oklch(8% 0.006 152 / 0.85);
+}
+
+.winFooter > span:first-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.winFooter > span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ---------- WINDOW 01: IDENTITY HANDSHAKE ---------- */
+.idStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: center;
+  margin-block: auto;
+}
+
+.idTile {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-paper);
+}
+
+.idTileLocked {
+  border-color: var(--color-accent-line);
+  background: linear-gradient(180deg, oklch(20% 0.042 148 / 0.55), var(--color-paper));
+}
+
+.idTileLabel {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.idHandleSwap {
+  position: relative;
+  height: 1.7rem;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: clamp(0.88rem, 1.35vw, 1.05rem);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.idHandleLine {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  will-change: transform, opacity;
+}
+
+.idNumeric {
+  font-family: var(--font-mono);
+  font-size: clamp(0.95rem, 1.4vw, 1.12rem);
+  font-weight: 700;
+  color: var(--color-accent-bright);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.idLinkTrack {
+  position: relative;
+  width: clamp(2.4rem, 5vw, 4rem);
+  height: 2px;
+  background-color: var(--color-rule-2);
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.idLinkFill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-bright));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.idMetaGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.58rem;
+  border-radius: 5px;
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-paper-2);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-ink-2);
+}
+
+/* ---------- WINDOW 02: PR COMPOSER & INSPECTOR ---------- */
+.composerMini {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: auto;
+}
+
+.composerMiniLabel {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-muted);
+}
+
+.composerMiniRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.composerUrlBox {
+  display: flex;
+  align-items: center;
+  min-height: 2.85rem;
+  padding-inline: 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-accent-line);
+  background-color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: clamp(0.74rem, 1.05vw, 0.85rem);
+  color: var(--color-ink);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.urlCaret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 2px;
+  background-color: var(--color-accent-bright);
+  animation: os-caret-blink 0.9s steps(1) infinite;
+}
+
+.miniInspectBtn {
+  min-height: 2.85rem;
+  padding-inline: 1rem;
+  border-radius: 8px;
+  border: 0;
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.inspectorTabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+.inspectorTab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-ink-2);
+  will-change: transform, opacity;
+}
+
+.inspectorTabDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--color-accent);
+}
+
+/* ---------- WINDOW 03: VERIFIER SCANLINE TERMINAL ---------- */
+.verifyWrap {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  margin-block: auto;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.scanBeam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-accent-bright), transparent);
+  box-shadow: 0 0 18px 4px oklch(76.2% 0.192 145 / 0.38);
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform, opacity;
+}
+
+.verifyRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 1vw, 0.82rem);
+  color: var(--color-ink-2);
+  transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out);
+}
+
+.verifyRow[data-passed="true"] {
+  border-color: var(--color-accent-line);
+  background-color: oklch(19% 0.04 148 / 0.5);
+  color: var(--color-ink);
+}
+
+.verifyLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.verifyCheck {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-rule-2);
+  display: grid;
+  place-items: center;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: transparent;
+  flex-shrink: 0;
+  transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+}
+
+.verifyRow[data-passed="true"] .verifyCheck {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.verifyTag {
+  font-size: 0.68rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.verifyRow[data-passed="true"] .verifyTag {
+  color: var(--color-accent-bright);
+}
+
+/* ---------- WINDOW 04: ALL-TIME LEAGUE TIE PREVIEW ---------- */
+.leagueMini {
+  position: relative;
+  display: grid;
+  gap: 0.58rem;
+  margin-block: auto;
+}
+
+.leagueRow {
+  display: grid;
+  grid-template-columns: 2.3rem minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-rule);
+  background-color: var(--color-paper);
+}
+
+.leagueRowTied {
+  border-color: var(--color-accent-line);
+  background-color: oklch(19% 0.036 148 / 0.42);
+}
+
+.leagueRank {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.leagueRowTied .leagueRank {
+  color: var(--color-accent-bright);
+}
+
+.leagueName {
+  font-size: 0.84rem;
+  font-weight: 550;
+  color: var(--color-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.leagueRowTied .leagueName {
+  color: var(--color-ink);
+}
+
+.leagueBarTrack {
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--color-paper-3);
+  overflow: hidden;
+}
+
+.leagueBarFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-accent-mid), var(--color-accent));
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.leagueRowTied .leagueBarFill {
+  background: linear-gradient(90deg, var(--color-accent), var(--color-accent-bright));
+}
+
+.tieBadgeWrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.15rem;
+}
+
+.tieBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 4px;
+  border: 1px solid var(--color-accent);
+  background-color: var(--color-accent-soft);
+  color: var(--color-accent-bright);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  will-change: transform, opacity;
+}
+
+/* Reduced motion 2x2 static bento showcase */
+.reducedBento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  width: min(100%, 74rem);
+}
+
+.reducedCardWrap {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.reducedCardHead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--color-accent);
+}
+
+.reducedCardBox {
+  height: 18.5rem;
+  position: relative;
+  border-radius: 16px;
+  padding: 1px;
+  background: var(--color-rule-2);
+  overflow: hidden;
+}
+
+/* ================================================================
+   MOBILE & TABLET RECOMPOSITION
+   ================================================================ */
+@media (max-width: 56rem) {
+  .theaterGrid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .stepSpineTrack {
+    display: none;
+  }
+
+  /* Compact 4-step pill rail directly above the window deck */
+  .stepList {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .stepItem {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 0.3rem;
+    padding: 0.45rem 0.25rem;
+  }
+
+  .stepBadge {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+
+  .stepCopy {
+    padding-top: 0;
+    justify-items: center;
+  }
+
+  .stepTitleRow {
+    gap: 0.25rem;
+    justify-content: center;
+  }
+
+  .stepNum {
+    display: none;
+  }
+
+  .stepLabel {
+    font-size: 0.78rem;
+  }
+
+  .stepDesc {
+    display: none;
+  }
+
+  .deckOuter {
+    height: clamp(22.75rem, 54vh, 25rem);
+  }
+
+  .winBody {
+    padding: 0.9rem;
+    gap: 0.7rem;
+  }
+
+  .idStage {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .idTile {
+    padding: 0.7rem 0.85rem;
+  }
+
+  .idLinkTrack {
+    width: 2px;
+    height: 1rem;
+    justify-self: center;
+  }
+
+  .leagueRow {
+    grid-template-columns: 1.95rem minmax(5.4rem, 0.95fr) minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.52rem 0.62rem;
+  }
+
+  .inspectorTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .reducedBento {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 30rem) {
+  .theaterKicker {
+    display: none;
+  }
+
+  .winBadge {
+    display: none;
+  }
+
+  .metaPillHideMobile {
+    display: none;
+  }
+
+  .verifyRow {
+    font-size: 0.68rem;
+    padding: 0.52rem 0.6rem;
+  }
+
+  .verifyTag {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winBeam,
+  .theaterKickerDot,
+  .urlCaret {
+    animation: none;
+  }
+}
