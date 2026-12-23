@@ -1,4 +1,4 @@
-# OpenScore — 15s Teaser Post Copy
+# OpenScore — 10s Landing-Page Teaser Post Copy
 
 > Written for Take One delivery (`references/captions.md`). Zero invented stats, links, dates, client names, or project names. Replace `<link>` with the live URL once deployed.
 
@@ -8,32 +8,32 @@
 
 ### X (pick one opening line)
 
-**Option A (problem-first — recommended):**
-Commit noise hides real work. Real merges prove it.
+**Option A (tagline-first — recommended):**
+Ship code. Prove it.
 
-OpenScore gives open-source contributors one home: connect GitHub, track daily and weekly activity, inspect any public PR thread, and climb one global all-time league where equal work shares the rank.
+OpenScore gives open-source contributors global rankings grounded in independently merged GitHub pull requests — no self-merges, one credit per PR, and reproducible verification.
 
-**Option B (short punch):**
-No self-merges. No duplicates. Ship code. Prove it.
+**Option B (flow-first):**
+Sign in. Submit a PR. Verify independently. Rank globally.
 
-A 15-second look inside OpenScore — built for open-source contributors who want their real work to stand on its own.
+A 10-second look at OpenScore — global rankings for open-source contributors.
 
-**Option C (product-first):**
-Your GitHub activity, your PR workspace, and one global open-source league.
+**Option C (fairness-first):**
+Built for verifiable fairness.
 
-Every decision verified and stored. Equal work shares the exact same rank.
+No self-merges. One global credit per PR. Versioned and auditable.
 
 ---
 
 ### LinkedIn (OpenScore voice)
 
-I'm building OpenScore — a global arena for open-source contributors.
+I'm building OpenScore — global rankings for open-source contributors.
 
-Commit graphs are noisy, so I wanted one place where real, independently merged open-source work speaks for itself:
-- Sign in once with GitHub and keep your contributor identity across handle renames
-- See your open-source activity in one profile (daily heatmap, weekly bars, repos, and streaks)
-- Paste any public GitHub PR URL into the workspace to inspect the conversation, linked issues, commits, checks, files, and repo details
-- Compete on one all-time global league with no self-merges, no duplicate credits, and shared ranks for equal totals
+Here's the entire loop in 10 seconds:
+- Sign in with GitHub
+- Submit a merged public PR URL
+- Verify independently (no self-merges, one global credit per PR, reproducible checks)
+- Build a verifiable public rank
 
 Ship code. Prove it.
 
@@ -42,16 +42,16 @@ Ship code. Prove it.
 ## Maker post (how this teaser was built — honest)
 
 ### X
-Pure 2D Canvas built this 15-second OpenScore teaser from code.
+Pure 2D Canvas built this 10-second OpenScore landing-page film from code.
 
 No video model. No image model. No paid services.
-1920x1080, 60 fps, 8 bars at 128 BPM (15.000 s exact).
-Music and 16 sound effects synthesized in JavaScript, styled with the app's actual Geist fonts and OKLCH palette tokens.
+1920x1080, 60 fps, 5 bars at 120 BPM (10.000 s exact).
+Music and 9 sound effects synthesized in JavaScript using the app's actual Geist fonts and OKLCH palette tokens.
 
 ### First reply
-Built from `video/film.html` (pure `renderFrame(t)` with closed-form springs), `video/score.mjs` (128 BPM E-minor score in pure JS), and `video/sfx-plan.json` (16 frame-locked synthesized cues). Rendered in headless Chromium and muxed with ffmpeg.
+Built from `video/film-10s.html` (pure `renderFrame(t)` with closed-form springs), `video/score-10s.mjs` (120 BPM E-minor score in pure JS), and `video/sfx-plan-10s.json` (9 frame-locked synthesized cues). Rendered in headless Chromium and muxed with ffmpeg.
 
 ### LinkedIn
-I made a 15-second 2D teaser for OpenScore using only free, code-only tools — no video models, no image generators, and no paid audio services.
+I created a 10-second, loopable landing-page motion graphic for OpenScore using only free, code-only tools — no video models, no image generators, and no paid audio services.
 
-Every frame is rendered deterministically on a 2D HTML5 canvas with the project's bundled Geist fonts and OKLCH tokens, timed to an original 128 BPM score and 16 synthesized sound effects. Rather than focusing on formulas, the teaser walks through why OpenScore exists and what lives inside the app: identity and onboarding, daily/weekly contributor activity, the PR workspace and 6-tab inspector, the fairness pledge, and the global all-time league.
+Every frame is rendered deterministically on a 2D HTML5 canvas from the app's real Geist fonts and OKLCH palette tokens, synced to an original 120 BPM E-minor score and 9 synthesized sound effects. Built to mirror the landing page's core promise: sign in, submit a merged PR, verify fairly, and ship code you can prove.

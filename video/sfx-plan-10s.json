@@ -1,0 +1,22 @@
+{
+  "fps": 60,
+  "frames": 600,
+  "bpm": 120,
+  "beatZeroS": 0,
+  "beatsPerBar": 4,
+  "key": "E",
+  "seed": 10240,
+  "snap": "none",
+  "ceilingDb": -1.2,
+  "cues": [
+    { "kind": "tick", "variant": "ui", "frame": 1, "gainDb": 5, "duckDb": 2, "label": "hero ripple opens" },
+    { "kind": "pop", "variant": "tiny", "frame": 120, "gainDb": 2, "label": "node 01 Sign in" },
+    { "kind": "pop", "variant": "tiny", "frame": 150, "gainDb": 2, "label": "node 02 Submit PR" },
+    { "kind": "pop", "variant": "tiny", "frame": 180, "gainDb": 2, "label": "node 03 Verify" },
+    { "kind": "press", "variant": "confirm", "frame": 210, "gainDb": 2, "label": "node 04 Rank" },
+    { "kind": "swish", "variant": "in", "frame": 240, "gainDb": 1, "label": "fairness triad enter" },
+    { "kind": "riser", "variant": "soft", "frame": 360, "beats": 4, "bpm": 120, "gainDb": -1, "label": "4-beat build to Ship code. Prove it." },
+    { "kind": "impact", "variant": "boom", "frame": 360, "gainDb": 2, "label": "Ship code. Prove it. DROP" },
+    { "kind": "chime", "variant": "bell", "frame": 480, "gainDb": 1, "label": "OpenScore end lockup" }
+  ]
+}
