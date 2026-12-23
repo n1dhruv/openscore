@@ -50,18 +50,18 @@ test("beam travels monotonically across all four nodes and seals draw in sequenc
   assert.equal(FILM_NODES.length, 4);
   assert.equal(FILM_SEALS.length, 3);
 
-  const b0 = computeFilmState(0.18).beamProgress;
+  const b0 = computeFilmState(0.15).beamProgress;
   const b1 = computeFilmState(0.26).beamProgress;
-  const b2 = computeFilmState(0.35).beamProgress;
-  const b3 = computeFilmState(0.46).beamProgress;
+  const b2 = computeFilmState(0.38).beamProgress;
+  const b3 = computeFilmState(0.495).beamProgress;
   assert.ok(b0 < b1 && b1 < b2 && b2 < b3, "beam progress should strictly increase");
   assert.equal(b3, 1);
 
-  // Flow theater window progression
-  const ft0 = computeFilmState(0.19).flowTheater;
-  const ft1 = computeFilmState(0.285).flowTheater;
-  const ft2 = computeFilmState(0.38).flowTheater;
-  const ft3 = computeFilmState(0.468).flowTheater;
+  // Roadmap path & step reveals
+  const ft0 = computeFilmState(0.20).flowTheater;
+  const ft1 = computeFilmState(0.315).flowTheater;
+  const ft2 = computeFilmState(0.415).flowTheater;
+  const ft3 = computeFilmState(0.49).flowTheater;
   assert.equal(ft0.activeStep, 0);
   assert.ok(ft1.urlType > 0.5, "PR URL should type across step 02");
   assert.ok(ft2.passedCount >= 2, "scanline should pass verification gates");

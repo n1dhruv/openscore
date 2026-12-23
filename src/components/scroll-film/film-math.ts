@@ -24,7 +24,7 @@ export const FILM_PALETTE = {
 
 export const FILM_CHAPTERS = [
   { id: "top", index: "00", label: "OpenScore", stop: 0 },
-  { id: "workflow", index: "01", label: "Flow", stop: 0.285 },
+  { id: "workflow", index: "01", label: "Roadmap", stop: 0.21 },
   { id: "integrity", index: "02", label: "Fairness", stop: 0.642 },
   { id: "proof", index: "03", label: "Prove it", stop: 0.785 },
   { id: "access", index: "04", label: "Access", stop: 0.985 },
@@ -80,26 +80,27 @@ export const FILM_SEALS = [
 
 export const TIMELINE = {
   heroRippleEnd: 0.13,
-  heroExitStart: 0.075,
-  heroExitEnd: 0.155,
-  gridToRailStart: 0.09,
-  gridToRailEnd: 0.19,
+  heroExitStart: 0.065,
+  heroExitEnd: 0.145,
+  gridToRailStart: 0.08,
+  gridToRailEnd: 0.18,
 
-  flowEnterStart: 0.13,
-  flowEnterEnd: 0.19,
-  beamStart: 0.18,
-  beamEnd: 0.46,
-  nodeHits: [0.18, 0.27, 0.36, 0.45] as const,
-  flowExitStart: 0.478,
-  flowExitEnd: 0.508,
+  flowEnterStart: 0.115,
+  flowEnterEnd: 0.175,
+  beamStart: 0.145,
+  beamEnd: 0.49,
+  /** Approximate ribbon path fractions where nodes 01..04 sit on the looping S-curve. */
+  nodeHits: [0.195, 0.295, 0.39, 0.468] as const,
+  flowExitStart: 0.492,
+  flowExitEnd: 0.535,
 
-  railToRuleStart: 0.478,
-  railToRuleEnd: 0.54,
-  fairEnterStart: 0.506,
-  fairEnterEnd: 0.55,
-  dividerDrawStart: 0.515,
-  dividerDrawEnd: 0.57,
-  sealStarts: [0.535, 0.568, 0.60] as const,
+  railToRuleStart: 0.485,
+  railToRuleEnd: 0.545,
+  fairEnterStart: 0.515,
+  fairEnterEnd: 0.558,
+  dividerDrawStart: 0.525,
+  dividerDrawEnd: 0.578,
+  sealStarts: [0.54, 0.572, 0.602] as const,
   sealDuration: 0.045,
   anticipateStart: 0.648,
   anticipateEnd: 0.672,
@@ -205,13 +206,18 @@ export type FlowWindowPose = {
 };
 
 export type FlowTheaterState = {
+  /** Normalized progress along the entire winding roadmap curve (0..1). */
+  pathProgress: number;
   /** Continuous step coordinate in [0, 3]. */
   stepFloat: number;
   activeStep: number;
-  windows: [FlowWindowPose, FlowWindowPose, FlowWindowPose, FlowWindowPose];
-  /** Window 01: handle rename morph progress (0 = old handle, 1 = new handle unified to same numeric ID). */
+  /** Per-milestone reveal/illumination progress in [0, 1]. */
+  nodeReveals: [number, number, number, number];
+  /** Per-milestone ripple halo progress in [0, 1]. */
+  nodePulses: [number, number, number, number];
+  /** Window 01: handle rename morph progress (0 = old handle, 1 = renamed handle unified). */
   idMorph: number;
-  /** Window 02: PR URL typewriter progress (0..1) and button press impulse (0..1). */
+  /** Window 02: PR URL typewriter progress (0..1) and tab reveal (0..1). */
   urlType: number;
   inspectPress: number;
   tabsReveal: number;
@@ -219,9 +225,11 @@ export type FlowTheaterState = {
   scanlineY: number;
   gatePasses: [number, number, number, number];
   passedCount: number;
-  /** Window 04: league bar fill (0..1) and shared #1 tie-bracket lock (0..1). */
+  /** Window 04: league bar fill (0..1) and shared #1 tie-badge lock (0..1). */
   leagueBars: number;
   tieLock: number;
+  /** Kept for compatibility with pure state consumers. */
+  windows: [FlowWindowPose, FlowWindowPose, FlowWindowPose, FlowWindowPose];
 };
 
 export type FilmState = {
@@ -368,64 +376,51 @@ export function computeFilmState(rawProgress: number): FilmState {
   let activeChapterIndex = 0;
   if (p >= 0.84) activeChapterIndex = 4;
   else if (p >= 0.675) activeChapterIndex = 3;
-  else if (p >= 0.49) activeChapterIndex = 2;
-  else if (p >= 0.145) activeChapterIndex = 1;
+  else if (p >= 0.51) activeChapterIndex = 2;
+  else if (p >= 0.13) activeChapterIndex = 1;
 
-  // Rich 4-window scroll theater choreography (pure function of p, 100% reversible)
-  // Solid opaque deck stacking: the active front window stays opacity 1 while completed
-  // windows tuck up behind as crisp opaque stacked headers (zero text bleed-through!).
+  // Seamless winding S-curve roadmap state (100% pure function of p, reversible on scroll up)
+  const pathProgress = easeInOutCubic(seg(p, TIMELINE.beamStart, TIMELINE.beamEnd));
   const stepFloat = clamp((p - TIMELINE.nodeHits[0]) / (TIMELINE.nodeHits[3] - TIMELINE.nodeHits[0]), 0, 1) * 3;
   const activeStep = Math.round(stepFloat);
 
-  const windows = [0, 1, 2, 3].map((idx): FlowWindowPose => {
-    const offset = idx - stepFloat; // negative = passed behind above, 0 = front focus, positive = queued beneath
-    const abs = Math.abs(offset);
-    if (offset < 0) {
-      // Completed windows tuck smoothly up behind with crisp peeking header chrome
-      const u = clamp(abs, 0, 2.2);
-      const isImmediate = abs < 1.35;
-      return {
-        offset,
-        opacity: isImmediate ? 1 : clamp(1 - (abs - 1.35) / 0.65),
-        translateY: -Math.min(u, 1.5) * 36,
-        translateZ: -u * 70,
-        scale: lerp(1, 0.92, clamp(u / 1.5)),
-        rotateX: Math.min(8, u * 5),
-        zIndex: Math.round(20 - abs * 4),
-        activeGlow: clamp(1 - abs * 2.2),
-      };
-    }
-    // Upcoming windows enter smoothly from below: cross opacity strictly when rising to front!
-    const enterU = clamp(1 - offset / 0.55);
-    const u = clamp(offset, 0, 2.2);
-    return {
-      offset,
-      opacity: offset <= 0.08 ? 1 : offset <= 1.05 ? lerp(0.95, 0.0, clamp((offset - 0.55) / 0.5)) : 0,
-      translateY: u * 48 + (1 - enterU) * 18,
-      translateZ: -u * 80,
-      scale: lerp(1, 0.91, clamp(u / 1.4)),
-      rotateX: -Math.min(11, u * 7),
-      zIndex: Math.round(20 - abs * 4),
-      activeGlow: clamp(1 - abs * 2.2),
-    };
-  }) as [FlowWindowPose, FlowWindowPose, FlowWindowPose, FlowWindowPose];
+  const nodeReveals = TIMELINE.nodeHits.map((hit) =>
+    easeOutExpo(seg(p, hit - 0.032, hit + 0.025))
+  ) as [number, number, number, number];
+  const nodePulses = TIMELINE.nodeHits.map((hit) =>
+    seg(p, hit - 0.01, hit + 0.055)
+  ) as [number, number, number, number];
 
-  const idMorph = easeInOutCubic(seg(p, 0.19, 0.235));
-  const urlType = easeOutCubic(seg(p, 0.245, 0.285));
-  const inspectPress = Math.sin(seg(p, 0.285, 0.305) * Math.PI);
-  const tabsReveal = easeOutExpo(seg(p, 0.268, 0.308));
-  const scanlineY = easeInOutCubic(seg(p, 0.335, 0.405));
+  const windows = [0, 1, 2, 3].map((idx): FlowWindowPose => ({
+    offset: idx - stepFloat,
+    opacity: nodeReveals[idx],
+    translateY: (1 - nodeReveals[idx]) * 18,
+    translateZ: 0,
+    scale: lerp(0.95, 1, nodeReveals[idx]),
+    rotateX: 0,
+    zIndex: idx + 1,
+    activeGlow: idx === activeStep ? 1 : 0,
+  })) as [FlowWindowPose, FlowWindowPose, FlowWindowPose, FlowWindowPose];
+
+  const idMorph = easeInOutCubic(seg(p, 0.19, 0.245));
+  const urlType = easeOutCubic(seg(p, 0.275, 0.325));
+  const inspectPress = Math.sin(seg(p, 0.325, 0.345) * Math.PI);
+  const tabsReveal = easeOutExpo(seg(p, 0.295, 0.342));
+  const scanlineY = easeInOutCubic(seg(p, 0.37, 0.432));
   const gateThresholds = [0.16, 0.38, 0.62, 0.84] as const;
   const gatePasses = gateThresholds.map((th) =>
     easeOutCubic(clamp((scanlineY - th + 0.08) / 0.14))
   ) as [number, number, number, number];
   const passedCount = gatePasses.reduce((sum, v) => sum + (v >= 0.75 ? 1 : 0), 0);
-  const leagueBars = easeOutExpo(seg(p, 0.422, 0.464));
-  const tieLock = easeOutBack(seg(p, 0.442, 0.474), 1.0);
+  const leagueBars = easeOutExpo(seg(p, 0.448, 0.486));
+  const tieLock = easeOutBack(seg(p, 0.464, 0.495), 1.0);
 
   const flowTheater: FlowTheaterState = {
+    pathProgress,
     stepFloat,
     activeStep,
+    nodeReveals,
+    nodePulses,
     windows,
     idMorph,
     urlType,

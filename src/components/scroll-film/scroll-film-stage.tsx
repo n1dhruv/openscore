@@ -459,9 +459,6 @@ export function ScrollFilmStage(props: ScrollFilmStageProps) {
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     // Measured geometry (relative to stage top-left, independent of scroll transform)
-    let badgeCenters: Point[] = [];
-    let deckAnchor: Point = { x: w * 0.52, y: h * 0.52 };
-    let deckTopRect = { left: w * 0.44, right: w * 0.9, top: h * 0.3, cy: h * 0.52 };
     let fairRuleRect: RectBox = { left: w * 0.1, right: w * 0.9, top: h * 0.34, bottom: h * 0.34 + 1, cx: w / 2, cy: h * 0.34, width: w * 0.8 };
     let phosphorOrigin: Point = { x: w / 2, y: h * 0.56 };
     let obsidianOrigin: Point = { x: w / 2, y: h * 0.56 };
@@ -504,22 +501,12 @@ export function ScrollFilmStage(props: ScrollFilmStageProps) {
       dots = buildHalftoneDots(w, h, fontFamily);
 
       // Measure DOM centers with transforms temporarily cleared so coordinates are exact!
-      const flowLayer = flowLayerRef.current;
       const fairLayer = fairLayerRef.current;
       const proofLayer = proofLayerRef.current;
-      const savedFlowT = flowLayer?.style.transform ?? "";
       const savedFairT = fairLayer?.style.transform ?? "";
       const savedProofClip = proofLayer?.style.clipPath ?? "";
-      if (flowLayer) flowLayer.style.transform = "none";
       if (fairLayer) fairLayer.style.transform = "none";
       if (proofLayer) proofLayer.style.clipPath = "none";
-
-      if (flowTheaterRef.current) {
-        const g = flowTheaterRef.current.getGeometry(stageRect);
-        badgeCenters = g.badgeCenters;
-        deckAnchor = g.deckAnchor;
-        deckTopRect = g.deckTopRect;
-      }
 
       if (fairRuleRef.current) {
         const rr = fairRuleRef.current.getBoundingClientRect();
@@ -563,7 +550,6 @@ export function ScrollFilmStage(props: ScrollFilmStageProps) {
         obsidianOrigin = { x: w / 2, y: h * 0.54 };
       }
 
-      if (flowLayer) flowLayer.style.transform = savedFlowT;
       if (fairLayer) fairLayer.style.transform = savedFairT;
       if (proofLayer) proofLayer.style.clipPath = savedProofClip;
     };
@@ -594,7 +580,7 @@ export function ScrollFilmStage(props: ScrollFilmStageProps) {
       const clearRy = w < 768 ? 225 : 220;
       const waveBand = w < 768 ? 96 : 175;
       const gridAlpha = clamp(1 - s.heroGridCollapse * 0.62);
-      const targetRailY = deckAnchor.y;
+      const targetRailY = h * 0.5;
       const collapse = s.heroGridCollapse;
 
       ctx.lineWidth = 1;
@@ -630,10 +616,10 @@ export function ScrollFilmStage(props: ScrollFilmStageProps) {
           }
 
           if (flip > 0.08 && s.p < 0.26) {
-            // During grid -> window morph, flipped phosphor squares arc inward toward the window spine
-            const arcLift = Math.sin(collapse * Math.PI) * -Math.sign(cy - targetRailY) * 28;
-            const tx = lerp(cx, deckAnchor.x, collapse * 0.85);
-            const ty = lerp(cy, targetRailY, collapse) + arcLift;
+            // During grid -> roadmap morph, flipped phosphor squares arc inward toward the upper-left curve entry
+            const arcLift = Math.sin(collapse * Math.PI) * -Math.sign(cy - targetRailY) * 24;
+            const tx = lerp(cx, 0, collapse * 0.85);
+            const ty = lerp(cy, h * 0.24, collapse) + arcLift;
             const sy = Math.max(0.24, Math.abs(Math.cos(flip * Math.PI * 0.68)));
             const sw = lerp(cell - 4, 18, collapse);
             const sh = lerp(cell * sy - 4, 4, collapse);
@@ -657,80 +643,18 @@ export function ScrollFilmStage(props: ScrollFilmStageProps) {
       }
     };
 
-    const drawRailAndMorph = (s: FilmState, now: number) => {
-      if (s.flowOpacity <= 0.005 && s.railToRule <= 0.001) return;
-      if (s.phosphorAperture >= 0.99) return;
-
-      const isVertical = w < 900;
+    // Seamless handoff seam: Chapter 1's bottom center ribbon dot expands horizontally into Chapter 2's .fairRule!
+    const drawRailAndMorph = (s: FilmState) => {
       const morph = s.railToRule;
-      const shift = s.flowShiftY;
-
-      // Curved glowing bezier energy conduits connecting active step badge -> 3D window deck!
-      if (!isVertical && badgeCenters.length >= 4 && s.flowOpacity > 0.01 && morph < 0.72) {
-        const conduitAlpha = s.flowOpacity * (1 - morph / 0.72);
-        const endX = deckAnchor.x;
-        const endY = deckAnchor.y + shift;
-
-        for (let i = 0; i < 4; i += 1) {
-          const bc = badgeCenters[i];
-          const sx = bc.x + 4;
-          const sy = bc.y + shift;
-          const c1x = lerp(sx, endX, 0.55);
-          const c1y = sy;
-          const c2x = lerp(sx, endX, 0.45);
-          const c2y = endY;
-          const isActive = i === s.flowTheater.activeStep;
-          const isDone = i < s.flowTheater.activeStep;
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.bezierCurveTo(c1x, c1y, c2x, c2y, endX, endY);
-          ctx.strokeStyle = isActive
-            ? FILM_PALETTE.accent
-            : isDone
-            ? "rgba(81, 208, 93, 0.25)"
-            : "rgba(237, 240, 237, 0.08)";
-          ctx.lineWidth = isActive ? 2 : 1;
-          ctx.globalAlpha = conduitAlpha * (isActive ? 0.92 : 1);
-          ctx.stroke();
-
-          // Small anchor node dot on the step edge so every wire reads as cleanly terminated
-          ctx.beginPath();
-          ctx.arc(sx, sy, isActive ? 3.5 : 2, 0, Math.PI * 2);
-          ctx.fillStyle = isActive ? FILM_PALETTE.accentBright : isDone ? FILM_PALETTE.accentLine : FILM_PALETTE.rule2;
-          ctx.fill();
-
-          // Traveling glowing phosphor data packet gliding along the active bezier curve
-          if (isActive) {
-            const u = (now * 0.00075 + s.flowTheater.stepFloat * 0.3) % 1;
-            const mu = 1 - u;
-            const px = mu ** 3 * sx + 3 * mu ** 2 * u * c1x + 3 * mu * u ** 2 * c2x + u ** 3 * endX;
-            const py = mu ** 3 * sy + 3 * mu ** 2 * u * c1y + 3 * mu * u ** 2 * c2y + u ** 3 * endY;
-            ctx.beginPath();
-            ctx.arc(px, py, 9, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(126, 237, 132, 0.26)";
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(px, py, 3.6, 0, Math.PI * 2);
-            ctx.fillStyle = FILM_PALETTE.accentBright;
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-      }
-
-      // Morph beam: active window top edge lifts and stretches straight into Chapter 2's .fairRule!
-      if (morph > 0.005 && morph < 0.999) {
-        const y = lerp(deckTopRect.top + shift, fairRuleRect.cy, morph);
-        const x1 = lerp(deckTopRect.left, fairRuleRect.left, morph);
-        const x2 = lerp(deckTopRect.right, fairRuleRect.right, morph);
-        ctx.save();
-        ctx.globalAlpha = clamp(1 - Math.abs(morph - 0.5) * 0.25);
-        ctx.fillStyle = mixRgb(RGB_DOT_ACCENT, hexToRgb(FILM_PALETTE.rule2), morph);
-        ctx.fillRect(x1, y - 1, Math.max(0, x2 - x1), lerp(2.5, 1, morph));
-        ctx.restore();
-      }
+      if (morph <= 0.005 || morph >= 0.999 || s.phosphorAperture >= 0.99) return;
+      const cx = fairRuleRect.cx;
+      const half = (fairRuleRect.width / 2) * easeInOutCubic(clamp((morph - 0.1) / 0.9));
+      const y = lerp(h * 0.92, fairRuleRect.cy, morph);
+      ctx.save();
+      ctx.globalAlpha = clamp(1 - Math.abs(morph - 0.5) * 0.35);
+      ctx.fillStyle = mixRgb(RGB_DOT_ACCENT, hexToRgb(FILM_PALETTE.rule2), morph);
+      ctx.fillRect(cx - half, y - 1, half * 2, lerp(4, 1, morph));
+      ctx.restore();
     };
 
     const drawPhosphorAperture = (s: FilmState) => {
@@ -916,13 +840,13 @@ export function ScrollFilmStage(props: ScrollFilmStageProps) {
         heroScrollCueRef.current.style.pointerEvents = cueAlpha > 0.1 ? "auto" : "none";
       }
 
-      // Chapter 1: 4-Window Verification Theater (imperative ref updates, zero re-renders)
+      // Chapter 1: Seamless S-curve roadmap
       if (flowLayerRef.current) {
         flowLayerRef.current.style.opacity = s.flowOpacity.toFixed(4);
         flowLayerRef.current.style.transform = `translate3d(0, ${s.flowShiftY.toFixed(2)}px, 0)`;
         flowLayerRef.current.style.visibility = s.flowOpacity < 0.01 ? "hidden" : "visible";
       }
-      if (s.flowOpacity > 0.01 || s.nodesRetract > 0.01) {
+      if (s.flowOpacity > 0.005 || s.nodesRetract > 0.005) {
         flowTheaterRef.current?.apply(s.flowTheater, s.nodesRetract);
       }
 
@@ -1066,19 +990,17 @@ export function ScrollFilmStage(props: ScrollFilmStageProps) {
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawGridAndMorph(s, now);
-      drawRailAndMorph(s, now);
+      drawRailAndMorph(s);
       const phosphorR = drawPhosphorAperture(s);
       const { radius: obsidianR, halftoneMoving } = drawObsidianAndHalftone(s, now);
       drawGrain(s.grainAlpha);
       applyDomState(s, phosphorR, obsidianR);
 
-      const flowConduitActive = s.flowOpacity > 0.05 && w >= 900 && s.railToRule < 0.5;
       const needMore =
         Math.abs(targetP - displayP) >= 0.00015 ||
         tilesAlive ||
         halftoneMoving ||
         s.heroInteractive ||
-        flowConduitActive ||
         (s.halftoneInteractive && pointerX > -1e4);
 
       if (needMore) {

@@ -77,3 +77,12 @@ Replaced the plain 4-circle horizontal line in Chapter 1 (`From merged PR to ver
   3. `verifier / eligibility-gates` (`Rules v1`) — CRT scanline texture + scroll-driven phosphor laser sweep flipping `author === signed_in_user`, `merged_by !== author`, `repo.visibility === public`, and `global_pr_id unique` (`0/4 → 4/4 gates passed`).
   4. `openscore / league` (`Illustrative`) — `Member A–D` bars animating in with equal `#1 = #1` shared-rank badge.
 - Scroll track paced slowly at `980svh` desktop / `820svh` mobile; reduced motion renders a static 2×2 bento window showcase.
+
+## 8. Chapter 1 Redesign — Seamless Looping S-Curve Roadmap
+
+Rebuilt Chapter 1 after feedback that the side-by-side conduit + bordered 3D card deck felt bolted above the film and risked lines crossing text. Replaced with one unified `1440×2140` looping S-curve roadmap drawn directly on the shared carbon-graphite ledger plane:
+
+- **Zero bolted-on chrome:** Removed the `LIVE VERIFICATION PIPELINE` badge, macOS window dots, spinning conic border beams, and floating side wires.
+- **Continuous scroll-tracked camera:** The viewport pans smoothly down the looping phosphor ribbon (`stroke-dashoffset` with soft outer glow + leading pulse dot) so each milestone (`01 Sign in`, `02 Submit PR`, `03 Verify`, `04 Rank`) sits centered with alternating copy and hairline OpenScore screens strictly in non-overlapping columns (`left/right: 8.6%`, `width: 30%`, completely clear of both the curve and the right-edge `Roadmap —` rail).
+- **Seamless seams:** Enters directly from the upper-left curve sweep and exits down dead-center into Chapter 2's expanding hairline rule (`Built for verifiable fairness.`).
+- Mobile (`< 56rem`) switches cleanly to a left-rail vertical ribbon (`360/360` zero overflow); reduced motion renders a baseline-aligned static 2×2 editorial grid.
