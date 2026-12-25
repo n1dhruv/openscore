@@ -43,6 +43,13 @@
       "skillPath": "skills/review-animations/SKILL.md",
       "computedHash": "50f1de2394b88bb3433eca1e30da6866a4e310963d872a66af20ca77fd77f07d"
     },
+    "take-one": {
+      "source": "talsiach/take-one",
+      "commit": "501b38e12119852efd52f7b66c2bb457f4bffe57",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "0b4ee89ac3e4fce06f630fe455045ecf6f0068c07aef78c7206765fae4518c31"
+    },
     "ui-ux-pro-max": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "commit": "dcb7d30481a199b2c34d8b55316a2e5b44c6fcc7",
