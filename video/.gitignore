@@ -1,0 +1,7 @@
+node_modules/
+review/
+review-pack/
+out/
+*.wav
+*.mp4
+*.log

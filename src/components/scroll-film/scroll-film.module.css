@@ -1,0 +1,982 @@
+/* Scroll-film landing page ("The Aperture Pulse")
+ * Scoped styles keeping globals.css clean for app/workspace/subpages.
+ */
+
+.headerHost {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: var(--z-sticky-nav);
+  transition: color var(--dur-short) var(--ease-out);
+}
+
+.headerHost :global(.site-header) {
+  position: relative;
+  background-color: oklch(12.2% 0.006 152 / 0.58);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom-color: oklch(95.2% 0.006 145 / 0.08);
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+
+/* Transparent during active circular aperture wipes so no rectangle juts past the circle curve */
+.headerHost[data-transition="true"] :global(.site-header) {
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+/* Inverted polarity while the full-bleed phosphor green aperture fills the viewport */
+.headerHost[data-polarity="accent"] :global(.site-header) {
+  background-color: oklch(76.2% 0.192 145 / 0.72);
+  border-bottom-color: oklch(13.5% 0.025 148 / 0.16);
+  color: var(--color-accent-ink);
+}
+
+.headerHost[data-polarity="accent"][data-transition="true"] :global(.site-header) {
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom-color: transparent;
+}
+
+.headerHost[data-polarity="accent"] :global(.site-brand .text-white),
+.headerHost[data-polarity="accent"] :global(.site-brand .text-green),
+.headerHost[data-polarity="accent"] :global(.site-nav-link),
+.headerHost[data-polarity="accent"] :global(.header-repo-link) {
+  color: var(--color-accent-ink);
+}
+
+.headerHost[data-polarity="accent"] :global(.site-nav-link:hover) {
+  background-color: oklch(13.5% 0.025 148 / 0.1);
+  color: var(--color-accent-ink);
+}
+
+.headerHost[data-polarity="accent"] :global(.site-brand-mark) {
+  background-color: oklch(13.5% 0.025 148 / 0.10);
+  border-color: oklch(13.5% 0.025 148 / 0.28);
+  color: var(--color-accent-ink);
+}
+
+.headerHost[data-polarity="accent"] :global(.header-repo-link),
+.headerHost[data-polarity="accent"] :global(.mobile-menu-btn) {
+  background-color: oklch(13.5% 0.025 148 / 0.08);
+  border-color: oklch(13.5% 0.025 148 / 0.24);
+  color: var(--color-accent-ink);
+}
+
+.headerHost[data-polarity="accent"] :global(.header-repo-link:hover),
+.headerHost[data-polarity="accent"] :global(.mobile-menu-btn:hover) {
+  background-color: oklch(13.5% 0.025 148 / 0.16);
+}
+
+.headerHost[data-polarity="accent"] :global(.header-actions .btn-secondary) {
+  background-color: var(--color-accent-ink);
+  border-color: var(--color-accent-ink);
+  color: var(--color-accent);
+}
+
+.headerHost[data-polarity="accent"] :global(.header-actions .btn-secondary:hover:not(:disabled)) {
+  background-color: oklch(18% 0.03 148);
+  border-color: oklch(18% 0.03 148);
+}
+
+.headerHost[data-polarity="accent"] :global(.mobile-menu-drawer) {
+  background-color: var(--color-accent);
+  border-bottom-color: oklch(13.5% 0.025 148 / 0.22);
+}
+
+.headerHost[data-polarity="accent"] :global(.mobile-menu-item) {
+  color: var(--color-accent-ink);
+}
+
+.headerHost[data-polarity="accent"] :global(.mobile-menu-item:hover) {
+  background-color: oklch(13.5% 0.025 148 / 0.1);
+}
+
+/* Auth error banner floats cleanly below the fixed header on `/` */
+.authBannerFloat {
+  position: fixed;
+  top: calc(var(--nav-height) + var(--space-sm));
+  inset-inline: 0;
+  z-index: var(--z-modal);
+  pointer-events: none;
+}
+
+.authBannerFloat > * {
+  pointer-events: auto;
+}
+
+/* Outer scroll track (~8.8 screens beyond frame 0 on desktop for unhurried window pacing) */
+.scrollTrack {
+  position: relative;
+  height: 980svh;
+  width: 100%;
+  background-color: var(--color-paper);
+}
+
+/* Invisible landmark anchors so header/footer hash links jump to the right chapter */
+.anchor {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-margin-top: 0;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  width: 100%;
+  overflow: clip;
+  isolation: isolate;
+  background-color: var(--color-paper);
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: var(--nav-height);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.interactive {
+  pointer-events: auto;
+}
+
+/* ================================================================
+   CHAPTER 0: HERO IDENTITY
+   ================================================================ */
+.heroInner {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: clamp(1rem, 2.2vh, 1.75rem);
+  padding-inline: var(--gutter);
+  max-width: 72rem;
+  width: 100%;
+}
+
+.heroLockup {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(0.65rem, 1.8vw, 1.5rem);
+  font-family: var(--font-display);
+  font-size: clamp(2.95rem, 8.6vw, 7.6rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.048em;
+  color: var(--color-ink);
+  white-space: nowrap;
+}
+
+.heroLockup > span {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.heroMark {
+  width: 0.84em;
+  height: 0.84em;
+  flex-shrink: 0;
+  color: var(--color-accent);
+}
+
+.heroSubtitle {
+  margin: 0;
+  max-width: 28ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.65vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm) var(--space-md);
+  margin-top: clamp(0.25rem, 1vh, 0.75rem);
+}
+
+.heroCtaBtn {
+  min-height: 3.25rem;
+  padding-inline: 1.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+}
+
+.heroSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding-inline: var(--space-sm);
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.heroSecondary:hover {
+  color: var(--color-accent-bright);
+}
+
+.heroAuthNote {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.scrollCue {
+  position: absolute;
+  bottom: clamp(1rem, 3.2vh, 2.25rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color var(--dur-short) var(--ease-out);
+}
+
+.scrollCueMobile {
+  display: none;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.scrollCue:hover {
+  color: var(--color-accent);
+}
+
+/* ================================================================
+   CHAPTER 1: 4-NODE CONTINUOUS FLOW RAIL
+   ================================================================ */
+.flowInner {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(1.75rem, 5vh, 3.75rem);
+  width: min(100% - var(--gutter) * 2, 74rem);
+}
+
+.chapterTitle {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.1vw, 3.55rem);
+  font-weight: 780;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.flowRail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  gap: clamp(0.75rem, 2.4vw, 2rem);
+  align-items: start;
+}
+
+.flowNode {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 0.65rem;
+}
+
+.flowStep {
+  font-family: var(--font-mono);
+  font-size: clamp(0.875rem, 1.4vw, 1.125rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  transition: color var(--dur-short) var(--ease-out);
+}
+
+.flowNode[data-on="true"] .flowStep {
+  color: var(--color-accent);
+}
+
+.flowCircle {
+  position: relative;
+  width: clamp(4.25rem, 7.6vw, 6.4rem);
+  height: clamp(4.25rem, 7.6vw, 6.4rem);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background-color: var(--color-paper-2);
+  border: 2px solid var(--color-rule-2);
+  color: var(--color-ink-2);
+  will-change: transform;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
+}
+
+.flowNode[data-on="true"] .flowCircle {
+  background-color: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent-bright);
+}
+
+.flowCircle svg {
+  width: 40%;
+  height: 40%;
+}
+
+.flowLabel {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.9vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--color-ink-2);
+  transition: color var(--dur-short) var(--ease-out);
+}
+
+.flowNode[data-on="true"] .flowLabel {
+  color: var(--color-ink);
+}
+
+.flowCaptionSlot {
+  width: min(100%, 42rem);
+  min-height: 3.4rem;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.flowCaptionInner {
+  position: relative;
+  width: 100%;
+  min-height: 3.4rem;
+  display: grid;
+  place-items: center;
+}
+
+.flowCaption {
+  margin: 0;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(1rem, 1.42vw, 1.1875rem);
+  line-height: 1.48;
+  color: var(--color-ink);
+  opacity: 0.86;
+  text-wrap: balance;
+}
+
+/* ================================================================
+   CHAPTER 2: VERIFIABLE FAIRNESS (3 hairline editorial columns)
+   ================================================================ */
+.fairInner {
+  display: grid;
+  justify-items: center;
+  width: min(100% - var(--gutter) * 2, 74rem);
+  gap: clamp(1.25rem, 3.6vh, 2.75rem);
+}
+
+.fairRule {
+  width: 100%;
+  height: 1px;
+  background-color: var(--color-rule-2);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.fairGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+}
+
+.fairCol {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  gap: 0.75rem;
+  padding: clamp(1rem, 3vh, 2.25rem) clamp(0.75rem, 2.4vw, 2rem);
+}
+
+.fairDivider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 100%;
+  background-color: var(--color-rule);
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.fairSeal {
+  width: clamp(5rem, 7.2vw, 6.75rem);
+  height: clamp(5rem, 7.2vw, 6.75rem);
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.5rem;
+  will-change: transform;
+}
+
+.fairSeal svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fairTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.1875rem, 2vw, 1.65rem);
+  font-weight: 720;
+  letter-spacing: -0.025em;
+  color: var(--color-ink);
+}
+
+.fairSub {
+  margin: 0;
+  font-size: clamp(0.9rem, 1.3vw, 1.0625rem);
+  color: var(--color-ink-2);
+}
+
+/* ================================================================
+   CHAPTER 3: PHOSPHOR POLARITY INVERSION ("Ship code. [Prove it.]")
+   ================================================================ */
+.proofLayer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: var(--nav-height);
+  pointer-events: none;
+  background-color: transparent;
+  will-change: clip-path;
+}
+
+.proofInner {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding-inline: var(--gutter);
+  width: 100%;
+  max-width: 78rem;
+}
+
+.shipText {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 10vw, 9.25rem);
+  font-weight: 900;
+  line-height: 0.96;
+  letter-spacing: -0.052em;
+  color: var(--color-accent-ink);
+  will-change: transform, opacity;
+}
+
+.provePill {
+  margin-top: clamp(0.35rem, 1.4vh, 0.9rem);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.18rem, 0.9vh, 0.55rem) clamp(1rem, 3vw, 2.3rem) clamp(0.28rem, 1.1vh, 0.78rem);
+  border-radius: clamp(4px, 0.6vw, 8px);
+  background-color: var(--color-accent-ink);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: clamp(2.85rem, 9.4vw, 8.6rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  will-change: transform, opacity;
+}
+
+.proofRule {
+  width: min(86vw, 48rem);
+  height: 3px;
+  margin-top: clamp(1.75rem, 4.5vh, 3.25rem);
+  background-color: var(--color-accent-ink);
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.proofMeta {
+  margin: clamp(0.85rem, 2vh, 1.4rem) 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2.1vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--color-accent-ink);
+  will-change: opacity;
+}
+
+/* ================================================================
+   CHAPTER 4: OBSIDIAN APERTURE + ACCESS REQUEST + HALFTONE WORDMARK
+   ================================================================ */
+.finaleLayer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: calc(var(--nav-height) + clamp(1.25rem, 4vh, 3rem));
+  padding-inline: var(--gutter);
+  padding-bottom: clamp(11rem, 26vw, 21rem);
+  pointer-events: none;
+  will-change: clip-path;
+}
+
+.finaleCenter {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: clamp(0.75rem, 2vh, 1.35rem);
+  width: 100%;
+  max-width: 44rem;
+  margin-block: auto;
+  will-change: transform, opacity;
+}
+
+.finaleLockup {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 5.4vw, 4.5rem);
+  font-weight: 820;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+.finaleMark {
+  width: 0.84em;
+  height: 0.84em;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.finaleLead {
+  margin: 0;
+  max-width: 42ch;
+  font-size: clamp(1rem, 1.65vw, 1.25rem);
+  line-height: 1.45;
+  color: var(--color-ink-2);
+  text-wrap: balance;
+}
+
+.finaleActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm) var(--space-md);
+  margin-top: 0.25rem;
+}
+
+.finaleFooterBar {
+  width: min(100%, var(--container));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-lg);
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--color-rule);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  margin-top: clamp(0.75rem, 2vh, 1.25rem);
+  will-change: opacity;
+}
+
+.finaleFooterNav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.finaleFooterNav a,
+.finaleBackTop {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  color: var(--color-ink-2);
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: var(--text-xs);
+  cursor: pointer;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.finaleFooterNav a:hover,
+.finaleBackTop:hover {
+  color: var(--color-accent-bright);
+}
+
+/* Interactive pointer capture strip over the bottom halftone wordmark */
+.halftoneHitZone {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: clamp(9.5rem, 24vw, 19.5rem);
+  z-index: 2;
+  cursor: crosshair;
+  pointer-events: none;
+}
+
+.halftoneHitZone[data-active="true"] {
+  pointer-events: auto;
+}
+
+/* ================================================================
+   RIGHT-EDGE CHAPTER PROGRESS RAIL
+   ================================================================ */
+.chapterRail {
+  position: fixed;
+  right: clamp(0.75rem, 2vw, 1.75rem);
+  top: 43%;
+  transform: translateY(-50%);
+  z-index: var(--z-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  align-items: flex-end;
+}
+
+.railTick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 1.75rem;
+  padding: 0.25rem 0.25rem 0.25rem 0.5rem;
+  background: none;
+  border: 0;
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: color var(--dur-micro) var(--ease-out);
+}
+
+.railTickLabel {
+  opacity: 0;
+  transform: translateX(4px);
+  white-space: nowrap;
+  transition:
+    opacity var(--dur-micro) var(--ease-out),
+    transform var(--dur-micro) var(--ease-out);
+}
+
+.railTick:hover .railTickLabel,
+.railTick:focus-visible .railTickLabel,
+.railTick[aria-current="step"] .railTickLabel {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.railTickBar {
+  width: 1.875rem;
+  height: 2px;
+  border-radius: 1px;
+  background-color: oklch(95.2% 0.006 145 / 0.24);
+  transform-origin: right center;
+  transform: scaleX(0.52);
+  transition:
+    background-color var(--dur-micro) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+}
+
+.railTick[aria-current="step"] {
+  color: var(--color-ink);
+}
+
+.railTick[aria-current="step"] .railTickBar {
+  background-color: var(--color-accent);
+  transform: scaleX(1);
+}
+
+.chapterRail[data-polarity="accent"] .railTick {
+  color: oklch(13.5% 0.025 148 / 0.72);
+}
+
+.chapterRail[data-polarity="accent"] .railTickBar {
+  background-color: oklch(13.5% 0.025 148 / 0.34);
+}
+
+.chapterRail[data-polarity="accent"] .railTick[aria-current="step"] {
+  color: var(--color-accent-ink);
+  font-weight: 700;
+}
+
+.chapterRail[data-polarity="accent"] .railTick[aria-current="step"] .railTickBar {
+  background-color: var(--color-accent-ink);
+}
+
+/* ================================================================
+   REDUCED-MOTION STATIC EDITORIAL LAYOUT
+   ================================================================ */
+.reducedStack {
+  display: grid;
+}
+
+.reducedBand {
+  padding: clamp(4rem, 9vw, 6.5rem) var(--gutter);
+  border-bottom: 1px solid var(--color-rule);
+  display: grid;
+  justify-items: center;
+}
+
+.reducedBandHero {
+  min-height: 82svh;
+  align-content: center;
+  padding-top: calc(var(--nav-height) + var(--space-2xl));
+}
+
+.reducedBandAccent {
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-bottom-color: oklch(13.5% 0.025 148 / 0.2);
+}
+
+.reducedFlowGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  gap: clamp(1rem, 2.5vw, 2rem);
+  align-items: start;
+}
+
+.reducedFlowRailLine {
+  position: absolute;
+  top: 5.1rem;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  background-color: var(--color-accent-line);
+  pointer-events: none;
+}
+
+.reducedFlowCaption {
+  margin: 0.25rem 0 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--color-ink-2);
+  max-width: 24ch;
+  text-wrap: pretty;
+}
+
+@media (max-width: 48rem) {
+  .reducedFlowGrid {
+    grid-template-columns: 1fr;
+    max-width: 24rem;
+    gap: 1.25rem;
+  }
+
+  .reducedFlowRailLine {
+    display: none;
+  }
+
+  .reducedFlowCaption {
+    grid-column: 2;
+    max-width: none;
+  }
+}
+
+/* ================================================================
+   RESPONSIVE RECOMPOSITION
+   ================================================================ */
+@media (max-width: 64rem) {
+  .chapterRail {
+    display: none;
+  }
+}
+
+@media (max-width: 48rem) {
+  .scrollTrack {
+    height: 820svh;
+  }
+
+  .heroLockup {
+    font-size: clamp(2.45rem, 11.5vw, 4rem);
+    gap: 0.6rem;
+  }
+
+  .heroSubtitle {
+    font-size: clamp(1.08rem, 4.7vw, 1.45rem);
+  }
+
+  .flowInner {
+    gap: 1.5rem;
+  }
+
+  /* Vertical connected 4-node spine on mobile maps naturally to thumb scrolling */
+  .flowRail {
+    grid-template-columns: 1fr;
+    gap: 0.9rem;
+    max-width: 22rem;
+  }
+
+  .flowNode {
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto;
+    justify-items: start;
+    text-align: left;
+    column-gap: 1rem;
+    row-gap: 0.1rem;
+    align-items: center;
+  }
+
+  .flowCircle {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    width: 3.75rem;
+    height: 3.75rem;
+  }
+
+  .flowStep {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: end;
+    font-size: 0.78rem;
+  }
+
+  .flowLabel {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+    font-size: 1.15rem;
+  }
+
+  /* Stacked hairline rows for the 3 fairness seals on mobile */
+  .fairGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .fairCol {
+    grid-template-columns: 4.5rem 1fr;
+    grid-template-rows: auto auto;
+    justify-items: start;
+    text-align: left;
+    column-gap: 1rem;
+    row-gap: 0.15rem;
+    padding: 1.15rem 0.25rem;
+    border-top: 1px solid var(--color-rule);
+    align-items: center;
+  }
+
+  .fairCol:first-child {
+    border-top: 0;
+  }
+
+  .fairDivider {
+    display: none;
+  }
+
+  .fairSeal {
+    grid-row: 1 / 3;
+    grid-column: 1;
+    width: 4.25rem;
+    height: 4.25rem;
+    margin-bottom: 0;
+  }
+
+  .fairTitle {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: end;
+    font-size: 1.15rem;
+  }
+
+  .fairSub {
+    grid-row: 2;
+    grid-column: 2;
+    align-self: start;
+    font-size: 0.9rem;
+  }
+
+  .scrollCueDesktop {
+    display: none;
+  }
+
+  .scrollCueMobile {
+    display: block;
+  }
+
+  .finaleFooterBar {
+    justify-content: center;
+    text-align: center;
+    gap: 0.35rem;
+  }
+
+  .finaleFooterNav {
+    justify-content: center;
+    gap: 0 1.25rem;
+  }
+
+  .finaleFooterNav a,
+  .finaleBackTop {
+    min-height: 2.75rem;
+  }
+
+  .shipText {
+    font-size: clamp(2.65rem, 13vw, 4.5rem);
+  }
+
+  .provePill {
+    font-size: clamp(2.45rem, 12vw, 4.2rem);
+    border-radius: 6px;
+  }
+
+  .finaleLayer {
+    padding-bottom: clamp(7.5rem, 29vw, 12rem);
+  }
+
+  .halftoneHitZone {
+    height: clamp(6.75rem, 26vw, 11rem);
+  }
+}
+
+@media (max-width: 24.5rem) {
+  .finaleFooterNav {
+    gap: 0.25rem 0.75rem;
+  }
+}

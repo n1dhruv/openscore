@@ -8,7 +8,17 @@ import { SiteHeaderMenu } from "@/components/site-header-menu";
 const repository = "n1dhruv/oss_competitor";
 const repositoryUrl = `https://github.com/${repository}`;
 
-export function SiteHeader() {
+export function SiteHeader({
+  ctaLabel = "Sign in with GitHub",
+  ctaCompactLabel = "Sign in",
+  signedInLabel,
+  signedInHref,
+}: {
+  ctaLabel?: string;
+  ctaCompactLabel?: string;
+  signedInLabel?: string;
+  signedInHref?: string;
+} = {}) {
   return (
     <header className="site-header">
       <div className="wrap site-header-inner">
@@ -33,8 +43,26 @@ export function SiteHeader() {
           <Suspense fallback={<RepositoryLink />}>
             <RepositoryNavigation />
           </Suspense>
-          <Suspense fallback={<AccountCta githubUserId={null} configured className="btn btn-secondary" />}>
-            <SessionAccountCta className="btn btn-secondary" />
+          <Suspense
+            fallback={
+              <AccountCta
+                githubUserId={null}
+                configured
+                className="btn btn-secondary"
+                label={ctaLabel}
+                compactLabel={ctaCompactLabel}
+                signedInLabel={signedInLabel}
+                signedInHref={signedInHref}
+              />
+            }
+          >
+            <SessionAccountCta
+              className="btn btn-secondary"
+              label={ctaLabel}
+              compactLabel={ctaCompactLabel}
+              signedInLabel={signedInLabel}
+              signedInHref={signedInHref}
+            />
           </Suspense>
           <SiteHeaderMenu repositoryUrl={repositoryUrl} />
         </div>
@@ -51,7 +79,15 @@ async function RepositoryNavigation() {
   const data = response?.ok ? await response.json().catch(() => null) : null;
   const stars: unknown = data?.stargazers_count;
 
-  return <RepositoryLink stars={typeof stars === "number" && Number.isSafeInteger(stars) && stars >= 0 ? stars : undefined} />;
+  return (
+    <RepositoryLink
+      stars={
+        typeof stars === "number" && Number.isSafeInteger(stars) && stars > 0
+          ? stars
+          : undefined
+      }
+    />
+  );
 }
 
 function RepositoryLink({ stars }: { stars?: number }) {

@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenScore — Teaser</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: 'Geist'; src: url('assets/fonts/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'GeistMono'; src: url('assets/fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'GeistPixel'; src: url('assets/fonts/GeistPixel-Square.woff2') format('woff2'); font-weight: 400; font-display: block; }
+html, body { margin: 0; padding: 0; background: #050705; overflow: hidden; }
+canvas { display: block; width: 100vw; height: auto; max-height: 100vh; object-fit: contain; }
+</style>
+<script src="springs.js"></script>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+/*
+  OpenScore 15s Teaser — Story Remake (Pure 2D Canvas, 1920x1080 @ 60fps, 128 BPM exact = 8 bars)
+  Focus: WHY OpenScore exists + EVERYTHING happening inside the real app
+  (Identity & Onboarding -> Profile Daily/Weekly Activity -> PR Workspace & 6-Tab Inspector
+   -> Integrity Pledge -> All-Time Global League -> Halftone Brand End Card).
+  ZERO scoring-formula breakdown. ZERO invented stats, clients, usernames, repos, or URLs.
+*/
+
+const W = 1920, H = 1080;
+const c = document.getElementById('c');
+c.width = W; c.height = H;
+const g = c.getContext('2d');
+
+const DURATION = 15.0;
+window.FILM_DURATION = DURATION;
+
+const BPM = 128;
+const BEAT = 60 / BPM;  // 0.46875 s
+const BAR = BEAT * 4;   // 1.875 s
+
+// Exact OKLCH -> sRGB hex tokens from src/app/tokens.css
+const C = {
+  paper: '#050705',
+  paper2: '#0a0d0b',
+  paper3: '#121613',
+  paper4: '#1b201c',
+  rule: '#202421',
+  rule2: '#353b36',
+  ink: '#edf0ed',
+  ink2: '#babfba',
+  muted: '#8f9690',
+  accent: '#51d05d',
+  accentBright: '#7eed84',
+  accentInk: '#030b04',
+  accentMid: '#216f2e',
+  accentSoft: '#07220d',
+  accentLine: '#2d7135',
+  bad: '#ff716d',
+  badSoft: '#331312',
+  badLine: '#954441',
+  badInk: '#ffbfb9',
+  heat0: '#1d201d',
+  heat1: '#15431f',
+  heat2: '#166a2a',
+  heat3: '#2b9c3f',
+  heat4: '#51d05d',
+};
+
+const HEAT_RAMP = [C.heat0, C.heat1, C.heat2, C.heat3, C.heat4];
+
+// Story beat timeline (exact 128 BPM subdivisions!)
+const T = {
+  noiseCut: BEAT * 2,         // 0.9375   Commit noise collapses -> Real merges count
+  brandStart: BAR * 1,        // 1.875    Shot 2: OpenScore brand reveal
+  profileStart: BAR * 2,      // 3.750    Shot 3: GitHub identity + Profile Daily -> Weekly
+  morphStart: BAR * 2 + BEAT * 2.3, // 4.828 Daily heatmap morphs cleanly into Weekly bars
+  appStart: BAR * 3 + BEAT * 1,     // 6.09375 Shot 4: /app PR composer -> 6-tab Inspector
+  appSubmit: BAR * 3 + BEAT * 2.2,  // 6.656   Submit PR URL
+  appExpand: BAR * 3 + BEAT * 3,    // 7.031   Expand into full PR thread inspector
+  pledgeStart: BAR * 4 + BEAT * 2,  // 8.4375  Shot 5: NO SELF-MERGES.
+  pledgeDup: BAR * 4 + BEAT * 3,    // 8.90625         NO DUPLICATES.
+  drop: BAR * 5,                    // 9.375           FULL-GREEN VERIFIED! DROP!
+  leagueStart: BAR * 5 + BEAT * 2,  // 10.3125 Shot 6: All-Time Global League
+  tieLock: BAR * 6 + BEAT * 1,      // 11.71875        Equal work shares #1
+  endCard: BAR * 7,                 // 13.125  Shot 7: Bar 8 Em + bell END CARD!
+};
+
+const BEAT_TIMES = Array.from({ length: 32 }, (_, i) => i * BEAT);
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const clamp = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x);
+const lerp = (a, b, u) => a + (b - a) * u;
+const easeOutExpo = (x) => { const u = clamp(x); return u === 1 ? 1 : 1 - Math.pow(2, -10 * u); };
+const easeOutCubic = (x) => { const u = clamp(x); return 1 - Math.pow(1 - u, 3); };
+const easeInOutCubic = (x) => { const u = clamp(x); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const springU = (t, preset = 'snappy') => (t <= 0 ? 0 : Spring.unit(t, preset));
+
+function hexRgb(h) {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function mixHex(h1, h2, u) {
+  const k = clamp(u);
+  const a = hexRgb(h1), b = hexRgb(h2);
+  return `rgb(${Math.round(lerp(a[0], b[0], k))},${Math.round(lerp(a[1], b[1], k))},${Math.round(lerp(a[2], b[2], k))})`;
+}
+
+function beatPunch(t) {
+  let s = 0;
+  for (let i = 0; i < BEAT_TIMES.length; i++) {
+    const b = BEAT_TIMES[i];
+    if (t < b) break;
+    if (i >= 29) continue;
+    const isDrop = (i === 20);
+    const isBar = (i % 4 === 0);
+    const amp = isDrop ? 0.030 : (i >= 20 && i < 24 && isBar) ? 0.015 : isBar ? 0.008 : 0.003;
+    s += amp * Math.exp(-(t - b) / (isDrop ? 0.14 : 0.09));
+  }
+  return s;
+}
+
+// Precomputed deterministic assets
+let GRAIN_TILE = null;
+let HALFTONE_DOTS = [];
+
+// Abstract commit wall for Shot 1 (24x12 cells, purely visual noise, zero stats)
+const NOISE_WALL = (() => {
+  const rng = mulberry32(44119);
+  const cols = 28, rows = 13;
+  const cells = [];
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      const distC = Math.hypot((col - (cols - 1) / 2) / 14, (r - (rows - 1) / 2) / 6.5);
+      const level = Math.floor(rng() * 5);
+      cells.push({
+        col, r, level,
+        phase: rng() * Math.PI * 2,
+        dropDelay: clamp(distC * 0.45 + rng() * 0.25, 0, 0.7),
+        isCenter: (col === 13 || col === 14) && r === 6,
+      });
+    }
+  }
+  return { cols, rows, cells };
+})();
+
+// Abstract 26-week x 7-day profile activity calendar (clearly marked Illustrative)
+const CALENDAR = (() => {
+  const rng = mulberry32(77201);
+  const weeks = 28, days = 7;
+  const grid = [];
+  const weeklyTotals = [];
+  for (let w = 0; w < weeks; w++) {
+    const wave = 0.45 + 0.55 * Math.sin(w * 0.34 - 0.6);
+    const burst = (w === 11 || w === 12 || w === 21 || w === 22 || w === 25) ? 0.45 : 0;
+    let sum = 0;
+    for (let d = 0; d < days; d++) {
+      const wknd = (d === 0 || d === 6) ? 0.55 : 1.0;
+      const v = clamp((wave * 0.7 + burst + rng() * 0.55) * wknd, 0, 1.3);
+      const level = v < 0.26 ? 0 : v < 0.5 ? 1 : v < 0.74 ? 2 : v < 0.96 ? 3 : 4;
+      grid.push({ w, d, level, val: level });
+      sum += level;
+    }
+    weeklyTotals.push(sum);
+  }
+  const maxWeek = Math.max(...weeklyTotals, 1);
+  return { weeks, days, grid, weeklyTotals, maxWeek };
+})();
+
+const SKYLINE = (() => {
+  const rng = mulberry32(99173);
+  const cols = 48;
+  return Array.from({ length: cols }, (_, i) => {
+    const wave = 0.5 + 0.5 * Math.sin(i * 0.26 + 0.5);
+    return {
+      h: Math.min(5, Math.round(1 + wave * 2.5 + rng() * 1.5)),
+      level: Math.min(4, Math.max(0, Math.round(wave * 3.0 + rng() * 1.3))),
+      phase: rng() * Math.PI * 2,
+    };
+  });
+})();
+
+function buildAssets() {
+  GRAIN_TILE = document.createElement('canvas');
+  GRAIN_TILE.width = 256; GRAIN_TILE.height = 256;
+  const gx = GRAIN_TILE.getContext('2d');
+  const id = gx.createImageData(256, 256);
+  const rng = mulberry32(13379);
+  for (let i = 0; i < id.data.length; i += 4) {
+    const v = rng() * 255;
+    id.data[i] = id.data[i + 1] = id.data[i + 2] = v;
+    id.data[i + 3] = rng() < 0.5 ? 0 : 255;
+  }
+  gx.putImageData(id, 0, 0);
+
+  // Halftone wordmark ("openscore", 82% width, full descenders visible with clean bottom margin!)
+  const mw = W, mh = 360;
+  const mask = document.createElement('canvas');
+  mask.width = mw; mask.height = mh;
+  const mx = mask.getContext('2d');
+  mx.letterSpacing = '-0.04em';
+  mx.font = '800 100px Geist';
+  const word = 'openscore';
+  const measured = mx.measureText(word).width || 600;
+  const fit = (W * 0.80 / measured) * 100;
+  mx.font = `800 ${fit}px Geist`;
+  const box = mx.measureText(word);
+  const desc = box.actualBoundingBoxDescent || fit * 0.22;
+  mx.fillStyle = '#000';
+  mx.textBaseline = 'alphabetic';
+  const leftBearing = box.actualBoundingBoxLeft || 0;
+  const visualW = (box.actualBoundingBoxRight || box.width) + leftBearing;
+  mx.fillText(word, (mw - visualW) / 2 + leftBearing, mh - desc - 28);
+  const px = mx.getImageData(0, 0, mw, mh).data;
+
+  HALFTONE_DOTS = [];
+  const gap = 13;
+  const cols = Math.ceil(mw / gap);
+  const rows = Math.ceil(mh / gap);
+  for (let gy = 0; gy < rows; gy++) {
+    for (let gxI = 0; gxI < cols; gxI++) {
+      let sum = 0;
+      for (let sy = 0; sy < 3; sy++) {
+        for (let sx = 0; sx < 3; sx++) {
+          const x = Math.min(mw - 1, Math.floor(gxI * gap + (sx + 0.5) * gap / 3));
+          const y = Math.min(mh - 1, Math.floor(gy * gap + (sy + 0.5) * gap / 3));
+          sum += px[(y * mw + x) * 4 + 3];
+        }
+      }
+      const cov = sum / (9 * 255);
+      if (cov < 0.08) continue;
+      HALFTONE_DOTS.push({
+        x: gxI * gap + gap / 2,
+        y: (H - mh) + gy * gap + gap / 2,
+        r: Math.sqrt(cov) * gap * 0.52,
+      });
+    }
+  }
+}
+
+// =========================================================================
+// SHARED 2D BRAND HELPERS
+// =========================================================================
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+function drawMergeForkIcon(ctx, x, y, size, color = C.accent, split = 0) {
+  const s = size / 24;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = color;
+  const dx = split * 3.5 * s;
+  ctx.fillRect(3 * s - dx, 3 * s, 4 * s, 4 * s);
+  ctx.fillRect(17 * s + dx, 3 * s, 4 * s, 4 * s);
+  ctx.globalAlpha *= 0.85;
+  ctx.fillRect(7 * s - dx * 0.5, 7 * s, 3 * s, 3 * s);
+  ctx.fillRect(14 * s + dx * 0.5, 7 * s, 3 * s, 3 * s);
+  ctx.globalAlpha /= 0.85;
+  ctx.fillRect(10 * s, 10 * s, 4 * s, 4 * s);
+  ctx.fillRect(10 * s, 14 * s, 4 * s, 7 * s);
+  ctx.restore();
+}
+
+function drawPrIcon(ctx, cx, cy, size, color) {
+  const s = size / 24;
+  ctx.save();
+  ctx.translate(cx - size / 2, cy - size / 2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(2.6, 2.4 * s);
+  ctx.lineCap = 'square';
+  ctx.beginPath(); ctx.arc(6.5 * s, 6.5 * s, 2.25 * s, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(6.5 * s, 17.5 * s, 2.25 * s, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(17.5 * s, 17.5 * s, 2.25 * s, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(6.5 * s, 8.75 * s); ctx.lineTo(6.5 * s, 15.25 * s);
+  ctx.moveTo(13 * s, 6.5 * s); ctx.lineTo(15.5 * s, 6.5 * s);
+  ctx.arcTo(17.5 * s, 6.5 * s, 17.5 * s, 8.5 * s, 2 * s);
+  ctx.lineTo(17.5 * s, 15.25 * s);
+  ctx.moveTo(14.5 * s, 4.75 * s); ctx.lineTo(12.5 * s, 6.5 * s); ctx.lineTo(14.5 * s, 8.25 * s);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawGitHubMark(ctx, cx, cy, size, color) {
+  const s = size / 24;
+  ctx.save();
+  ctx.translate(cx - size / 2, cy - size / 2);
+  ctx.scale(s, s);
+  ctx.fillStyle = color;
+  const p = new Path2D('M12 2C6.475 2 2 6.475 2 12a9.994 9.994 0 0 0 6.838 9.488c.5.087.687-.213.687-.476 0-.237-.013-1.024-.013-1.862-2.512.463-3.162-.612-3.362-1.175-.113-.287-.6-1.175-1.025-1.412-.35-.188-.85-.65-.013-.663.788-.012 1.35.725 1.538 1.025.9 1.512 2.337 1.087 2.912.825.088-.65.35-1.087.638-1.337-2.225-.25-4.55-1.113-4.55-4.938 0-1.088.387-1.987 1.025-2.688-.1-.25-.45-1.275.1-2.65 0 0 .837-.262 2.75 1.025a9.28 9.28 0 0 1 2.5-.337c.85 0 1.7.112 2.5.337 1.912-1.3 2.75-1.025 2.75-1.025.55 1.375.2 2.4.1 2.65.637.7 1.025 1.588 1.025 2.688 0 3.837-2.338 4.687-4.563 4.937.363.313.675.913.675 1.85 0 1.338-.012 2.413-.012 2.75 0 .263.187.575.687.475A10.004 10.004 0 0 0 22 12c0-5.525-4.475-10-10-10Z');
+  ctx.fill(p);
+  ctx.restore();
+}
+
+function drawCheckShield(ctx, cx, cy, size, color) {
+  const s = size / 24;
+  ctx.save();
+  ctx.translate(cx - size / 2, cy - size / 2);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = Math.max(2.5, 2.2 * s);
+  ctx.lineCap = 'square';
+  ctx.lineJoin = 'miter';
+  ctx.beginPath();
+  ctx.moveTo(12 * s, 2.75 * s);
+  ctx.lineTo(4.75 * s, 6 * s);
+  ctx.lineTo(4.75 * s, 11.5 * s);
+  ctx.bezierCurveTo(4.75 * s, 16.15 * s, 7.85 * s, 20.35 * s, 12 * s, 21.6 * s);
+  ctx.bezierCurveTo(16.15 * s, 20.35 * s, 19.25 * s, 16.15 * s, 19.25 * s, 11.5 * s);
+  ctx.lineTo(19.25 * s, 6 * s);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(8.5 * s, 12.25 * s);
+  ctx.lineTo(11 * s, 14.75 * s);
+  ctx.lineTo(15.75 * s, 9.75 * s);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCleanGrid(ctx, bg = C.paper, lineCol = 'rgba(237,240,237,0.032)', tickCol = 'rgba(237,240,237,0.068)') {
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+  const cell = 96;
+  const cols = Math.ceil(W / cell);
+  const rows = Math.ceil(H / cell);
+  ctx.lineWidth = 1;
+  for (let r = 0; r < rows; r++) {
+    for (let col = 0; col < cols; col++) {
+      const x = col * cell, y = r * cell;
+      const dxN = (x + 48 - W / 2) / (W * 0.56);
+      const dyN = (y + 48 - H / 2) / (H * 0.62);
+      const vig = clamp(1 - (dxN * dxN + dyN * dyN) * 0.72, 0.14, 1);
+      ctx.save();
+      ctx.globalAlpha = vig;
+      ctx.strokeStyle = lineCol;
+      ctx.strokeRect(x + 0.5, y + 0.5, cell, cell);
+      ctx.fillStyle = tickCol;
+      ctx.fillRect(x + 7, y + 7, 7, 2);
+      ctx.restore();
+    }
+  }
+}
+
+function drawWordmark(ctx, cx, baselineY, size, whiteCol = C.ink, greenCol = C.accent) {
+  ctx.save();
+  ctx.letterSpacing = '-0.04em';
+  ctx.font = `800 ${size}px Geist`;
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  const w1 = ctx.measureText('Open').width;
+  const w2 = ctx.measureText('Score').width;
+  const startX = cx - (w1 + w2) / 2;
+  ctx.fillStyle = whiteCol; ctx.fillText('Open', startX, baselineY);
+  ctx.fillStyle = greenCol; ctx.fillText('Score', startX + w1, baselineY);
+  ctx.restore();
+  return w1 + w2;
+}
+
+function drawLockup(ctx, cx, baselineY, fontSize, iconSize, gap, split = 0) {
+  ctx.save();
+  ctx.letterSpacing = '-0.04em';
+  ctx.font = `800 ${fontSize}px Geist`;
+  const wmW = ctx.measureText('OpenScore').width;
+  const start = cx - (iconSize + gap + wmW) / 2;
+  drawMergeForkIcon(ctx, start, baselineY - iconSize * 0.85, iconSize, C.accent, split);
+  drawWordmark(ctx, start + iconSize + gap + wmW / 2, baselineY, fontSize, C.ink, C.accent);
+  ctx.restore();
+}
+
+function drawGrain(ctx, alpha = 0.030) {
+  if (!GRAIN_TILE) return;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.fillStyle = ctx.createPattern(GRAIN_TILE, 'repeat');
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+// =========================================================================
+// SHOT 1 (0.000 - 1.875 s): THE WHY — Commit noise dissolves -> Real merges count.
+// =========================================================================
+function drawShot1(ctx, t) {
+  const cut = t >= T.noiseCut;
+  const dropP = easeOutExpo((t - T.noiseCut + 0.04) / 0.55);
+
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(0, 0, W, H);
+
+  // Full-bleed 2D contribution grid noise wall!
+  const cellW = 60, cellH = 60, gap = 10;
+  const totalW = NOISE_WALL.cols * (cellW + gap) - gap;
+  const totalH = NOISE_WALL.rows * (cellH + gap) - gap;
+  const ox = (W - totalW) / 2, oy = (H - totalH) / 2;
+
+  for (let i = 0; i < NOISE_WALL.cells.length; i++) {
+    const cell = NOISE_WALL.cells[i];
+    const x = ox + cell.col * (cellW + gap);
+    const y = oy + cell.r * (cellH + gap);
+
+    if (!cut) {
+      // Chaotic flickering commit-noise wall before beat 2!
+      const flicker = Math.sin(t * 9.5 + cell.phase) > 0.35 ? 1 : 0;
+      const lvl = Math.min(4, Math.max(0, cell.level + flicker));
+      ctx.fillStyle = HEAT_RAMP[lvl];
+      ctx.globalAlpha = 0.42;
+      roundRect(ctx, x, y, cellW, cellH, 6);
+      ctx.fill();
+    } else {
+      // Physically pull commit-noise squares inward & fuse into one crisp phosphor merge node!
+      const pull = easeOutExpo((t - T.noiseCut) / 0.48);
+      const px = lerp(x, W / 2 - cellW / 2, pull * 0.92);
+      const py = lerp(y, H / 2 - cellH / 2, pull * 0.92);
+      const sz = lerp(cellW, 18, pull);
+      const fadeOut = 1 - clamp((dropP - cell.dropDelay * 0.35) / 0.55);
+      ctx.fillStyle = HEAT_RAMP[cell.level];
+      ctx.globalAlpha = cell.isCenter ? 0.9 : 0.46 * fadeOut;
+      roundRect(ctx, px + (cellW - sz) / 2, py + (cellH - sz) / 2, sz, sz, 6);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // Expanding concentric merge ring bursting straight from the fused node!
+  if (cut) {
+    const rt = t - T.noiseCut;
+    const rr = 90 + easeOutExpo(rt / 0.72) * 520;
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, rr, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(81, 208, 93, ${(clamp(1 - rt / 0.92) * 0.55).toFixed(3)})`;
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, 230 * springU(rt, 'snappy'), 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(7, 34, 13, 0.72)';
+    ctx.fill();
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = C.accentLine;
+    ctx.stroke();
+  }
+
+  // Soft dark scrim behind headline so typography pops razor crisp at 360px!
+  const rad = ctx.createRadialGradient(W / 2, H / 2, 120, W / 2, H / 2, 860);
+  rad.addColorStop(0, 'rgba(5, 7, 5, 0.90)');
+  rad.addColorStop(0.55, 'rgba(5, 7, 5, 0.72)');
+  rad.addColorStop(1, 'rgba(5, 7, 5, 0.24)');
+  ctx.fillStyle = rad;
+  ctx.fillRect(0, 0, W, H);
+
+  if (!cut) {
+    // Beat 1: Call out the problem
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.letterSpacing = '-0.045em';
+    ctx.font = '800 144px Geist';
+    ctx.fillStyle = C.ink;
+    ctx.fillText('Commit noise', W / 2, 502);
+    ctx.letterSpacing = '-0.03em';
+    ctx.font = '600 84px Geist';
+    ctx.fillStyle = C.muted;
+    ctx.fillText('hides real work.', W / 2, 616);
+    ctx.restore();
+  } else {
+    // Beat 2: Signal cuts through!
+    const p = springU(t - T.noiseCut, 'snappy');
+    ctx.save();
+    ctx.translate(W / 2, 540);
+    ctx.scale(0.92 + 0.08 * p, 0.92 + 0.08 * p);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.letterSpacing = '-0.045em';
+    ctx.font = '800 156px Geist';
+    ctx.fillStyle = C.accentBright;
+    ctx.fillText('Real merges', 0, -24);
+    ctx.letterSpacing = '-0.03em';
+    ctx.font = '700 92px Geist';
+    ctx.fillStyle = C.ink;
+    ctx.fillText('prove it.', 0, 92);
+    ctx.restore();
+  }
+}
+
+// =========================================================================
+// SHOT 2 (1.875 - 3.750 s): MEET OPENSCORE — Brand reveal + mission line
+// =========================================================================
+function drawShot2(ctx, t) {
+  const lt = t - T.brandStart;
+  const enter = springU(lt, 'camera');
+  drawCleanGrid(ctx, C.paper, 'rgba(81,208,93,0.036)', 'rgba(81,208,93,0.08)');
+
+  // Expanding single clean phosphor horizon rule from center!
+  const ruleW = 1480 * easeOutExpo(lt / 0.45);
+  ctx.fillStyle = C.accentLine;
+  ctx.fillRect(W / 2 - ruleW / 2, 560, ruleW, 3);
+  ctx.fillStyle = C.accent;
+  ctx.fillRect(W / 2 - ruleW * 0.28, 558, ruleW * 0.56, 7);
+
+  // Monumental OpenScore lockup
+  const sc = lerp(0.90, 1.0, enter);
+  ctx.save();
+  ctx.translate(W / 2, 488);
+  ctx.scale(sc, sc);
+  drawLockup(ctx, 0, 0, 174, 144, 42, (1 - enter) * 1.4);
+  ctx.restore();
+
+  // Official hero headline verbatim from src/app/(site)/page.tsx!
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = '600 60px Geist';
+  ctx.fillStyle = C.ink;
+  ctx.fillText('Global rankings for', W / 2, 668);
+  ctx.fillStyle = C.accent;
+  ctx.fillText('open-source contributors.', W / 2, 746);
+
+  // Quiet honest footer pill: Connect GitHub once
+  const badgeP = springU(lt - 0.22, 'snappy');
+  if (badgeP > 0.05) {
+    ctx.save();
+    ctx.translate(W / 2, 858);
+    ctx.scale(badgeP, badgeP);
+    roundRect(ctx, -296, -42, 592, 84, 42);
+    ctx.fillStyle = C.paper2; ctx.fill();
+    ctx.strokeStyle = C.rule2; ctx.lineWidth = 2; ctx.stroke();
+    drawGitHubMark(ctx, -226, 0, 44, C.ink);
+    ctx.font = '600 44px Geist';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.ink;
+    ctx.fillText('Sign in with GitHub', -178, 2);
+    ctx.restore();
+  }
+}
+
+// =========================================================================
+// SHOT 3 (3.750 - 6.094 s): IDENTITY + CONTRIBUTOR PROFILE (/onboarding + /profile)
+// Daily contribution heatmap MORPHS smoothly into towering 2D Weekly Activity Bars!
+// =========================================================================
+function drawShot3(ctx, t) {
+  const lt = t - T.profileStart;
+  const morph = easeInOutCubic(clamp((t - T.morphStart) / 0.55));
+  drawCleanGrid(ctx);
+
+  // Clean app window frame mimicking /profile
+  const fx = 110, fy = 78, fw = 1700, fh = 824;
+  roundRect(ctx, fx, fy, fw, fh, 12);
+  ctx.fillStyle = C.paper2; ctx.fill();
+  ctx.strokeStyle = C.rule2; ctx.lineWidth = 2.5; ctx.stroke();
+
+  // Top bar inside /profile frame
+  ctx.fillStyle = C.paper3;
+  roundRect(ctx, fx + 2, fy + 2, fw - 4, 96, 10);
+  ctx.fill();
+  ctx.fillStyle = C.rule;
+  ctx.fillRect(fx, fy + 98, fw, 2);
+
+  // Avatar circle + generic handle (NO invented username!)
+  ctx.beginPath(); ctx.arc(fx + 66, fy + 49, 28, 0, Math.PI * 2);
+  ctx.fillStyle = C.accentSoft; ctx.fill();
+  ctx.strokeStyle = C.accent; ctx.lineWidth = 3; ctx.stroke();
+  drawGitHubMark(ctx, fx + 66, fy + 49, 32, C.accentBright);
+
+  ctx.font = '600 44px Geist';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.ink;
+  ctx.fillText('Your GitHub profile', fx + 114, fy + 51);
+
+  // Daily / Weekly active mode switcher (smooth crossfade — no mid-letter slicing!)
+  const swX = fx + fw - 480, swY = fy + 18;
+  roundRect(ctx, swX, swY, 444, 62, 8);
+  ctx.fillStyle = C.paper; ctx.fill();
+  ctx.strokeStyle = C.rule2; ctx.lineWidth = 2; ctx.stroke();
+
+  const sliderX = lerp(swX + 4, swX + 224, morph);
+  roundRect(ctx, sliderX, swY + 4, 216, 54, 6);
+  ctx.fillStyle = C.accent; ctx.fill();
+
+  ctx.font = '600 40px GeistMono';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = mixHex(C.accentInk, C.ink2, morph);
+  ctx.fillText('DAILY', swX + 112, swY + 33);
+  ctx.fillStyle = mixHex(C.ink2, C.accentInk, morph);
+  ctx.fillText('WEEKLY', swX + 332, swY + 33);
+
+  // Onboarding role chips strip (readable on phone, crisp reveal without tiny specks!)
+  const roles = ['Student', 'Working pro', 'Educator', 'Independent'];
+  let rx = fx + 48;
+  for (let i = 0; i < roles.length; i++) {
+    const rp = springU(lt - i * 0.03, 'camera');
+    const isPick = i === 3;
+    ctx.font = '600 40px GeistMono';
+    const tw = ctx.measureText(roles[i]).width + 52;
+    const sc = lerp(0.86, 1.0, rp);
+    ctx.save();
+    ctx.globalAlpha = clamp(0.35 + 0.65 * rp);
+    ctx.translate(rx + tw / 2, fy + 162);
+    ctx.scale(sc, sc);
+    roundRect(ctx, -tw / 2, -30, tw, 60, 8);
+    ctx.fillStyle = isPick ? C.accentSoft : C.paper3;
+    ctx.fill();
+    ctx.strokeStyle = isPick ? C.accent : C.rule2;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = isPick ? C.accentBright : C.ink;
+    ctx.fillText(roles[i], 0, 2);
+    ctx.restore();
+    rx += tw + 18;
+  }
+
+  // Honest right-aligned badge: Illustrative!
+  ctx.font = '500 40px GeistMono';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.ink2;
+  ctx.fillText('Illustrative', fx + fw - 48, fy + 162);
+
+  // ---- CENTERPIECE: 2D DAILY HEATMAP -> MORPHS INTO TOWERING WEEKLY BARS! ----
+  const gx0 = fx + 54, gy0 = fy + 244, gw = fw - 108, gh = 490;
+  const wkGap = 12;
+  const wkW = (gw - wkGap * (CALENDAR.weeks - 1)) / CALENDAR.weeks;
+  const dayGap = 9;
+  const dayH = (gh - dayGap * 6) / 7;
+
+  // Baseline axis for Weekly bars
+  if (morph > 0.05) {
+    ctx.fillStyle = C.rule2;
+    ctx.globalAlpha = morph;
+    ctx.fillRect(gx0, gy0 + gh + 4, gw, 2);
+    ctx.globalAlpha = 1;
+  }
+
+  // Daily grid fades & merges smoothly into the weekly bars!
+  if (morph < 0.98) {
+    ctx.save();
+    ctx.globalAlpha = 1 - morph;
+    for (let i = 0; i < CALENDAR.grid.length; i++) {
+      const cell = CALENDAR.grid[i];
+      const reveal = springU(lt - cell.w * 0.012, 'snappy');
+      const cx = gx0 + cell.w * (wkW + wkGap);
+      const cy = gy0 + cell.d * (dayH + dayGap) + (1 - reveal) * 18;
+      // Gently pull cells downward into bars as morph starts
+      const pull = morph * (gy0 + gh - cy) * 0.25;
+      roundRect(ctx, cx, cy + pull, wkW, dayH, 5);
+      ctx.fillStyle = HEAT_RAMP[cell.level];
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  if (morph > 0.02) {
+    for (let w = 0; w < CALENDAR.weeks; w++) {
+      const ratio = CALENDAR.weeklyTotals[w] / CALENDAR.maxWeek;
+      const barDelay = clamp((morph - w * 0.012) / 0.65);
+      const bh = Math.max(24, ratio * (gh - 18)) * easeOutCubic(barDelay);
+      const bx = gx0 + w * (wkW + wkGap);
+      const by = gy0 + gh - bh;
+      const lvl = ratio >= 0.78 ? 4 : ratio >= 0.52 ? 3 : ratio >= 0.28 ? 2 : 1;
+      ctx.save();
+      ctx.globalAlpha = clamp(morph * 1.15);
+      roundRect(ctx, bx, by, wkW, bh, 5);
+      ctx.fillStyle = HEAT_RAMP[lvl];
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Bottom stat names (NO fake numbers! Plain labels from ProfileView!)
+  ctx.font = '500 38px GeistMono';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.ink2;
+  ctx.fillText('PAST YEAR   ·   PULL REQUESTS   ·   PUBLIC REPOS   ·   STREAKS', gx0, fy + fh - 40);
+
+  // Caption beneath app window
+  ctx.font = '500 48px Geist';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = C.ink;
+  ctx.fillText('Your open-source activity, one home.', W / 2, 994);
+}
+
+// =========================================================================
+// SHOT 4 (6.094 - 8.438 s): /app PR WORKSPACE -> 6-TAB PR INSPECTOR!
+// Shows what users actually DO in the app (ZERO scoring formula math!)
+// =========================================================================
+function drawShot4(ctx, t) {
+  const lt = t - T.appStart;
+  const submitted = t >= T.appSubmit;
+  const expanded = t >= T.appExpand;
+  const expP = easeOutExpo((t - T.appExpand) / 0.42);
+  drawCleanGrid(ctx);
+
+  // Minimal /app workspace chrome frame
+  const fx = 110, fy = 78, fw = 1700, fh = 824;
+  roundRect(ctx, fx, fy, fw, fh, 12);
+  ctx.fillStyle = C.paper2; ctx.fill();
+  ctx.strokeStyle = expanded ? C.accentLine : C.rule2;
+  ctx.lineWidth = 2.5; ctx.stroke();
+
+  // Left slim icon rail (signature /app collapsible sidebar!)
+  ctx.fillStyle = C.paper3;
+  ctx.fillRect(fx + 2, fy + 2, 92, fh - 4);
+  ctx.fillStyle = C.rule;
+  ctx.fillRect(fx + 94, fy, 2, fh);
+  drawMergeForkIcon(ctx, fx + 24, fy + 30, 44, C.accent);
+  // Active + / PR icons inside rail
+  roundRect(ctx, fx + 18, fy + 114, 56, 56, 8);
+  ctx.fillStyle = C.accentSoft; ctx.fill();
+  ctx.strokeStyle = C.accentLine; ctx.lineWidth = 2; ctx.stroke();
+  drawPrIcon(ctx, fx + 46, fy + 142, 32, C.accentBright);
+
+  const cx0 = fx + 148, cw = fw - 200;
+
+  if (!expanded) {
+    // PHASE A: Centered /app PR Composer!
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = '600 68px Geist';
+    ctx.fillStyle = C.ink;
+    ctx.fillText('Inspect a pull request', cx0 + cw / 2, fy + 290);
+
+    ctx.font = '400 44px Geist';
+    ctx.fillStyle = C.ink2;
+    ctx.fillText('Paste any public GitHub PR URL', cx0 + cw / 2, fy + 364);
+
+    // Input bar + Inspect PR button
+    const iy = fy + 440, ih = 112;
+    roundRect(ctx, cx0 + 40, iy, cw - 340, ih, 10);
+    ctx.fillStyle = C.paper; ctx.fill();
+    ctx.strokeStyle = submitted ? C.accent : C.rule2;
+    ctx.lineWidth = 3; ctx.stroke();
+
+    ctx.font = '500 42px GeistMono';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.ink;
+    ctx.fillText('github.com/<owner>/<repo>/pull/<id>', cx0 + 82, iy + ih / 2 + 2);
+
+    // Primary button
+    const btnScale = submitted ? (0.94 + 0.06 * springU(t - T.appSubmit, 'snappy')) : 1;
+    ctx.save();
+    ctx.translate(cx0 + cw - 150, iy + ih / 2);
+    ctx.scale(btnScale, btnScale);
+    roundRect(ctx, -130, -ih / 2, 260, ih, 10);
+    ctx.fillStyle = C.accent; ctx.fill();
+    ctx.font = '600 42px Geist';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = C.accentInk;
+    ctx.fillText(submitted ? 'Loading…' : 'Inspect', 0, 2);
+    ctx.restore();
+
+    if (submitted) {
+      // Progress rail integrated flush along the input bottom edge!
+      const lp = easeInOutCubic((t - T.appSubmit) / (T.appExpand - T.appSubmit));
+      roundRect(ctx, cx0 + 44, iy + ih - 10, Math.max(18, (cw - 348) * lp), 8, 4);
+      ctx.fillStyle = C.accent; ctx.fill();
+    }
+  } else {
+    // PHASE B: Phone-legible 3-tab PR Inspector whose content ACTUALLY SWITCHES per tab!
+    const it = t - T.appExpand;
+
+    drawPrIcon(ctx, cx0 + 28, fy + 74, 48, C.accentBright);
+    ctx.font = '600 50px Geist';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.ink;
+    ctx.fillText('Pull request thread', cx0 + 74, fy + 74);
+
+    roundRect(ctx, cx0 + cw - 280, fy + 38, 280, 70, 8);
+    ctx.fillStyle = C.accentSoft; ctx.fill();
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.stroke();
+    ctx.font = '600 40px GeistMono';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = C.accentBright;
+    ctx.fillText('VERIFIED', cx0 + cw - 140, fy + 75);
+
+    const tabSets = [
+      {
+        name: 'Conversation',
+        rows: [
+          { label: 'Independent merger confirmed', tag: 'MERGED', ok: true },
+          { label: 'Full review thread fetched live', tag: 'GITHUB', ok: true },
+        ],
+      },
+      {
+        name: 'Issues & Checks',
+        rows: [
+          { label: 'Linked issue closure checked', tag: 'ISSUES', ok: true },
+          { label: 'Verification & checks recorded', tag: 'CHECKS', ok: true },
+        ],
+      },
+      {
+        name: 'Files & Repo',
+        rows: [
+          { label: 'Changed files & repo metadata', tag: 'FILES', ok: true },
+          { label: 'Private until credited to you', tag: 'SAVED', ok: true },
+        ],
+      },
+    ];
+    const activeTab = Math.min(2, Math.floor((it / 1.40) * 3));
+    const localTabT = it - activeTab * (1.40 / 3);
+
+    let tx = cx0;
+    const ty = fy + 148;
+    for (let i = 0; i < tabSets.length; i++) {
+      ctx.font = '600 42px Geist';
+      const tw = ctx.measureText(tabSets[i].name).width + 68;
+      const isOn = i === activeTab;
+      if (isOn) {
+        roundRect(ctx, tx, ty, tw, 72, 8);
+        ctx.fillStyle = C.accentSoft; ctx.fill();
+        ctx.fillStyle = C.accent;
+        ctx.fillRect(tx + 14, ty + 68, tw - 28, 4);
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = isOn ? C.accentBright : C.ink2;
+      ctx.fillText(tabSets[i].name, tx + tw / 2, ty + 38);
+      tx += tw + 18;
+    }
+
+    ctx.fillStyle = C.rule;
+    ctx.fillRect(cx0, ty + 84, cw, 2);
+
+    const activeRows = tabSets[activeTab].rows;
+    for (let i = 0; i < activeRows.length; i++) {
+      const cd = activeRows[i];
+      const cp = springU(localTabT - i * 0.03, 'snappy');
+      const ry = ty + 132 + i * 212;
+      ctx.save();
+      ctx.translate(0, (1 - cp) * 18);
+      ctx.globalAlpha = clamp(0.45 + 0.55 * cp);
+      roundRect(ctx, cx0, ry, cw, 178, 12);
+      ctx.fillStyle = C.paper; ctx.fill();
+      ctx.strokeStyle = i === 0 ? C.accentLine : C.rule2;
+      ctx.lineWidth = 2.5; ctx.stroke();
+
+      // Solid phosphor check circle (never empty!)
+      ctx.beginPath(); ctx.arc(cx0 + 68, ry + 89, 30, 0, Math.PI * 2);
+      ctx.fillStyle = C.accent; ctx.fill();
+      ctx.strokeStyle = C.accentInk; ctx.lineWidth = 6; ctx.lineCap = 'square';
+      ctx.beginPath();
+      ctx.moveTo(cx0 + 56, ry + 90);
+      ctx.lineTo(cx0 + 65, ry + 99);
+      ctx.lineTo(cx0 + 81, ry + 80);
+      ctx.stroke();
+
+      ctx.font = '600 48px Geist';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = C.ink;
+      ctx.fillText(cd.label, cx0 + 128, ry + 91);
+
+      roundRect(ctx, cx0 + cw - 246, ry + 53, 206, 72, 8);
+      ctx.fillStyle = C.accentSoft; ctx.fill();
+      ctx.strokeStyle = C.accentLine; ctx.lineWidth = 2; ctx.stroke();
+      ctx.font = '600 38px GeistMono';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = C.accentBright;
+      ctx.fillText(cd.tag, cx0 + cw - 143, ry + 91);
+      ctx.restore();
+    }
+  }
+
+  // Bottom caption
+  ctx.font = '500 48px Geist';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = C.ink;
+  ctx.fillText('Paste a PR. Inspect every detail.', W / 2, 994);
+}
+
+// =========================================================================
+// SHOT 5 (8.438 - 10.313 s): THE INTEGRITY PLEDGE -> BAR 6 FULL-GREEN DROP!
+// 8.438: NO SELF-MERGES.   |   8.906: NO DUPLICATES.   |   9.375: VERIFIED.
+// =========================================================================
+function drawShot5(ctx, t) {
+  if (t < T.drop) {
+    // STACKED PLEDGE (8.438 - 9.375): Line 1 lands @ 8.438, Line 2 stacks @ 8.906!
+    const lt1 = t - T.pledgeStart;
+    const showDup = t >= T.pledgeDup;
+    const lt2 = t - T.pledgeDup;
+    drawCleanGrid(ctx, C.paper, showDup ? 'rgba(81,208,93,0.04)' : 'rgba(255,113,109,0.045)', showDup ? 'rgba(81,208,93,0.09)' : 'rgba(255,113,109,0.09)');
+
+    const sc1 = 0.92 + 0.08 * springU(lt1, 'snappy');
+    const y1 = showDup ? lerp(H / 2 + 20, H / 2 - 84, springU(lt2, 'snappy')) : H / 2 + 20;
+    ctx.save();
+    ctx.translate(W / 2, y1);
+    ctx.scale(sc1, sc1);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.letterSpacing = '-0.045em';
+    ctx.font = '800 154px Geist';
+    ctx.fillStyle = C.bad;
+    ctx.fillText('No self-merges.', 0, 0);
+    ctx.restore();
+
+    if (showDup) {
+      const sc2 = 0.90 + 0.10 * springU(lt2, 'snappy');
+      ctx.save();
+      ctx.translate(W / 2, H / 2 + 126);
+      ctx.scale(sc2, sc2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'alphabetic';
+      ctx.letterSpacing = '-0.045em';
+      ctx.font = '800 154px Geist';
+      ctx.fillStyle = C.ink;
+      ctx.fillText('No duplicates.', 0, 0);
+      ctx.restore();
+    }
+  } else {
+    // BEAT 3 (9.375 - 10.313): BAR 6 PHOSPHOR DROP -> "Verified."!
+    const lt = t - T.drop;
+    const bg = mixHex(C.accentBright, C.accent, easeOutCubic(lt / 0.20));
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Expanding halftone dot shockwave
+    const waveR = 50 + easeOutExpo(lt / 0.72) * 1400;
+    ctx.fillStyle = 'rgba(3, 11, 4, 0.14)';
+    for (let y = 24; y < H; y += 48) {
+      for (let x = 24; x < W; x += 48) {
+        const d = Math.hypot(x - W / 2, y - H / 2);
+        const band = Math.max(0, 1 - Math.abs(d - waveR) / 210);
+        ctx.beginPath();
+        ctx.arc(x, y, 2.5 + band * 11, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const sc = lerp(1.14, 1.0, springU(lt, 'snappy'));
+    ctx.save();
+    ctx.translate(W / 2, 476);
+    ctx.scale(sc, sc);
+    drawCheckShield(ctx, 0, -148, 112, C.accentInk);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    ctx.letterSpacing = '-0.05em';
+    ctx.font = '900 246px Geist';
+    ctx.fillStyle = C.accentInk;
+    ctx.fillText('Verified.', 0, 96);
+    ctx.restore();
+
+    const ruleW = 1080 * easeOutExpo(lt / 0.28);
+    ctx.fillStyle = C.accentInk;
+    ctx.fillRect(W / 2 - ruleW / 2, 650, ruleW, 6);
+
+    ctx.font = '600 56px Geist';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = C.accentInk;
+    ctx.fillText('Every decision stored & reproducible.', W / 2, 756);
+  }
+}
+
+// =========================================================================
+// SHOT 6 (10.313 - 13.125 s): ALL-TIME GLOBAL LEAGUE (/league — zero fake scores!)
+// =========================================================================
+function drawShot6(ctx, t) {
+  const lt = t - T.leagueStart;
+  const lockT = t - T.tieLock;
+  const locked = lockT >= 0;
+  const lockP = springU(lockT, 'playful');
+
+  drawCleanGrid(ctx);
+
+  // Subtle abstract phosphor skyline along bottom edge
+  const skyW = W / SKYLINE.length;
+  for (let i = 0; i < SKYLINE.length; i++) {
+    const b = SKYLINE[i];
+    const rise = springU(lt - i * 0.004, 'camera');
+    const bh = (16 + b.h * 13 + Math.sin(t * 2.3 + b.phase) * 3.5) * rise;
+    ctx.fillStyle = HEAT_RAMP[b.level];
+    ctx.globalAlpha = 0.48;
+    ctx.fillRect(i * skyW + 3, H - bh, skyW - 6, bh);
+  }
+  ctx.globalAlpha = 1;
+
+  // Header
+  ctx.font = '600 44px GeistMono';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.accent;
+  ctx.fillText('ALL-TIME LEAGUE', 120, 118);
+
+  roundRect(ctx, 1344, 82, 456, 72, 8);
+  ctx.fillStyle = C.paper2; ctx.fill();
+  ctx.strokeStyle = C.rule2; ctx.lineWidth = 2; ctx.stroke();
+  ctx.font = '500 40px GeistMono';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = C.ink2;
+  ctx.fillText('Example standings', 1572, 120);
+
+  ctx.save();
+  ctx.letterSpacing = '-0.04em';
+  ctx.font = '800 88px Geist';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = C.ink;
+  ctx.fillText('Global standings', 120, 250);
+  ctx.restore();
+
+  // Clean 4-row standings ladder with relative visual bars (ZERO invented point numbers!)
+  const rx = 216, rw = 1584, rh = 104;
+  const rows = [
+    { rank: '#1', name: 'Contributor A', bar: 0.92, tie: true, y: 318 },
+    { rank: locked ? '#1' : '#2', name: 'Contributor B', bar: 0.92, tie: true, y: lerp(474, 444, lockP) },
+    { rank: '#3', name: 'Contributor C', bar: 0.68, tie: false, y: 598 },
+    { rank: '#4', name: 'Contributor D', bar: 0.46, tie: false, y: 724 },
+  ];
+
+  // Generous "=" tie bracket for equal standing!
+  if (locked) {
+    const by1 = rows[0].y + rh / 2;
+    const by2 = rows[1].y + rh / 2;
+    ctx.strokeStyle = C.accentBright;
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(rx - 14, by1);
+    ctx.lineTo(rx - 76, by1);
+    ctx.lineTo(rx - 76, by2);
+    ctx.lineTo(rx - 14, by2);
+    ctx.stroke();
+
+    const my = (by1 + by2) / 2;
+    ctx.fillStyle = C.paper;
+    ctx.fillRect(rx - 104, my - 32, 56, 64);
+    ctx.font = '800 56px Geist';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.accentBright;
+    ctx.fillText('=', rx - 76, my);
+  }
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i];
+    const rowIn = springU(lt - i * 0.045, 'snappy');
+    ctx.save();
+    ctx.translate((1 - rowIn) * 64, 0);
+    roundRect(ctx, rx, r.y, rw, rh, 8);
+    ctx.fillStyle = r.tie ? C.accentSoft : C.paper2; ctx.fill();
+    ctx.lineWidth = r.tie && locked ? 3 : 2;
+    ctx.strokeStyle = r.tie ? C.accent : C.rule2; ctx.stroke();
+
+    ctx.font = '800 58px Geist';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = r.tie ? C.accentBright : C.muted;
+    ctx.fillText(r.rank, rx + 46, r.y + rh / 2 + 2);
+
+    ctx.font = '500 48px Geist';
+    ctx.fillStyle = r.tie ? C.ink : C.ink2;
+    ctx.fillText(r.name, rx + 216, r.y + rh / 2 + 2);
+
+    // Pure visual standing bar — tied rows ALWAYS share exact identical width!
+    const bx = rx + 760, bMaxW = 760, bh = 28;
+    roundRect(ctx, bx, r.y + rh / 2 - bh / 2, bMaxW, bh, 6);
+    ctx.fillStyle = C.paper; ctx.fill();
+    const delay = r.tie ? 0.10 : (0.12 + i * 0.05);
+    const fillW = bMaxW * r.bar * easeOutExpo((lt - delay) / 0.55);
+    if (fillW > 8) {
+      roundRect(ctx, bx, r.y + rh / 2 - bh / 2, fillW, bh, 6);
+      ctx.fillStyle = r.tie ? C.accent : C.heat2;
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  ctx.font = '500 48px Geist';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = C.ink2;
+  ctx.fillText('Equal work shares the exact same rank.', W / 2, 916);
+}
+
+// =========================================================================
+// SHOT 7 (13.125 - 15.000 s): END CARD — LANDS DEAD-ON BAR 8 Em + BELL HIT!
+// =========================================================================
+function drawShot7(ctx, t) {
+  const lt = t - T.endCard;
+  const enter = springU(lt, 'camera');
+
+  ctx.fillStyle = C.paper;
+  ctx.fillRect(0, 0, W, H);
+
+  // Signature OpenScore cropped halftone wordmark rippling from center
+  const ringR = easeOutExpo(lt / 1.35) * 1280;
+  for (let i = 0; i < HALFTONE_DOTS.length; i++) {
+    const d = HALFTONE_DOTS[i];
+    const dist = Math.hypot(d.x - W / 2, d.y - 860);
+    const wave = Math.max(0, 1 - Math.abs(dist - ringR) / 145);
+    const idle = 0.5 + 0.5 * Math.sin(t * 2.4 - dist * 0.008);
+    const r = d.r * (0.9 + 0.1 * enter) + wave * 3.8;
+    const k = clamp(wave * 0.92 + idle * 0.25);
+    ctx.fillStyle = mixHex('#233827', C.accent, k);
+    ctx.beginPath();
+    ctx.arc(d.x, d.y - wave * 10, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const sc = lerp(0.94, 1.0, enter);
+  ctx.save();
+  ctx.translate(W / 2, 312);
+  ctx.scale(sc, sc);
+  drawLockup(ctx, 0, 8, 156, 126, 38, (1 - enter) * 1.1);
+  ctx.restore();
+
+  const tagIn = springU(lt - 0.04, 'heavy');
+  ctx.save();
+  ctx.font = '600 84px Geist';
+  ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'left';
+  const s1 = 'Ship code. ', s2 = 'Prove it.';
+  const w1 = ctx.measureText(s1).width;
+  const w2 = ctx.measureText(s2).width;
+  const tx = W / 2 - (w1 + w2) / 2;
+  const ty = 468 + (1 - tagIn) * 12;
+  ctx.fillStyle = C.ink; ctx.fillText(s1, tx, ty);
+  ctx.fillStyle = C.accent; ctx.fillText(s2, tx + w1, ty);
+  ctx.restore();
+
+  const ctaGlow = Math.exp(-lt / 0.35);
+  ctx.save();
+  ctx.translate(W / 2, 588);
+  ctx.scale(1 + ctaGlow * 0.035, 1 + ctaGlow * 0.035);
+  roundRect(ctx, -276, -54, 552, 108, 12);
+  ctx.fillStyle = C.accent; ctx.fill();
+  drawPrIcon(ctx, -190, 0, 50, C.accentInk);
+  ctx.font = '600 50px Geist';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = C.accentInk;
+  ctx.fillText('Try OpenScore', -140, 2);
+  ctx.restore();
+}
+
+// =========================================================================
+// MAIN PURE RENDERER — window.renderFrame(t)
+// =========================================================================
+window.renderFrame = function (tRaw) {
+  const t = clamp(tRaw, 0, DURATION);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+  g.letterSpacing = '0px';
+  g.textAlign = 'left';
+  g.textBaseline = 'alphabetic';
+  g.setLineDash([]);
+
+  const punch = beatPunch(t);
+  g.save();
+  g.translate(W / 2, H / 2);
+  g.scale(1 + punch, 1 + punch);
+  g.translate(-W / 2, -H / 2);
+
+  if (t < T.brandStart)        drawShot1(g, t);
+  else if (t < T.profileStart) drawShot2(g, t);
+  else if (t < T.appStart)     drawShot3(g, t);
+  else if (t < T.pledgeStart)  drawShot4(g, t);
+  else if (t < T.leagueStart)  drawShot5(g, t);
+  else if (t < T.endCard)      drawShot6(g, t);
+  else                         drawShot7(g, t);
+
+  g.restore();
+
+  drawGrain(g, t >= T.drop && t < T.leagueStart ? 0.040 : 0.028);
+};
+
+Promise.all([
+  document.fonts.load('400 48px Geist'),
+  document.fonts.load('500 48px Geist'),
+  document.fonts.load('600 48px Geist'),
+  document.fonts.load('700 48px Geist'),
+  document.fonts.load('800 48px Geist'),
+  document.fonts.load('900 48px Geist'),
+  document.fonts.load('500 40px GeistMono'),
+  document.fonts.load('600 40px GeistMono'),
+]).then(() => document.fonts.ready).then(() => {
+  buildAssets();
+  window.renderFrame(0);
+  window.READY = true;
+  if (navigator.webdriver) return;
+  let start = null;
+  const loop = (now) => {
+    if (start === null) start = now;
+    window.renderFrame(((now - start) / 1000) % DURATION);
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
